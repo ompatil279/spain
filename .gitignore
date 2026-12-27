@@ -17,3 +17,4 @@ __pycache__/
 /dashboard/.next/
 /benchmarks/traces/
 /database/node_modules/
+/simulation/UrbanX/Content/UrbanXData/Corner/

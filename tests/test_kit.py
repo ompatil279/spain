@@ -35,3 +35,20 @@ class CornerTests(unittest.TestCase):
             for p in generate(d):
                 if p.solid and abs(p.center[0]-x) < p.size[0]/2+.34 and -.4 < p.center[1] < 2:
                     self.assertTrue(p.center[2]-p.size[2]/2 > base+2 or p.center[2]+p.size[2]/2 <= base+.001)
+
+    def test_greybox_doorways(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from art.install import patch, ROOT
+        with TemporaryDirectory() as tmp:
+            output = Path(tmp)/'Corner'
+            patch(ROOT/'Grey', output)
+            tiles = [json.loads(path.read_bytes()) for path in output.glob('*.json')]
+            self.assertEqual(len(tiles), 2)
+            self.assertEqual(sum(len(t['signs']) for t in tiles), 2)
+            self.assertEqual(sum(len(v) for t in tiles for v in t['instances'].values()), len(generate(config())))
+            for t in tiles:
+                self.assertAlmostEqual(t['yaw'], -1.8646, delta=.01)
+            with self.assertRaises(FileExistsError):
+                patch(ROOT/'Grey',output)

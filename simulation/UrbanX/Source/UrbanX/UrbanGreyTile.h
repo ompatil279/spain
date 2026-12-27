@@ -19,6 +19,8 @@ public:
 protected:
     virtual void BeginPlay() override;
 private:
+    bool BuildCorner(const TSharedPtr<class FJsonObject>& Data);
+    UPROPERTY() TObjectPtr<class UStaticMesh> Cube;
     bool BuildTile(const FString& Path);
     UPROPERTY() TObjectPtr<UBoxComponent> BoundsBox;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Surface;

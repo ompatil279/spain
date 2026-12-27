@@ -1,6 +1,9 @@
 #include "UrbanGreyTile.h"
 #include "UrbanWorld.h"
 #include "Components/BoxComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Dom/JsonObject.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/FileHelper.h"
@@ -23,6 +26,8 @@ AUrbanGreyTile::AUrbanGreyTile()
     Surface->bUseAsyncCooking = false;
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> M(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     Base = M.Object;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> BoxMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    Cube = BoxMesh.Object;
 }
 
 void AUrbanGreyTile::BeginPlay()
@@ -30,7 +35,11 @@ void AUrbanGreyTile::BeginPlay()
     Super::BeginPlay();
     const FVector Center = GetActorLocation();
     const FString Name = FString::Printf(TEXT("E%d_N%d.json"),FMath::FloorToInt(Center.Y/6400.),FMath::FloorToInt(Center.X/6400.));
-    if (!BuildTile(FPaths::ProjectContentDir()/TEXT("UrbanXData/Grey")/Name))
+    const FString Root = FPaths::ProjectContentDir()/TEXT("UrbanXData");
+    const FString Corner = Root/TEXT("Corner")/Name;
+    const bool Override = bShells && FPaths::FileExists(Root/TEXT("Corner/E-1_N-1.json"))
+        && FPaths::FileExists(Root/TEXT("Corner/E-1_N0.json")) && FPaths::FileExists(Corner);
+    if (!BuildTile(Override ? Corner : Root/TEXT("Grey")/Name))
     {
         Surface->ClearAllMeshSections();
         UE_LOG(LogUrbanX,Error,TEXT("Rejected greybox tile %s"),*Name);
@@ -101,6 +110,84 @@ bool AUrbanGreyTile::BuildTile(const FString& Path)
             Surface->SetMaterial(Section,Mat);
         }
         ++Section;
+    }
+    return !bShells || !Data->HasField(TEXT("instances")) || BuildCorner(Data);
+}
+
+bool AUrbanGreyTile::BuildCorner(const TSharedPtr<FJsonObject>& Data)
+{
+    double Yaw;
+    const TSharedPtr<FJsonObject>* Groups = nullptr;
+    const TArray<TSharedPtr<FJsonValue>>* Signs = nullptr;
+    if (!Cube || !Base || !Data->TryGetNumberField(TEXT("yaw"),Yaw) || !FMath::IsFinite(Yaw) ||
+        !Data->TryGetObjectField(TEXT("instances"),Groups) || !Data->TryGetArrayField(TEXT("signs"),Signs)) return false;
+    static const TMap<FString,FLinearColor> Palette = {
+        {TEXT("plaster"),{.73f,.49f,.27f}}, {TEXT("stone"),{.81f,.68f,.52f}},
+        {TEXT("basalt"),{.19f,.16f,.13f}}, {TEXT("wood"),{.115f,.054f,.027f}},
+        {TEXT("tile"),{.39f,.18f,.095f}}, {TEXT("glass"),{.11f,.19f,.24f}},
+        {TEXT("iron"),{.035f,.038f,.04f}}, {TEXT("shutter"),{.053f,.135f,.114f}},
+        {TEXT("slat"),{.083f,.178f,.14f}}, {TEXT("curtain"),{.93f,.83f,.68f}},
+        {TEXT("light"),{1.f,.75f,.43f}}};
+    TMap<FString,TArray<FTransform>> Batches;
+    TArray<TPair<FString,FVector>> Labels;
+    for (const auto& Pair : (*Groups)->Values)
+    {
+        FString Slot = Pair.Key;
+        Slot.RemoveFromEnd(TEXT("_solid"));
+        const TArray<TSharedPtr<FJsonValue>>* Items = nullptr;
+        if (!Palette.Contains(Slot) || !Pair.Value->TryGetArray(Items)) return false;
+        auto& Batch = Batches.Add(Pair.Key);
+        for (const auto& Item : *Items)
+        {
+            const TArray<TSharedPtr<FJsonValue>>* Row = nullptr;
+            if (!Item->TryGetArray(Row) || Row->Num()!=6) return false;
+            double V[6];
+            for (int32 I=0; I<6; ++I)
+                if (!(*Row)[I]->TryGetNumber(V[I]) || !FMath::IsFinite(V[I]) ||
+                    FMath::Abs(V[I])>64 || (I>=3 && V[I]<=0)) return false;
+            Batch.Emplace(FRotator(0,Yaw,0),FVector(V[1],V[0],V[2])*100,FVector(V[3],V[4],V[5]));
+        }
+    }
+    for (const auto& Sign : *Signs)
+    {
+        const TSharedPtr<FJsonObject>* Entry = nullptr;
+        const TArray<TSharedPtr<FJsonValue>>* Row = nullptr;
+        FString Label;
+        double X,Y,Z;
+        if (!Sign->TryGetObject(Entry) || !(*Entry)->TryGetStringField(TEXT("label"),Label) ||
+            !(*Entry)->TryGetArrayField(TEXT("position"),Row) || Row->Num()!=3 ||
+            !(*Row)[1]->TryGetNumber(X) || !(*Row)[0]->TryGetNumber(Y) || !(*Row)[2]->TryGetNumber(Z)) return false;
+        Labels.Emplace(Label,FVector(X,Y,Z)*100);
+    }
+    for (const auto& Pair : Batches)
+    {
+        FString Slot = Pair.Key;
+        const bool Solid = Slot.RemoveFromEnd(TEXT("_solid"));
+        auto* Mesh = NewObject<UInstancedStaticMeshComponent>(this);
+        Mesh->SetupAttachment(BoundsBox);
+        Mesh->SetStaticMesh(Cube);
+        Mesh->SetCollisionProfileName(Solid ? TEXT("BlockAll") : TEXT("NoCollision"));
+        Mesh->SetCanEverAffectNavigation(Solid);
+        if (Materials.FindRef(Slot)) Mesh->SetMaterial(0,Materials.FindRef(Slot));
+        else
+        {
+            auto* Mat = UMaterialInstanceDynamic::Create(Base,this);
+            Mat->SetVectorParameterValue(TEXT("Color"),Palette[Slot]);
+            Mesh->SetMaterial(0,Mat);
+        }
+        Mesh->RegisterComponent();
+        Mesh->AddInstances(Pair.Value,false,true,Solid);
+    }
+    for (const auto& Pair : Labels)
+    {
+        auto* Sign = NewObject<UTextRenderComponent>(this);
+        Sign->SetupAttachment(BoundsBox);
+        Sign->SetText(FText::FromString(Pair.Key));
+        Sign->SetHorizontalAlignment(EHTA_Center);
+        Sign->SetVerticalAlignment(EVRTA_TextCenter);
+        Sign->SetWorldSize(22);
+        Sign->RegisterComponent();
+        Sign->SetWorldLocationAndRotation(Pair.Value,FRotator(0,Yaw+90,0));
     }
     return true;
 }
