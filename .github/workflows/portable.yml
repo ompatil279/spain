@@ -26,6 +26,8 @@ jobs:
         run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/replay.cpp -o /tmp/replay && /tmp/replay
       - if: runner.os == 'Linux'
         run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/weather.cpp -o /tmp/weather && /tmp/weather
+      - if: runner.os == 'Linux'
+        run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/sound.cpp -o /tmp/sound && /tmp/sound
   spatial:
     runs-on: ubuntu-latest
     steps:

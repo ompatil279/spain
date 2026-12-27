@@ -3,3 +3,6 @@ simulation/**/Content/**/*.uasset filter=lfs diff=lfs merge=lfs -text
 simulation/**/Content/**/*.umap filter=lfs diff=lfs merge=lfs -text
 assets/approved/** filter=lfs diff=lfs merge=lfs -text
 *.uxcity text eol=lf
+*.uxpcm -text
+*.uxtraffic text eol=lf
+*.uxpeople text eol=lf
