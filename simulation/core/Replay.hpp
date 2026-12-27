@@ -27,7 +27,7 @@ inline double shortTurn(double a,double b) {
 
 class Replay {
     std::vector<Snapshot> frames;
-    std::array<bool,32> ended{};
+    std::array<bool,64> ended{};
     bool signal(std::string_view& bytes,std::string& result,size_t size) const {
         if (bytes.size()<=size || bytes[size]!=' ' ||
             bytes.substr(0,size).find_first_not_of("rRyYgGoOu")!=std::string_view::npos) return false;
@@ -57,18 +57,21 @@ public:
             for (unsigned j=0; j<n; ++j) {
                 Pose p;
                 int e,x,h,v;
-                if (!field(bytes,p.id,' ') || p.id<0 || p.id>=32 || gone[p.id] || frame.get(p.id) ||
-                    !field(bytes,p.kind,' ') || p.kind<0 || p.kind>=10 ||
-                    !field(bytes,p.length,' ') || p.length<100 || p.length>1500 ||
+                if (!field(bytes,p.id,' ') || p.id<0 || p.id>=64 || gone[p.id] || frame.get(p.id) ||
+                    !field(bytes,p.kind,' ') || p.kind<0 || p.kind>10 || (p.kind==10)!=(p.id>=32) ||
+                    !field(bytes,p.length,' ') || p.length<(p.kind==10?60:100) || p.length>1500 ||
                     !field(bytes,e,' ') || e < -40000 || e>40000 ||
                     !field(bytes,x,' ') || x < -40000 || x>40000 ||
                     !field(bytes,h,' ') || h<0 || h>=36000 ||
                     !field(bytes,v,' ') || v<0 || v>1400 ||
                     !field(bytes,p.flags,'\n') || p.flags<0) return false;
+                if (p.kind==10 && (p.length!=60 || v>180 ||
+                    frame.lights[0].find_first_not_of('r')!=std::string::npos ||
+                    frame.lights[1].find_first_not_of('r')!=std::string::npos)) return false;
                 p.east=e; p.north=x; p.yaw=h*.01; p.speed=v;
                 if (const Pose* old=prev?prev->get(p.id):nullptr) {
                     const auto ds=std::hypot(old->east-p.east,old->north-p.north);
-                    if (ds>87 || p.kind!=old->kind || p.length!=old->length) return false;
+                    if (ds>(p.kind==10 ? 11 : 87) || p.kind!=old->kind || p.length!=old->length) return false;
                     p.distance=old->distance+ds;
                     p.steering=std::clamp(shortTurn(old->yaw,p.yaw)*8.,-35.,35.);
                 }

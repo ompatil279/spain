@@ -30,4 +30,25 @@ int main() {
         }
     }
     assert(poses==27175 && r.sample(1,0).lights==first.lights);
+    Replay coupled;
+    unsigned seen=0;
+    for (int i=0;i<4;++i) {
+        std::ifstream f("simulation/UrbanX/Content/UrbanXData/Protected/"+std::to_string(i)+".uxtraffic",std::ios::binary);
+        std::string bytes((std::istreambuf_iterator<char>(f)),{});
+        assert(coupled.append(bytes));
+    }
+    assert(coupled.size()==2196);
+    for (int i=1;i<=2196;++i) {
+        auto frame=coupled.sample(i,.25);
+        for (auto& p:frame.actors) if (p.kind==10) {
+            assert(p.id>=32 && p.id<52 && i<689);
+            for (auto& controller:frame.lights) assert(controller.find_first_not_of('r')==std::string::npos);
+            ++seen;
+        }
+    }
+    assert(seen==5079);
+    Replay unsafe;
+    std::string invalid="1 G"+std::string(24,'r')+" "+std::string(14,'r')+" 1\n32 10 60 10 10 100 100 0\n";
+    assert(!unsafe.append("UX11 1 1 "+std::to_string(checksum(invalid))+"\n"+invalid));
+    assert(unsafe.size()==0);
 }
