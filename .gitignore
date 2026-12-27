@@ -16,3 +16,4 @@ __pycache__/
 /dashboard/node_modules/
 /dashboard/.next/
 /benchmarks/traces/
+/database/node_modules/

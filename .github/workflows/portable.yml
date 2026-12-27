@@ -18,3 +18,12 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - if: runner.os == 'Linux'
         run: g++ -std=c++17 -Wall -Wextra -Werror tests/world.cpp -o /tmp/world && /tmp/world
+  spatial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix database --ignore-scripts
+      - run: node database/check.mjs
