@@ -1,5 +1,8 @@
 #include "UrbanTraffic.h"
 #include "UrbanWorld.h"
+#include "UrbanPedestrian.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "UrbanGreyTile.h"
 #include "Async/Async.h"
 #include "Components/StaticMeshComponent.h"
@@ -96,12 +99,14 @@ void AUrbanTraffic::BeginPlay()
 {
     Super::BeginPlay();
     Pool.SetNum(32);
+    Pedestrians.SetNum(32);
     Load = MakeShared<FTrafficLoad>();
-    const FString Root = FPaths::ProjectContentDir()/TEXT("UrbanXData/Traffic");
-    Load->Pending = Async(EAsyncExecution::ThreadPool,[Root]() -> TUniquePtr<UrbanX::Replay>
+    const bool Protected = FParse::Param(FCommandLine::Get(),TEXT("UrbanProtected"));
+    const FString Root = FPaths::ProjectContentDir()/(Protected ? TEXT("UrbanXData/Protected") : TEXT("UrbanXData/Traffic"));
+    Load->Pending = Async(EAsyncExecution::ThreadPool,[Root,Protected]() -> TUniquePtr<UrbanX::Replay>
     {
         auto Clip = MakeUnique<UrbanX::Replay>();
-        for (int32 I=0; I<5; ++I)
+        for (int32 I=0; I<(Protected ? 4 : 5); ++I)
         {
             const FString Path = Root/FString::Printf(TEXT("%d.uxtraffic"),I);
             TArray<uint8> Bytes;
@@ -109,7 +114,7 @@ void AUrbanTraffic::BeginPlay()
                 !Clip->append(std::string_view(reinterpret_cast<const char*>(Bytes.GetData()),Bytes.Num())))
                 return nullptr;
         }
-        if (Clip->size()!=2803) return nullptr;
+        if (Clip->size()!=(Protected ? 2196u : 2803u)) return nullptr;
         return Clip;
     });
 }
@@ -145,8 +150,22 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
     City->SignalState = FString::Printf(TEXT("Synthetic   Arago %s   Bruc %s"),
         UTF8_TO_TCHAR(Frame.lights[0].c_str()),UTF8_TO_TCHAR(Frame.lights[1].c_str()));
     uint32 Active = 0;
+    uint32 Walking = 0;
     for (const auto& P : Frame.actors)
     {
+        if (P.kind==10)
+        {
+            FVector Floor;
+            if (!Support(FVector(P.north,P.east,0),Floor)) continue;
+            const int32 Index = P.id-32;
+            auto& Person = Pedestrians[Index];
+            if (!Person) Person = GetWorld()->SpawnActor<AUrbanPedestrian>();
+            if (!Person) continue;
+            Person->SetActorLocationAndRotation(Floor,FRotator(0,P.yaw,0));
+            Person->Pose(P.distance,P.id);
+            Walking |= 1u<<Index;
+            continue;
+        }
         const FVector Forward = FRotator(0,P.yaw,0).Vector();
         const FVector Center = FVector(P.north,P.east,0)-Forward*(P.length*.5);
         FVector Front,Rear;
@@ -159,6 +178,8 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
         Vehicle->Display(P.kind,P.length,P.distance,P.steering,P.flags);
         Active |= 1u<<P.id;
     }
+    for (int32 I=0; I<Pedestrians.Num(); ++I)
+        if (Pedestrians[I]) Pedestrians[I]->SetActorHiddenInGame((Walking & (1u<<I))==0);
     for (int32 I=0; I<Pool.Num(); ++I)
         if (Pool[I]) Pool[I]->SetActorHiddenInGame((Active & (1u<<I))==0);
 }

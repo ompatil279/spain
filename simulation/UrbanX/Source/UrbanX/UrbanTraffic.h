@@ -35,5 +35,6 @@ public:
 private:
     TSharedPtr<FTrafficLoad> Load;
     UPROPERTY() TArray<TObjectPtr<AUrbanVehicle>> Pool;
+    UPROPERTY() TArray<TObjectPtr<class AUrbanPedestrian>> Pedestrians;
     bool Support(const FVector& At,FVector& Hit) const;
 };
