@@ -1,0 +1,282 @@
+[
+  {
+    "source_id": "wb:01",
+    "workbook": {
+      "cell": "E4",
+      "url": "https://www.icgc.cat/en/Geoinformation-and-Maps/Data-and-products/Elevations/Territorial-elevations/Territorial-LiDAR",
+      "provider": "ICGC",
+      "layer": "Terrain and roofs",
+      "use": "Third coverage LiDAR, 2021–23. Estimate heights from classified points.",
+      "caution": "CC BY 4.0. Check vertical datum and roof outliers. Trees can distort height estimates."
+    },
+    "coverage": "Catalonia, 2021–23 third coverage",
+    "access": "ICGC classified tile download",
+    "terms": "CC BY 4.0",
+    "status": "product reviewed",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:02",
+    "workbook": {
+      "cell": "E5",
+      "url": "https://www.icgc.cat/en/Geoinformation-and-Maps/Data-and-products/Image/Local-orthophoto",
+      "provider": "ICGC",
+      "layer": "Aerial detail",
+      "use": "10 cm local imagery where available. Trace curbs and check crossings.",
+      "caution": "CC BY 4.0. Verify exact tile date against street changes."
+    },
+    "coverage": "Local coverage conditional",
+    "access": "ICGC local tile",
+    "terms": "CC BY 4.0",
+    "status": "product reviewed",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:03",
+    "workbook": {
+      "cell": "E6",
+      "url": "https://www.icgc.cat/en/Geoinformation-and-Maps/Data-and-products/Image/Territorial-Orthophoto",
+      "provider": "ICGC",
+      "layer": "Aerial fallback",
+      "use": "Territorial orthophoto for background alignment.",
+      "caution": "Compare date and resolution with the local imagery."
+    },
+    "coverage": "Catalonia",
+    "access": "ICGC territorial tile",
+    "terms": "CC BY 4.0",
+    "status": "product reviewed",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:04",
+    "workbook": {
+      "cell": "E7",
+      "url": "https://portaldades.ajuntament.barcelona.cat/mapes/146",
+      "provider": "Barcelona city",
+      "layer": "Building geometry",
+      "use": "Municipal 3D DWG model candidate for building shells.",
+      "caution": "Confirm download, reuse, units and conversion. Fall back to footprints and LiDAR."
+    },
+    "coverage": "Barcelona",
+    "access": "municipal DWG portal",
+    "terms": "unconfirmed",
+    "status": "JS required",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:05",
+    "workbook": {
+      "cell": "E8",
+      "url": "https://www.openstreetmap.org/export",
+      "provider": "OSM contributors",
+      "layer": "Streets and buildings",
+      "use": "Export a small area with one-way streets, sidewalks and building polygons.",
+      "caution": "Record attribution and review ODbL obligations. Check missing lane tags."
+    },
+    "coverage": "Global, pilot only",
+    "access": "bounded XML export",
+    "terms": "ODbL, © OpenStreetMap contributors",
+    "status": "export page reviewed",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:06",
+    "workbook": {
+      "cell": "E9",
+      "url": "https://www.openstreetmap.org/copyright",
+      "provider": "OSM Foundation",
+      "layer": "Database terms",
+      "use": "Prepare a credits screen and distribution checklist.",
+      "caution": "Review derived database terms before publishing exports."
+    },
+    "coverage": "OSM database",
+    "access": "read online",
+    "terms": "ODbL attribution and share-alike review",
+    "status": "terms reviewed",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:07",
+    "workbook": {
+      "cell": "E10",
+      "url": "https://datos.gob.es/es/catalogo/l01080193-arbolado-viario-de-la-ciudad-de-barcelona",
+      "provider": "Barcelona city",
+      "layer": "Street trees",
+      "use": "Place trunks using inventory coordinates. Map species to reusable assets.",
+      "caution": "Inspect missing values and conflicts with entrances. Inventory is not a 3D model."
+    },
+    "coverage": "Barcelona streets",
+    "access": "catalogue distribution",
+    "terms": "unconfirmed",
+    "status": "catalogue request failed",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:08",
+    "workbook": {
+      "cell": "E11",
+      "url": "https://datos.gob.es/es/catalogo/l01080193-informacion-del-estado-del-transito-en-los-tramos-de-la-ciudad-de-barcelona",
+      "provider": "Barcelona city",
+      "layer": "Traffic conditions",
+      "use": "Use segment states for time-of-day comparisons.",
+      "caution": "Match segment IDs and timestamps. Do not interpret congestion categories as counts."
+    },
+    "coverage": "Barcelona segments",
+    "access": "catalogue time series",
+    "terms": "unconfirmed",
+    "status": "catalogue request failed",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:09",
+    "workbook": {
+      "cell": "E12",
+      "url": "https://datos.gob.es/es/catalogo/l01080193-definicion-de-itinerarios-de-la-ciudad-de-barcelona-y-especificacion-de-los-tramos-que-los-componen",
+      "provider": "Barcelona city",
+      "layer": "Route definitions",
+      "use": "Relate published itineraries to component segments.",
+      "caution": "Confirm identifiers match the selected traffic feed. Check pilot coverage."
+    },
+    "coverage": "Barcelona itineraries",
+    "access": "catalogue table",
+    "terms": "unconfirmed",
+    "status": "catalogue request failed",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:10",
+    "workbook": {
+      "cell": "E13",
+      "url": "https://www.tmb.cat/en/tmb-app-and-other-apps/tools-for-developers",
+      "provider": "TMB",
+      "layer": "Bus and metro",
+      "use": "Weekly GTFS network and schedules. Optional real-time services.",
+      "caution": "Check developer access and service dates. Distinguish planned arrivals from observations."
+    },
+    "coverage": "TMB network",
+    "access": "GTFS weekly, developer portal",
+    "terms": "check registration and redistribution",
+    "status": "portal reviewed",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:11",
+    "workbook": {
+      "cell": "E14",
+      "url": "https://opendata.aemet.es/",
+      "provider": "AEMET",
+      "layer": "Weather",
+      "use": "Obtain station observations to drive lighting and precipitation presets.",
+      "caution": "Request API key. Store station ID, timestamp and distance from pilot."
+    },
+    "coverage": "Spain, station pending",
+    "access": "private API key",
+    "terms": "review AEMET terms",
+    "status": "portal reviewed",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:12",
+    "workbook": {
+      "cell": "E15",
+      "url": "https://media-edg.barcelona.cat/wp-content/uploads/2022/07/01193331/Eixos-Verds_juliol22.pdf",
+      "provider": "Barcelona city",
+      "layer": "Street design",
+      "use": "Review the green axes plan for Consell de Cent and Girona.",
+      "caution": "Planning reference only. Verify current built conditions separately."
+    },
+    "coverage": "Eixample, July 2022 design",
+    "access": "PDF online",
+    "terms": "reference only",
+    "status": "plan read",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:13",
+    "workbook": {
+      "cell": "E16",
+      "url": "https://sumo.dlr.de/daily/userdoc/Tools/Import/OSM.html",
+      "provider": "Eclipse SUMO",
+      "layer": "Traffic import",
+      "use": "Generate a small OSM network and synthetic demand.",
+      "caution": "Inspect permissions and turns before exporting trajectories."
+    },
+    "coverage": "OSM import methods",
+    "access": "daily documentation",
+    "terms": "reference only",
+    "status": "documentation reviewed",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  },
+  {
+    "source_id": "wb:14",
+    "workbook": {
+      "cell": "E17",
+      "url": "https://dev.epicgames.com/documentation/unreal-engine/city-sample-project-unreal-engine-demonstration",
+      "provider": "Epic Games",
+      "layer": "3D reference",
+      "use": "Study streaming, crowds and rendering in City Sample.",
+      "caution": "Use as a technical reference. Build a Barcelona-specific asset set."
+    },
+    "coverage": "City Sample",
+    "access": "Epic documentation",
+    "terms": "reference only, no assets",
+    "status": "documentation reviewed",
+    "reviewed": "2026-12-26",
+    "survey_date": null,
+    "fetched_utc": null,
+    "checksum": null,
+    "pilot_coverage_verified": false
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "briefs": {
+    "UrbanX_Barcelona.xlsx": "017aca9152a8c7f19a95eceb14844e7dd3783d1bda0b9dd7dca10bb9d407cf24",
+    "Pasted markdown.md": "dfa7bd6cd7e1fee8e1d53df7896b174bae7ec7e8055635fef04e865d685b3333",
+    "UrbanX_Barcelona_Prompts.md": "48b2bdfd476c13c5dc583ce2cb6eafc7db899b76c1ca3f8ce1b1c2d9ff99345c"
+  },
+  "sha256": {
+    "inputs/sources.json": "41a9116df0cc950773b7d3f453274998fddc1414cb3a638b091b776b0ec010cb"
+  }
+}
