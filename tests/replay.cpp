@@ -1,3 +1,4 @@
+#include "../simulation/core/Plaza.hpp"
 #include "../simulation/core/Replay.hpp"
 #include <cassert>
 #include <fstream>
@@ -51,4 +52,19 @@ int main() {
     std::string invalid="1 G"+std::string(24,'r')+" "+std::string(14,'r')+" 1\n32 10 60 10 10 100 100 0\n";
     assert(!unsafe.append("UX11 1 1 "+std::to_string(checksum(invalid))+"\n"+invalid));
     assert(unsafe.size()==0);
+    Plaza plaza;
+    std::ifstream people("simulation/UrbanX/Content/UrbanXData/Plaza.uxpeople",std::ios::binary);
+    std::string payload((std::istreambuf_iterator<char>(people)),{});
+    assert(plaza.load(payload) && !plaza.load(payload.substr(1)));
+    assert(plaza.sample(1200,0).actors.empty());
+    unsigned count=0;
+    for (int tick=0; tick<1200; ++tick) {
+        Snapshot snap=plaza.sample(tick,0);
+        for (const auto& x:snap.actors) {
+            ++count;
+            for (const auto& y:snap.actors)
+                if (x.id!=y.id) assert(std::hypot(x.east-y.east,x.north-y.north)>60);
+        }
+    }
+    assert(count==5064);
 }

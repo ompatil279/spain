@@ -1,0 +1,228 @@
+{
+  "synthetic": true,
+  "window": "19:00",
+  "events": [
+    [
+      9.2,
+      6,
+      "entry",
+      "cafe"
+    ],
+    [
+      11.2,
+      0,
+      "seated conversation",
+      "bench"
+    ],
+    [
+      13.2,
+      6,
+      "finished",
+      "cafe"
+    ],
+    [
+      14.4,
+      3,
+      "entry",
+      "books"
+    ],
+    [
+      15.4,
+      2,
+      "photography",
+      "photo"
+    ],
+    [
+      18.2,
+      0,
+      "finished",
+      "bench"
+    ],
+    [
+      18.4,
+      3,
+      "finished",
+      "books"
+    ],
+    [
+      21.4,
+      5,
+      "seated conversation",
+      "bench"
+    ],
+    [
+      22.0,
+      4,
+      "entry",
+      "books"
+    ],
+    [
+      22.4,
+      2,
+      "finished",
+      "photo"
+    ],
+    [
+      23.0,
+      1,
+      "phone",
+      "east"
+    ],
+    [
+      23.6,
+      8,
+      "delivery",
+      "cafe"
+    ],
+    [
+      26.0,
+      4,
+      "finished",
+      "books"
+    ],
+    [
+      28.4,
+      5,
+      "finished",
+      "bench"
+    ],
+    [
+      30.0,
+      1,
+      "finished",
+      "east"
+    ],
+    [
+      30.4,
+      7,
+      "stretch",
+      "south"
+    ],
+    [
+      30.6,
+      8,
+      "finished",
+      "cafe"
+    ],
+    [
+      31.2,
+      9,
+      "entry",
+      "books"
+    ],
+    [
+      35.2,
+      9,
+      "finished",
+      "books"
+    ],
+    [
+      35.4,
+      10,
+      "dog walk",
+      "north"
+    ],
+    [
+      37.4,
+      7,
+      "finished",
+      "south"
+    ],
+    [
+      42.4,
+      10,
+      "finished",
+      "north"
+    ]
+  ],
+  "agents": [
+    {
+      "id": 0,
+      "role": "resident",
+      "goal": "bench",
+      "preference": "foot",
+      "energy": 0.958,
+      "replans": 0
+    },
+    {
+      "id": 1,
+      "role": "student",
+      "goal": "east",
+      "preference": "metro",
+      "energy": 0.925,
+      "replans": 0
+    },
+    {
+      "id": 2,
+      "role": "tourist",
+      "goal": "photo",
+      "preference": "foot",
+      "energy": 0.961,
+      "replans": 0
+    },
+    {
+      "id": 3,
+      "role": "family",
+      "goal": "books",
+      "preference": "foot",
+      "energy": 0.969,
+      "replans": 0
+    },
+    {
+      "id": 4,
+      "role": "family",
+      "goal": "books",
+      "preference": "foot",
+      "energy": 0.96,
+      "replans": 1
+    },
+    {
+      "id": 5,
+      "role": "older",
+      "goal": "bench",
+      "preference": "bus",
+      "energy": 0.961,
+      "replans": 0
+    },
+    {
+      "id": 6,
+      "role": "staff",
+      "goal": "cafe",
+      "preference": "metro",
+      "energy": 0.966,
+      "replans": 0
+    },
+    {
+      "id": 7,
+      "role": "jogger",
+      "goal": "south",
+      "preference": "foot",
+      "energy": 0.91,
+      "replans": 1
+    },
+    {
+      "id": 8,
+      "role": "courier",
+      "goal": "cafe",
+      "preference": "cycle",
+      "energy": 0.945,
+      "replans": 0
+    },
+    {
+      "id": 9,
+      "role": "shopper",
+      "goal": "books",
+      "preference": "bus",
+      "energy": 0.942,
+      "replans": 0
+    },
+    {
+      "id": 10,
+      "role": "resident",
+      "goal": "north",
+      "preference": "foot",
+      "energy": 0.922,
+      "replans": 0
+    }
+  ]
+}

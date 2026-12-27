@@ -13,11 +13,17 @@
 #include "Misc/Paths.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Replay.hpp"
+#include "Plaza.hpp"
+
+struct FUrbanClips : UrbanX::Replay
+{
+    UrbanX::Plaza Plaza;
+};
 
 struct FTrafficLoad
 {
-    TFuture<TUniquePtr<UrbanX::Replay>> Pending;
-    TUniquePtr<UrbanX::Replay> Ready;
+    TFuture<TUniquePtr<FUrbanClips>> Pending;
+    TUniquePtr<FUrbanClips> Ready;
 };
 
 AUrbanVehicle::AUrbanVehicle()
@@ -103,9 +109,10 @@ void AUrbanTraffic::BeginPlay()
     Load = MakeShared<FTrafficLoad>();
     const bool Protected = FParse::Param(FCommandLine::Get(),TEXT("UrbanProtected"));
     const FString Root = FPaths::ProjectContentDir()/(Protected ? TEXT("UrbanXData/Protected") : TEXT("UrbanXData/Traffic"));
-    Load->Pending = Async(EAsyncExecution::ThreadPool,[Root,Protected]() -> TUniquePtr<UrbanX::Replay>
+    const FString PlazaPath = FPaths::ProjectContentDir()/TEXT("UrbanXData/Plaza.uxpeople");
+    Load->Pending = Async(EAsyncExecution::ThreadPool,[Root,Protected,PlazaPath]() -> TUniquePtr<FUrbanClips>
     {
-        auto Clip = MakeUnique<UrbanX::Replay>();
+        auto Clip = MakeUnique<FUrbanClips>();
         for (int32 I=0; I<(Protected ? 4 : 5); ++I)
         {
             const FString Path = Root/FString::Printf(TEXT("%d.uxtraffic"),I);
@@ -115,17 +122,21 @@ void AUrbanTraffic::BeginPlay()
                 return nullptr;
         }
         if (Clip->size()!=(Protected ? 2196u : 2803u)) return nullptr;
+        TArray<uint8> People;
+        if (!FFileHelper::LoadFileToArray(People,*PlazaPath) || People.IsEmpty() ||
+            !Clip->Plaza.load(std::string_view(reinterpret_cast<const char*>(People.GetData()),People.Num())))
+            return nullptr;
         return Clip;
     });
 }
 
-bool AUrbanTraffic::Support(const FVector& At,FVector& Hit) const
+bool AUrbanTraffic::Support(const FVector& At,FVector& Hit,bool Plaza) const
 {
     FHitResult Result;
     const FVector Up(0,0,2500);
     if (!GetWorld()->LineTraceSingleByChannel(Result,At+Up,At-Up,ECC_Visibility)) return false;
     auto* Tile = Cast<AUrbanGreyTile>(Result.GetActor());
-    if (!Tile || !Tile->bRoads) return false;
+    if (!Tile || Tile->bShells || (!Plaza && !Tile->bRoads)) return false;
     Hit = Result.ImpactPoint;
     return true;
 }
@@ -177,6 +188,19 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
         Vehicle->SetActorLocationAndRotation((Front+Rear)*.5,(Front-Rear).Rotation());
         Vehicle->Display(P.kind,P.length,P.distance,P.steering,P.flags);
         Active |= 1u<<P.id;
+    }
+    const auto PlazaFrame = Load->Ready->Plaza.sample(City->SimulationTick(),City->SimulationBlend());
+    for (const auto& P : PlazaFrame.actors)
+    {
+        const int32 Index = 20+P.id;
+        FVector Floor;
+        if (!Support(FVector(P.north,P.east,0),Floor,true)) continue;
+        auto& Person = Pedestrians[Index];
+        if (!Person) Person = GetWorld()->SpawnActor<AUrbanPedestrian>();
+        if (!Person) continue;
+        Person->SetActorLocationAndRotation(Floor,FRotator(0,P.yaw,0));
+        Person->Pose(P.flags ? 0. : P.distance,Index);
+        Walking |= 1u<<Index;
     }
     for (int32 I=0; I<Pedestrians.Num(); ++I)
         if (Pedestrians[I]) Pedestrians[I]->SetActorHiddenInGame((Walking & (1u<<I))==0);

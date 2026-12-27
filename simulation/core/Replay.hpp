@@ -57,7 +57,7 @@ public:
             for (unsigned j=0; j<n; ++j) {
                 Pose p;
                 int e,x,h,v;
-                if (!field(bytes,p.id,' ') || p.id<0 || p.id>=64 || gone[p.id] || frame.get(p.id) ||
+                if (!field(bytes,p.id,' ') || p.id<0 || p.id>=52 || gone[p.id] || frame.get(p.id) ||
                     !field(bytes,p.kind,' ') || p.kind<0 || p.kind>10 || (p.kind==10)!=(p.id>=32) ||
                     !field(bytes,p.length,' ') || p.length<(p.kind==10?60:100) || p.length>1500 ||
                     !field(bytes,e,' ') || e < -40000 || e>40000 ||
