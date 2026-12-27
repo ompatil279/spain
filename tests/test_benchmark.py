@@ -25,3 +25,10 @@ class BenchmarkTests(unittest.TestCase):
             p.write_text(txt.replace('1,0,0,0,279','1,1,0,0,279'))
             with self.assertRaises(ValueError):
                 read(p,90)
+
+    def test_rehearsal(self):
+        from benchmarks.guide import review,route
+        report=review()
+        self.assertEqual(report['conflicts'],[])
+        self.assertEqual(len(route()),301)
+        self.assertLess(report['distance_m'],90)
