@@ -93,7 +93,9 @@ class Cloud:
         return cls(np.concatenate(arrays)/[1000,1000,1000,1])
 
     def sample(self,poly):
-        xmin,ymin,xmax,ymax = np.floor(poly.bounds/np.array([10]*4)).astype(int)
+        if poly.is_empty:
+            return np.empty((0,4))
+        xmin,ymin,xmax,ymax = np.floor(np.asarray(poly.bounds)/10).astype(int)
         spans = [self.bins.get(x*1000000+y) for x in range(xmin,xmax+1)
                  for y in range(ymin,ymax+1)]
         chunks = [self.points[slice(*pair)] for pair in spans if pair]
@@ -108,7 +110,16 @@ class Cloud:
         apron = self.sample(poly.buffer(6).difference(poly))
         ground = apron[np.isin(apron[:,3],[2,8]),2]
         roof = inside[inside[:,3]==6,2]
-        return estimate(ground,roof,np.isin(inside[:,3],[3,4,5]).sum())
+        radius = 6
+        if len(ground)<5 and len(roof)>=5:
+            radius = 18
+            apron = self.sample(poly.buffer(radius).difference(poly))
+            ground = apron[np.isin(apron[:,3],[2,8]),2]
+        stats = estimate(ground,roof,np.isin(inside[:,3],[3,4,5]).sum())
+        stats["ground_radius_m"] = radius
+        if radius>6 and stats["confidence"]=="medium":
+            stats["confidence"]="low"
+        return stats
 
     def terrain(self):
         ground = self.points[np.isin(self.points[:,3],[2,8]),:3]
