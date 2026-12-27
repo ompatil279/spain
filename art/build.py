@@ -114,7 +114,9 @@ def main(out):
         x = (int(k)+.5)*width/data['bays']
         bpy.ops.object.light_add(type='POINT', location=world(x,2.5,3.2))
         lamp = bpy.context.object.data
-        lamp.energy = 135
+        lamp.energy = 100
+        bpy.context.object.visible_camera = False
+        bpy.context.object.visible_transmission = False
         lamp.color = (1,.64,.31)
         lamp.shadow_soft_size = .55
     sc.render.resolution_x = 900

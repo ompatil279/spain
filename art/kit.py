@@ -78,6 +78,23 @@ def generate(data):
                 add(name,'wood',x,4.67,floor+.55+j*.42,opening-.24,.44,.05)
             add(name,'wood',x+.4,3.15,floor+.49,opening*.5,.66,.98,True)
             add(name,'light',x,2.65,floor+3.17,.58,.58,.08)
+            if b == 4:
+                # Book blocks are purely visual and stay behind the counter.
+                for shelf in range(4):
+                    for book in range(21):
+                        code = variant(data['id'], f'book-{shelf}-{book}')
+                        h = .19+(code%120)/1000
+                        spacing = (opening-.32)/21
+                        add(name,('shutter','tile','basalt','stone','wood')[code%5],
+                            x+(book-10)*spacing,4.62,floor+.58+shelf*.42+h/2,
+                            spacing*.92,.23,h)
+            else:
+                add(name,'glass',x+.4,2.84,floor+1.19,opening*.48,.02,.41)
+                add(name,'stone',x+.4,3.15,floor+1.41,opening*.5,.66,.04)
+                for j in range(3):
+                    add(name,'stone',x+.15+j*.22,3.05,floor+1.49,.12,.12,.12)
+            for sign in (-1,1):
+                add(name,'curtain',x+sign*(opening/2-.18),.43,floor+2.83,.18,.12,.62)
         else:
             add(name,'wood',x,.19,floor+1.2,opening,.13,2.4,True)
             for j in (-1,1):
