@@ -1,0 +1,28 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "UrbanWorld.generated.h"
+
+DECLARE_LOG_CATEGORY_EXTERN(LogUrbanX,Log,All);
+class UInstancedStaticMeshComponent;
+struct FUrbanState;
+
+UCLASS()
+class URBANX_API UUrbanWorld : public UTickableWorldSubsystem
+{
+    GENERATED_BODY()
+public:
+    virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+    virtual void Deinitialize() override;
+    virtual void Tick(float DeltaTime) override;
+    virtual TStatId GetStatId() const override;
+    UFUNCTION(BlueprintPure,Category="UrbanX") int64 SimulationTick() const;
+    UFUNCTION(BlueprintPure,Category="UrbanX") bool IsFrozen() const;
+    UFUNCTION(BlueprintPure,Category="UrbanX") bool HasCity() const;
+    UFUNCTION(BlueprintCallable,Category="UrbanX") void ToggleFreeze();
+    UFUNCTION(BlueprintCallable,Category="UrbanX") void SingleStep();
+    UFUNCTION(BlueprintCallable,Category="UrbanX") void ResetClock();
+    void AddLines(UInstancedStaticMeshComponent& Mesh, int32 East, int32 North, bool Buildings) const;
+private:
+    TSharedPtr<FUrbanState> State;
+};
