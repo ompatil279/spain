@@ -1,0 +1,30 @@
+import unittest
+import shapely as s
+from simulation.greybox import Mesh, surfaces, AREA
+
+
+class GreyboxTests(unittest.TestCase):
+    def test_half_open_courtyard_and_no_cut_wall(self):
+        mesh = Mesh()
+        shape = s.box(-6, -6, 6, 6).difference(s.box(-2, -2, 2, 2))
+        mesh.shell(shape, s.box(0, -10, 10, 10), 12, lambda x, y: 0)
+        vertices = list(mesh.ids)
+        for key, indices in mesh.faces.items():
+            triangles = [[vertices[i] for i in indices[j:j+3]] for j in range(0, len(indices), 3)]
+            if key == 'roof':
+                roof = s.union_all([s.Polygon(t) for t in triangles])
+                self.assertAlmostEqual(roof.area, 64)
+                self.assertFalse(roof.contains(s.Point(1, 1)))
+            else:
+                self.assertTrue(all(any(x != 0 for x, _, _ in t) for t in triangles))
+
+    def test_priority_and_coverage(self):
+        links = [(s.LineString([(-20, 0), (20, 0)]), {'highway': 'primary'}, {'source_id': 'a'}),
+                 (s.LineString([(0, -20), (0, 20)]), {'highway': 'living_street'}, {'source_id': 'b'}),
+                 (s.LineString([(12, -8), (12, 8)]), {'highway': 'footway', 'footway': 'crossing'}, {'source_id': 'c'})]
+        masks, ledger = surfaces(links)
+        self.assertTrue(masks['shared'].contains(s.Point(0, 0)))
+        self.assertTrue(masks['crossing'].contains(s.Point(12, 0)))
+        self.assertTrue(masks['ramp'].contains(s.Point(12, 10)))
+        self.assertAlmostEqual(sum(m.area for m in masks.values()), AREA.area, places=3)
+        self.assertTrue(all(x[-1] == 'inferred' for x in ledger))
