@@ -1,0 +1,22 @@
+{
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "cpu": "x86_64",
+  "logical_cpus": 9,
+  "free_GiB": 16.02,
+  "ue5": null,
+  "windows_sdk": null,
+  "ram_GiB": 9.73,
+  "gpu": null,
+  "vram_MiB": null,
+  "postgis": null,
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "blender": "Blender 4.3.2",
+  "qgis": "QGIS 3.40.6-Bratislava 'Bratislava' (exported)",
+  "pdal": null,
+  "sumo": null,
+  "docker": null,
+  "node": "v24.24.0",
+  "git": "git version 2.56.1",
+  "git_lfs": "git-lfs/3.6.1 (GitHub; linux amd64; go 1.24.4)"
+}
