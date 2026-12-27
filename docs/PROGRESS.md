@@ -85,3 +85,13 @@ PASS • Two builds and FBX reimports in Blender 4.3.2 returned 13 meshes, 11 sl
 PASS • art/compare.py generated six matched cameras. Mean dry versus damp RGB changes measured 18.97, 13.52 and 8.55 levels at 1, 10 and 30 m. art/place.py instantiated 252 trees, 24 benches, 21 rack groups and 5 bins from 308 candidates. Six excluded for conflicts. 43 portable tests passed including both walk directions and placement clearances.
 
 BLOCKED • Exact façade and camera matches, city inventory and species, human production-hour forecast, final art, operating businesses, Unreal navmesh, collisions and shader budget. No asset fidelity approval. Rebuild with the commands in decision 007 before modifying overrides.
+
+## 10–12 • 28 December 2026 • Synthetic mobility review
+
+PASS • SUMO 1.26.0 and TraCI ran twice with continuous lane changes. 106 arrivals from 106 requested trips across 17,393 ticks per run. No logged teleports or collisions. Identical signal, actor and demand hashes. Alignment review caught named sidewalks treated as shared streets. Rebuilt meshes from two source exports and repeated the walk with zero unmatched edges. The updated location filter accepts 248 trees, 24 benches, 21 rack groups and 5 bins. The earlier Blender image predates this correction.
+
+PASS • tests/replay.cpp read 27,175 samples from the packaged 19 h clip with the undefined behavior sanitizer. Five blocks rebuilt identically. Negative malformed-input and heading-wrap checks passed. tests/clock.cpp passed seek and speed changes.
+
+PASS • Two protected trials matched 20 pedestrian events and 24 vehicle arrivals over 2,196 ticks. No sampled clipping, separation or priority violations. See [traffic reproduction and limitations](decisions/010-traffic.md).
+
+BLOCKED • No arbitrary routing approval. Incomplete turn relations, unrelated signal warnings, 5,067 shared-surface motor samples, unknown curb levels and missing street evidence. Unreal vehicle rendering, wheel contacts, ten-minute live review and pedestrian animation remain untested. Next command is `python -m unittest discover -s tests -v`.
