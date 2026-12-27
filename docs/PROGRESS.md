@@ -77,3 +77,11 @@ Next command after setting UE_ROOT in Windows developer PowerShell is `.\simulat
 PASS • simulation/greybox.py produced 36 tiles and 178 shell records. Independent city04 and city04b imports matched byte for byte. First run found 608 mismatched edges. Global noding reduced this to zero. simulation/walk.py sampled the proposed 299.898 m line 1,201 times each direction across five tile changes. No sampled wall or step flags. 37 portable tests passed. Blender 4.3.2 CPU render used 12 samples with denoising disabled because this build lacks OpenImageDenoise.
 
 BLOCKED • No Windows UE5 run, navmesh verification, player recording, surveyed accessibility, field tie or performance acceptance. 3,391 weak grid points. Missing eastern shells. See [method, images and commands](decisions/006-greybox.md). Next independent check is `python -m simulation.walk simulation/UrbanX/Content/UrbanXData/Grey ../published06`. Art experiments stay separate pending geometry approval.
+
+## 07–09 • 28 December 2026 • Corner experiments
+
+PASS • Two builds and FBX reimports in Blender 4.3.2 returned 13 meshes, 11 slots and a 21.247 m frontage. art/kit.py regenerates deterministic openings and railings with override tests. art/install.py removes the obstructing façade on both tiles. The full kit has 77 collision boxes. Blender export, assembly and material commands are in [007-corner](decisions/007-corner.md).
+
+PASS • art/compare.py generated six matched cameras. Mean dry versus damp RGB changes measured 18.97, 13.52 and 8.55 levels at 1, 10 and 30 m. art/place.py instantiated 252 trees, 24 benches, 21 rack groups and 5 bins from 308 candidates. Six excluded for conflicts. 43 portable tests passed including both walk directions and placement clearances.
+
+BLOCKED • Exact façade and camera matches, city inventory and species, human production-hour forecast, final art, operating businesses, Unreal navmesh, collisions and shader budget. No asset fidelity approval. Rebuild with the commands in decision 007 before modifying overrides.
