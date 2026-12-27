@@ -22,6 +22,9 @@ public:
     void ChangeSpeed(double Factor);
     void SkipSeconds(int32 Delta);
     FString SignalState;
+    FString WeatherState;
+    int32 DesiredWeather = 0;
+    int32 ViewTime = 0;
     UFUNCTION(BlueprintPure,Category="UrbanX") bool IsFrozen() const;
     UFUNCTION(BlueprintPure,Category="UrbanX") bool HasCity() const;
     UFUNCTION(BlueprintCallable,Category="UrbanX") void ToggleFreeze();

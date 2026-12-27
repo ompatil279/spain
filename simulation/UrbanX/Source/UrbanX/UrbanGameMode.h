@@ -50,4 +50,6 @@ private:
     void Later();
     void Faster();
     void Slower();
+    void CycleWeather();
+    void CycleHour();
 };

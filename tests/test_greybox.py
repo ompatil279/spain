@@ -48,7 +48,7 @@ class GreyboxTests(unittest.TestCase):
     def test_grey_layout(self):
         from simulation.UrbanX.Tools.layout import grey_layout
         items = list(grey_layout())
-        self.assertEqual(len(items), 122)
+        self.assertEqual(len(items), 123)
         self.assertEqual(sum(t.kind == "UrbanTraffic" for t in items), 1)
         for layer in ('Terrain', 'Roads', 'Buildings'):
             tiles = [t for t in items if t.kind == 'UrbanGreyTile' and t.layer == layer]

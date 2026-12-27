@@ -77,6 +77,8 @@ void AUrbanWalker::SetupPlayerInputComponent(UInputComponent* Input)
     Enhanced->BindAction(Action(EKeys::Right),ETriggerEvent::Started,this,&AUrbanWalker::Later);
     Enhanced->BindAction(Action(EKeys::Up),ETriggerEvent::Started,this,&AUrbanWalker::Faster);
     Enhanced->BindAction(Action(EKeys::Down),ETriggerEvent::Started,this,&AUrbanWalker::Slower);
+    Enhanced->BindAction(Action(EKeys::T),ETriggerEvent::Started,this,&AUrbanWalker::CycleHour);
+    Enhanced->BindAction(Action(EKeys::V),ETriggerEvent::Started,this,&AUrbanWalker::CycleWeather);
     InputSystem->AddMappingContext(Mapping,0);
     UE_LOG(LogUrbanX,Display,TEXT("Walker ready at %s"),*GetActorLocation().ToString());
 }
@@ -108,7 +110,7 @@ void AUrbanHUD::DrawHUD()
     auto* Pawn = GetOwningPawn();
     if (!City || !Pawn || !Canvas) return;
     const FVector P = Pawn->GetActorLocation();
-    DrawRect(FLinearColor(0,0,0,.78f),16,16,570,148);
+    DrawRect(FLinearColor(0,0,0,.78f),16,16,630,168);
     DrawText(FString::Printf(TEXT("URBANX  |  %s  |  tick %lld  %s"),
         City->HasCity()?TEXT("EIXAMPLE REVIEW"):TEXT("INVALID GIS"),City->SimulationTick(),
         City->IsFrozen()?TEXT("PAUSED"):TEXT("20 Hz")),FLinearColor::Yellow,28,22);
@@ -118,6 +120,7 @@ void AUrbanHUD::DrawHUD()
     DrawText(TEXT("WASD move   Mouse look   P pause   . step   R restart   H HUD"),FLinearColor::White,28,82);
     DrawText(FString::Printf(TEXT("Speed %.2fx   |   Arrows up/down speed, left/right seek 5 s"),City->Speed()),FLinearColor::White,28,122);
     DrawText(City->SignalState,FLinearColor::Yellow,28,142);
+    DrawText(City->WeatherState,FLinearColor::White,28,162);
     DrawText(TEXT("(c) OpenStreetMap contributors ODbL   |   ICGC LiDAR modified CC BY 4.0"),FLinearColor::White,28,102);
 }
 
@@ -125,3 +128,14 @@ void AUrbanWalker::Earlier() { GetWorld()->GetSubsystem<UUrbanWorld>()->SkipSeco
 void AUrbanWalker::Later() { GetWorld()->GetSubsystem<UUrbanWorld>()->SkipSeconds(5); }
 void AUrbanWalker::Faster() { GetWorld()->GetSubsystem<UUrbanWorld>()->ChangeSpeed(2); }
 void AUrbanWalker::Slower() { GetWorld()->GetSubsystem<UUrbanWorld>()->ChangeSpeed(.5); }
+
+void AUrbanWalker::CycleHour()
+{
+    auto* City = GetWorld()->GetSubsystem<UUrbanWorld>();
+    City->ViewTime = (City->ViewTime+1)%3;
+}
+void AUrbanWalker::CycleWeather()
+{
+    auto* City = GetWorld()->GetSubsystem<UUrbanWorld>();
+    City->DesiredWeather = (City->DesiredWeather+1)%5;
+}

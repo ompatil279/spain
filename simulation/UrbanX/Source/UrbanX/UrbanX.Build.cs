@@ -7,7 +7,7 @@ public class UrbanX : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.AddRange(new[] {"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput"});
-        PrivateDependencyModuleNames.AddRange(new[] {"Json", "ProceduralMeshComponent"});
+        PrivateDependencyModuleNames.AddRange(new[] {"Json", "ProceduralMeshComponent", "Niagara"});
         PrivateIncludePaths.Add(Path.GetFullPath(Path.Combine(ModuleDirectory, "../../../core")));
     }
 }

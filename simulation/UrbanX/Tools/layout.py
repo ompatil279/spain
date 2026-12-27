@@ -45,6 +45,7 @@ def layout():
 
 def grey_layout():
     yield Item("Traffic", "UrbanTraffic", "", (0, 0, 0))
+    yield Item("Daylight", "UrbanSky", "", (0, 0, 0))
     for item in layout():
         if item.kind == 'UrbanCell' or item.name.startswith('Floor'):
             x, y, _ = item.xyz

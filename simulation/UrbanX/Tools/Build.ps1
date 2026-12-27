@@ -20,7 +20,7 @@ if ($CreateMap) {
     $script = Join-Path $PSScriptRoot 'import_pilot.py'
     & $editor $project "-ExecutePythonScript=$script" -unattended -nosplash -NullRHI -log
     if ($LASTEXITCODE -or !(Test-Path $map) -or !(Test-Path $marker)) { throw 'Map import failed. Inspect Saved/Logs.' }
-    $expected = if ($env:URBANX_GREY -eq '1') { 122 } else { 121 }
+    $expected = if ($env:URBANX_GREY -eq '1') { 123 } else { 121 }
     if ((Get-Content $marker -Raw) -ne "/Game/UrbanX/Maps/Pilot $expected") { throw 'Unexpected map receipt' }
 }
 if (($Test -or $Package) -and !(Test-Path $map)) { throw 'Run with -CreateMap first.' }
