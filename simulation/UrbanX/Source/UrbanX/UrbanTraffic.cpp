@@ -1,4 +1,7 @@
 #include "UrbanTraffic.h"
+#include "UrbanStreetSound.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/Pawn.h"
 #include "UrbanWorld.h"
 #include "UrbanPedestrian.h"
 #include "Misc/CommandLine.h"
@@ -98,6 +101,7 @@ AUrbanTraffic::AUrbanTraffic()
 {
     PrimaryActorTick.bCanEverTick = true;
     PrimaryActorTick.TickGroup = TG_PostPhysics;
+    StreetSound = CreateDefaultSubobject<UUrbanStreetSound>(TEXT("StreetSound"));
     SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Replay")));
 }
 
@@ -160,6 +164,9 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
     const auto Frame = Load->Ready->sample(City->SimulationTick(),City->SimulationBlend());
     City->SignalState = FString::Printf(TEXT("Synthetic   Arago %s   Bruc %s"),
         UTF8_TO_TCHAR(Frame.lights[0].c_str()),UTF8_TO_TCHAR(Frame.lights[1].c_str()));
+    const APawn* Listener = UGameplayStatics::GetPlayerPawn(this,0);
+    double Nearest = 12000;
+    FVector Motor=FVector::ZeroVector, Velocity=FVector::ZeroVector;
     uint32 Active = 0;
     uint32 Walking = 0;
     for (const auto& P : Frame.actors)
@@ -187,8 +194,19 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
         if (!Vehicle) continue;
         Vehicle->SetActorLocationAndRotation((Front+Rear)*.5,(Front-Rear).Rotation());
         Vehicle->Display(P.kind,P.length,P.distance,P.steering,P.flags);
+        if (Listener && P.kind!=5)
+        {
+            const double Gap = FVector::Dist2D(Center,Listener->GetActorLocation());
+            if (Gap<Nearest)
+            {
+                Nearest=Gap;
+                Motor=Vehicle->GetActorLocation()+FVector(0,0,75);
+                Velocity=Forward*P.speed;
+            }
+        }
         Active |= 1u<<P.id;
     }
+    StreetSound->UpdateListener(*City,Motor,Velocity,Nearest<12000);
     const auto PlazaFrame = Load->Ready->Plaza.sample(City->SimulationTick(),City->SimulationBlend());
     for (const auto& P : PlazaFrame.actors)
     {

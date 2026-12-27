@@ -34,6 +34,7 @@ public:
     virtual void Tick(float DeltaSeconds) override;
 private:
     TSharedPtr<FTrafficLoad> Load;
+    UPROPERTY() TObjectPtr<class UUrbanStreetSound> StreetSound;
     UPROPERTY() TArray<TObjectPtr<AUrbanVehicle>> Pool;
     UPROPERTY() TArray<TObjectPtr<class AUrbanPedestrian>> Pedestrians;
     bool Support(const FVector& At,FVector& Hit,bool Plaza=false) const;
