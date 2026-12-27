@@ -79,8 +79,8 @@ def build():
                 a, b = (cells[0][0],cells[6][3]) if not i else (cells[i-1][1],cells[i+5][2])
             x, y = screen(a)
             svg.append(f'<polyline points="{xy(a)} {xy(b)}" stroke="#356971" fill="none"/>')
-            label(x, y-5, name, 14, f'transform="rotate({45 if not axis else -45} {x:.1f} {y:.1f})" '
-                  + ('dx="8"' if not axis else 'text-anchor="end" dx="-26"'))
+            label(x, y-10, name, 14, f'transform="rotate({45 if not axis else -45} {x:.1f} {y:.1f})" '
+                  + ('dx="8"' if not axis else 'text-anchor="end" dx="-36"'))
     route, ways = walk(osm, metres)
     feature("walk", "LineString", route, status="proposed", nominal_m=300, mode="foot", way_ids=ways)
     svg.append(f'<polyline points="{" ".join(map(xy, route))}" fill="none" stroke="#b94122" stroke-width="5"/>')
@@ -110,7 +110,7 @@ def build():
           "B   End beyond Aragó", "Check crossings before use."]),
         (485, "03    /    EVIDENCE", ["July 2022    Green axes plan", "July 2023    Square documented",
           "2013–24      Photo references", "No through traffic at J."]),
-        (695, "04    /    REVIEW ONLY", ["Verify every edge against survey.", "No control accuracy established.",
+        (695, "04    /    REVIEW ONLY", ["Confirm curbs and signal poles.", "No control accuracy established.",
           "Do not import into UE or SUMO."])]:
         label(890, y, title, 19, 'font-weight="bold" fill="#abdccc"')
         for i, line in enumerate(lines):

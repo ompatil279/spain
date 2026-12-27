@@ -58,6 +58,15 @@ def verify(root=ROOT, briefs=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--briefs", type=Path)
+    parser.add_argument("--osm", type=Path)
     opts = parser.parse_args()
+    if opts.osm:
+        from geospatial.extract import extract as streets
+        osm = json.loads((ROOT / "inputs/sources.json").read_text(encoding="utf8"))[4]
+        if digest(opts.osm) != osm["checksum"]:
+            raise ValueError("OSM snapshot mismatch")
+        if streets(opts.osm).encode() != (ROOT / osm["local_subset"]).read_bytes():
+            raise ValueError("Street subset mismatch")
+        print("OSM XML and regenerated subset verified")
     print("Verified survey inputs:", verify(briefs=opts.briefs))
     print("Private briefs and workbook hyperlinks:", "verified" if opts.briefs else "not supplied")

@@ -292,21 +292,21 @@
 <rect x="331.02545062751403" y="815.006507194377" width="8" height="8" fill="#17363b"/>
 <text x="342.0" y="813.0" font-size="13" >G6</text>
 <polyline points="418.89,734.28 170.80,484.72" stroke="#356971" fill="none"/>
-<text x="418.9" y="729.3" font-size="14" transform="rotate(45 418.9 734.3)" dx="8">Roger de Llúria</text>
+<text x="418.9" y="724.3" font-size="14" transform="rotate(45 418.9 734.3)" dx="8">Roger de Llúria</text>
 <polyline points="502.44,651.86 254.02,397.76" stroke="#356971" fill="none"/>
-<text x="502.4" y="646.9" font-size="14" transform="rotate(45 502.4 651.9)" dx="8">Bruc</text>
+<text x="502.4" y="641.9" font-size="14" transform="rotate(45 502.4 651.9)" dx="8">Bruc</text>
 <polyline points="582.54,570.67 334.60,318.60" stroke="#356971" fill="none"/>
-<text x="582.5" y="565.7" font-size="14" transform="rotate(45 582.5 570.7)" dx="8">Girona</text>
+<text x="582.5" y="560.7" font-size="14" transform="rotate(45 582.5 570.7)" dx="8">Girona</text>
 <polyline points="670.04,485.54 420.97,234.12" stroke="#356971" fill="none"/>
-<text x="670.0" y="480.5" font-size="14" transform="rotate(45 670.0 485.5)" dx="8">Bailèn</text>
+<text x="670.0" y="475.5" font-size="14" transform="rotate(45 670.0 485.5)" dx="8">Bailèn</text>
 <polyline points="418.89,734.28 670.04,485.54" stroke="#356971" fill="none"/>
-<text x="418.9" y="729.3" font-size="14" transform="rotate(-45 418.9 734.3)" text-anchor="end" dx="-26">Diputació</text>
+<text x="418.9" y="724.3" font-size="14" transform="rotate(-45 418.9 734.3)" text-anchor="end" dx="-36">Diputació</text>
 <polyline points="335.75,650.39 587.58,401.24" stroke="#356971" fill="none"/>
-<text x="335.8" y="645.4" font-size="14" transform="rotate(-45 335.8 650.4)" text-anchor="end" dx="-26">Consell de Cent</text>
+<text x="335.8" y="640.4" font-size="14" transform="rotate(-45 335.8 650.4)" text-anchor="end" dx="-36">Consell de Cent</text>
 <polyline points="254.89,569.28 503.36,317.09" stroke="#356971" fill="none"/>
-<text x="254.9" y="564.3" font-size="14" transform="rotate(-45 254.9 569.3)" text-anchor="end" dx="-26">Aragó</text>
+<text x="254.9" y="559.3" font-size="14" transform="rotate(-45 254.9 569.3)" text-anchor="end" dx="-36">Aragó</text>
 <polyline points="170.80,484.72 420.97,234.12" stroke="#356971" fill="none"/>
-<text x="170.8" y="479.7" font-size="14" transform="rotate(-45 170.8 484.7)" text-anchor="end" dx="-26">València</text>
+<text x="170.8" y="474.7" font-size="14" transform="rotate(-45 170.8 484.7)" text-anchor="end" dx="-36">València</text>
 <polyline points="410.56,578.21 414.18,574.81 415.70,573.35 417.08,571.94 420.28,568.88 423.24,565.82 424.88,564.15 428.43,560.86 435.76,553.36 486.48,501.97 492.81,495.78 504.00,485.00 496.85,473.86 488.97,469.25 486.46,468.86 436.04,418.92 427.34,409.55 425.83,408.02 424.29,406.51 419.51,401.79 413.04,395.16 410.95,392.94" fill="none" stroke="#b94122" stroke-width="5"/>
 <circle cx="410.6" cy="578.2" r="6" fill="#b94122"/>
 <text x="419.6" y="583.2" font-size="15" font-weight="bold">A</text>
@@ -345,7 +345,7 @@
 <text x="890.0" y="585.0" font-size="16" >2013–24      Photo references</text>
 <text x="890.0" y="614.0" font-size="16" >No through traffic at J.</text>
 <text x="890.0" y="695.0" font-size="19" font-weight="bold" fill="#abdccc">04    /    REVIEW ONLY</text>
-<text x="890.0" y="737.0" font-size="16" >Verify every edge against survey.</text>
+<text x="890.0" y="737.0" font-size="16" >Confirm curbs and signal poles.</text>
 <text x="890.0" y="766.0" font-size="16" >No control accuracy established.</text>
 <text x="890.0" y="795.0" font-size="16" >Do not import into UE or SUMO.</text>
 <text x="36.0" y="885.0" font-size="13" >© OpenStreetMap contributors • ODbL 1.0   /   Image points © ICGC 2025 • CC BY 4.0</text>
