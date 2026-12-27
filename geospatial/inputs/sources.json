@@ -89,15 +89,18 @@
       "use": "Export a small area with one-way streets, sidewalks and building polygons.",
       "caution": "Record attribution and review ODbL obligations. Check missing lane tags."
     },
-    "coverage": "Global, pilot only",
+    "coverage": "WGS84 bbox 2.1649,41.3912,2.1752,41.3988",
     "access": "bounded XML export",
     "terms": "ODbL, © OpenStreetMap contributors",
-    "status": "export page reviewed",
+    "status": "street subset acquired, no turn relations retained",
     "reviewed": "2026-12-26",
     "survey_date": null,
-    "fetched_utc": null,
-    "checksum": null,
-    "pilot_coverage_verified": false
+    "fetched_utc": "2026-12-26T17:22:06Z",
+    "checksum": "9402e8bb6963146426502917b34a522f71111484b748998a1fd7fede7de45c33",
+    "pilot_coverage_verified": true,
+    "extract_url": "https://api.openstreetmap.org/api/0.6/map?bbox=2.1649,41.3912,2.1752,41.3988",
+    "local_subset": "inputs/streets.json",
+    "subset_sha256": "7a11dca02538778243a672cf92f5cd6c206581b3bdc63a6e68a8853e049db149"
   },
   {
     "source_id": "wb:06",

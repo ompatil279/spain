@@ -1,0 +1,227 @@
+{
+  "date": "2026-12-26",
+  "junction": [
+    2.1709084,
+    41.3949996
+  ],
+  "classification": "OSM footway intersection node 11142084213",
+  "anchors": [
+    {
+      "name": "Girona rail stop",
+      "url": "https://mapcarta.com/N3397396603",
+      "lonLat": [
+        2.17096,
+        41.39501
+      ]
+    },
+    {
+      "name": "Forn Sarret",
+      "url": "https://mapcarta.com/N4402776205",
+      "lonLat": [
+        2.17089,
+        41.39474
+      ]
+    }
+  ],
+  "attribution": "© OpenStreetMap contributors via Mapcarta, ODbL https://www.openstreetmap.org/copyright",
+  "checkpoints": [
+    {
+      "id": "H1",
+      "name": "Casa Pomar",
+      "url": "https://commons.wikimedia.org/wiki/Category:Casa_Pomar",
+      "lonLat": [
+        2.1702778,
+        41.3956111
+      ],
+      "role": "withheld landmark, accuracy unknown",
+      "surveyed": false
+    },
+    {
+      "id": "H2",
+      "name": "Casa Fabra (Barcelona)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Casa_Fabra_(Barcelona)",
+      "lonLat": [
+        2.171575,
+        41.393995
+      ],
+      "role": "withheld landmark, accuracy unknown",
+      "surveyed": false
+    },
+    {
+      "id": "H3",
+      "name": "Consell de Cent, 369",
+      "url": "https://commons.wikimedia.org/wiki/Category:Consell_de_Cent,_369",
+      "lonLat": [
+        2.1683,
+        41.3932889
+      ],
+      "role": "withheld landmark, accuracy unknown",
+      "surveyed": false
+    },
+    {
+      "id": "H4",
+      "name": "Mercat de la Concepció",
+      "url": "https://commons.wikimedia.org/wiki/Category:Mercat_de_la_Concepci%C3%B3",
+      "lonLat": [
+        2.1687389,
+        41.3957694
+      ],
+      "role": "withheld landmark, accuracy unknown",
+      "surveyed": false
+    },
+    {
+      "id": "H5",
+      "name": "Exterior of Església de la Concepció del Monestir de Jonqueres",
+      "url": "https://commons.wikimedia.org/wiki/Category:Exterior_of_Esgl%C3%A9sia_de_la_Concepci%C3%B3_del_Monestir_de_Jonqueres",
+      "lonLat": [
+        2.1673833,
+        41.3948306
+      ],
+      "role": "withheld landmark, accuracy unknown",
+      "surveyed": false
+    },
+    {
+      "id": "H6",
+      "name": "Casa Granell (carrer Girona, Barcelona)",
+      "url": "https://commons.wikimedia.org/wiki/Category:Casa_Granell_(carrer_Girona,_Barcelona)",
+      "lonLat": [
+        2.168102,
+        41.397359
+      ],
+      "role": "withheld landmark, accuracy unknown",
+      "surveyed": false
+    },
+    {
+      "id": "H7",
+      "name": "Casa Lamadrid",
+      "url": "https://commons.wikimedia.org/wiki/Category:Casa_Lamadrid",
+      "lonLat": [
+        2.1680111,
+        41.3969306
+      ],
+      "role": "withheld landmark, accuracy unknown",
+      "surveyed": false
+    },
+    {
+      "id": "H8",
+      "name": "Casa Llopis Bofill",
+      "url": "https://commons.wikimedia.org/wiki/Category:Casa_Llopis_Bofill",
+      "lonLat": [
+        2.1694389,
+        41.3975
+      ],
+      "role": "withheld landmark, accuracy unknown",
+      "surveyed": false
+    },
+    {
+      "id": "H9",
+      "name": "Casa Santurce",
+      "url": "https://commons.wikimedia.org/wiki/Category:Casa_Santurce",
+      "lonLat": [
+        2.1668917,
+        41.3956139
+      ],
+      "role": "withheld landmark, accuracy unknown",
+      "surveyed": false
+    },
+    {
+      "id": "H10",
+      "name": "Casa Jaume Forn",
+      "url": "https://commons.wikimedia.org/wiki/Category:Casa_Jaume_Forn",
+      "lonLat": [
+        2.1664,
+        41.3951861
+      ],
+      "role": "withheld landmark, accuracy unknown",
+      "surveyed": false
+    }
+  ],
+  "cameras": [
+    {
+      "id": "C1",
+      "url": "https://commons.wikimedia.org/wiki/File:306_Forn_Sarret,_c._Girona_-_Consell_de_Cent.jpg",
+      "author": "Enfo",
+      "date": "2013-05-14",
+      "licence": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "lens_mm": 20.423,
+      "camera_lonlat": null,
+      "magnetic_deg": null,
+      "height_m": null,
+      "pose_verified": false
+    },
+    {
+      "id": "C2",
+      "url": "https://commons.wikimedia.org/wiki/File:308_Forn_Sarret,_c._Girona_-_Consell_de_Cent.jpg",
+      "author": "Enfo",
+      "date": "2013-05-14",
+      "licence": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "lens_mm": 15.434,
+      "camera_lonlat": null,
+      "magnetic_deg": null,
+      "height_m": null,
+      "pose_verified": false
+    },
+    {
+      "id": "C3",
+      "url": "https://commons.wikimedia.org/wiki/File:309_Forn_Sarret,_c._Girona_-_Consell_de_Cent.jpg",
+      "author": "Enfo",
+      "date": "2013-05-14",
+      "licence": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "lens_mm": 6.6,
+      "camera_lonlat": null,
+      "magnetic_deg": null,
+      "height_m": null,
+      "pose_verified": false
+    },
+    {
+      "id": "C4",
+      "url": "https://commons.wikimedia.org/wiki/File:Forn_Sarret_-_Carrer_Girona,_73.JPG",
+      "author": "Jordiferrer",
+      "date": "2013-07-17",
+      "licence": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "lens_mm": 6.48,
+      "camera_lonlat": null,
+      "magnetic_deg": 167.25,
+      "height_m": null,
+      "pose_verified": false
+    },
+    {
+      "id": "C5",
+      "url": "https://commons.wikimedia.org/wiki/File:Arag%C3%B3_317_-_Girona_91_-_20230315_121821.jpg",
+      "author": "Pere López Brosa",
+      "date": "2023-03-15",
+      "licence": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "lens_mm": 3.7,
+      "camera_lonlat": [
+        2.17,
+        41.396111
+      ],
+      "magnetic_deg": null,
+      "height_m": null,
+      "pose_verified": false
+    },
+    {
+      "id": "C6",
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_Fabra_-_20240219_164715.jpg",
+      "author": "Pere López Brosa",
+      "date": "2024-02-19",
+      "licence": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "lens_mm": 5.54,
+      "camera_lonlat": [
+        2.172085,
+        41.394135
+      ],
+      "magnetic_deg": null,
+      "height_m": null,
+      "pose_verified": false
+    }
+  ],
+  "gate_nodes": [
+    "30254224",
+    "30243261",
+    "126803324",
+    "30243250",
+    "7515360156",
+    "30243054"
+  ]
+}
