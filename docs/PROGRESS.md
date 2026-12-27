@@ -25,3 +25,18 @@ Prerequisite 01 repeated before edits. See decisions/002-pilot.md for gate choic
 |Windows UE5, hosted CI, performance|BLOCKED here. No assets, playable build, rendering or frame data yet.|
 
 Next command from checkout is `python -m geospatial.integrity`, then repeat README checks. Prompt 03 can start contracts, clocks and transform fixtures. Keep the vertical datum, physical crossing decisions and survey accuracy open. Do not dispatch vehicles on either green axis or promote planning geometry to production. Stop after 02 pending the next assignment.
+
+## 03 • 2026-12-27 • Portable checks PASS
+
+Resumed from be60615. Verified survey inputs and all 11 prior tests before changes. Permanent player requirement in AGENTS.md. Implementation and commands in README and decisions/003-world.md.
+
+|Check|Evidence|
+|---|---|
+|PASS frame and clock|simulation/frame.json, simulation/frame.py, tests/test_frame.py. Four cardinal directions, metre scaling, offset rejection, known turns, Madrid gap and fold. Maximum three-fixture geographic round-trip error below 0.000001 m. This measures arithmetic only.|
+|PASS movement math|simulation/core/World.hpp and tests/world.cpp. GCC C++17 with exceptions disabled and undefined behaviour sanitizer. Irregular frame intervals agree, then 2,000 ticks of sideways movement and return on a synthetic plane.|
+|PASS ten contracts|contracts/v1 and tests/test_model.py. Negative checks for duplicate keys, missing provenance references, bad units, nonfinite position, invalid height ordering and inconsistent clocks.|
+|PASS offline recovery|tests/test_offline.py and contracts/offline.py. Reopened ten collections and 14 synthetic records. Separate 10 review polygons. Rejected corrupted Parquet and prevented overwrites.|
+|PASS embedded PostGIS|database/001.sql and check.sql on PGlite 0.6.4 with PostGIS 3.7. Three GiST indexes, distance query, synchronized ticks, duplicate rejection, inverted roof rejection and zero remaining test rows.|
+|BLOCKED native acceptance|Native database deployment, hosted CI, Windows, UE5, GPU, terrain, actual player collision, streaming and frame cost remain unverified. Vertical datum, survey accuracy and S1–S5 remain open.|
+
+Next for 04 run `python -m geospatial.integrity` and `python -m unittest discover -s tests -v`. Preserve original OSM relations from the XML extract. Inspect LiDAR metadata before importing elevation. Keep free exploration independent of every recorded path.
