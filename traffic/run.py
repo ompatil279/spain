@@ -68,7 +68,7 @@ def simulate(folder, output, hour, seed):
     delays, arrived, events = {}, set(), []
     trace = output/'frames.jsonl'
     traci.start(['sumo','-n',str(network),'-r',str(path),'--seed',str(seed),'--step-length','0.05',
-                 '--no-step-log','--duration-log.disable','--time-to-teleport','-1',
+                 '--lanechange.duration','3','--no-step-log','--duration-log.disable','--time-to-teleport','-1',
                  '--collision.action','warn','--collision.check-junctions','true',
                  '--log',str(output/'sumo.log')])
     try:

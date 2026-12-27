@@ -1,0 +1,207 @@
+[
+  {
+    "hour": 5,
+    "frames": 1412,
+    "hash": "6b83a8c50242441084e598ef9836c5619b4b0fe4e772e6d7ac7048fc46cc5030",
+    "departed": 6,
+    "arrived": 6,
+    "lost": [],
+    "max_delay_ticks": 0,
+    "events": [],
+    "ledger": "12e3c757f3723ee660b4ec0b117aa34e61f5b7e129906c894b48a0b4727fdb78",
+    "changes": [
+      4,
+      5
+    ],
+    "largest_step_m": 0.6958,
+    "classes": {
+      "bike": 1,
+      "van": 2,
+      "car": 1,
+      "taxi": 1,
+      "truck": 1
+    }
+  },
+  {
+    "hour": 7,
+    "frames": 2322,
+    "hash": "0a9f2da930d259715ccf876c4caa27d5d5bfac863f4614aef030c5f3edde5798",
+    "departed": 20,
+    "arrived": 20,
+    "lost": [],
+    "max_delay_ticks": 0,
+    "events": [],
+    "ledger": "c4af389ce943fb6f51affb7cb8e930b20374f3d7a44a18022ed598d23f7752df",
+    "changes": [
+      8,
+      8
+    ],
+    "largest_step_m": 0.6958,
+    "classes": {
+      "car": 2,
+      "bus": 2,
+      "van": 2,
+      "ev": 2,
+      "scooter": 2,
+      "bike": 2,
+      "motorcycle": 2,
+      "truck": 2,
+      "taxi": 2,
+      "emergency": 2
+    }
+  },
+  {
+    "hour": 10,
+    "frames": 2294,
+    "hash": "039eb8f81c22b7b29b15268da926b045425ba12da00bf0c2f06ebfee2acfbfb3",
+    "departed": 12,
+    "arrived": 12,
+    "lost": [],
+    "max_delay_ticks": 0,
+    "events": [],
+    "ledger": "736b58877f0118ebba1e55d203c9d1948fad9950a31acda8fb5c86a050efe106",
+    "changes": [
+      7,
+      7
+    ],
+    "largest_step_m": 0.6958,
+    "classes": {
+      "van": 2,
+      "car": 2,
+      "motorcycle": 1,
+      "ev": 1,
+      "scooter": 1,
+      "emergency": 1,
+      "bus": 1,
+      "truck": 1,
+      "taxi": 1,
+      "bike": 1
+    }
+  },
+  {
+    "hour": 13,
+    "frames": 2785,
+    "hash": "304b5978510388540c76090f503959424194f91e48479f476524ffb4c8cdb330",
+    "departed": 16,
+    "arrived": 16,
+    "lost": [],
+    "max_delay_ticks": 0,
+    "events": [],
+    "ledger": "f38e8e3d93446326351efaf6533a99b1fa875a0e3dd78fb189d2bf970c0f7a94",
+    "changes": [
+      9,
+      9
+    ],
+    "largest_step_m": 0.7256,
+    "classes": {
+      "taxi": 3,
+      "car": 3,
+      "motorcycle": 3,
+      "ev": 1,
+      "bike": 3,
+      "van": 1,
+      "truck": 1,
+      "scooter": 1
+    }
+  },
+  {
+    "hour": 16,
+    "frames": 2785,
+    "hash": "ce77072f6a7f45c70b06f2f2b5e65e91fce2b5e1c98f9110f8439752fd212a1c",
+    "departed": 14,
+    "arrived": 14,
+    "lost": [],
+    "max_delay_ticks": 0,
+    "events": [],
+    "ledger": "25ecf213235b54f0e2ff84f6da674bf478537089c292d3baf87f2d2f3ae0e5b6",
+    "changes": [
+      9,
+      9
+    ],
+    "largest_step_m": 0.6951,
+    "classes": {
+      "bike": 2,
+      "motorcycle": 2,
+      "scooter": 2,
+      "truck": 2,
+      "taxi": 1,
+      "van": 1,
+      "car": 1,
+      "ev": 1,
+      "bus": 1,
+      "emergency": 1
+    }
+  },
+  {
+    "hour": 19,
+    "frames": 2803,
+    "hash": "fddfa6f812c2b2fffe308bc2438262f79a11866d3904f0628908cf5c56a59443",
+    "departed": 24,
+    "arrived": 24,
+    "lost": [],
+    "max_delay_ticks": 0,
+    "events": [],
+    "ledger": "dea850a2f9e6fce7881251741caf7b336211dc3f404b56cc4e0cbfef6a87e360",
+    "changes": [
+      9,
+      9
+    ],
+    "largest_step_m": 0.6958,
+    "classes": {
+      "emergency": 2,
+      "car": 5,
+      "scooter": 2,
+      "ev": 2,
+      "taxi": 4,
+      "motorcycle": 3,
+      "bike": 3,
+      "van": 1,
+      "bus": 1,
+      "truck": 1
+    }
+  },
+  {
+    "hour": 22,
+    "frames": 1507,
+    "hash": "2c8fd3558f59cea1cac88216d6892353b33f45262cd606802a56bdf57c27bab8",
+    "departed": 10,
+    "arrived": 10,
+    "lost": [],
+    "max_delay_ticks": 0,
+    "events": [],
+    "ledger": "e4f0bfff13b6a77d0051f1eb7faeb385c22eec3a411879f3294f785c31c9c90c",
+    "changes": [
+      4,
+      5
+    ],
+    "largest_step_m": 0.6951,
+    "classes": {
+      "taxi": 3,
+      "scooter": 3,
+      "car": 2,
+      "ev": 2
+    }
+  },
+  {
+    "hour": 1,
+    "frames": 1485,
+    "hash": "85d573f3048387d572dc87bf28d1f9096b585c7d8b2db3158028cce40bf6ee9a",
+    "departed": 4,
+    "arrived": 4,
+    "lost": [],
+    "max_delay_ticks": 0,
+    "events": [],
+    "ledger": "b44aaa04fd8941c2cfa244e97faeee5e9161b59af7c86a0a2673741e1f4452d0",
+    "changes": [
+      4,
+      5
+    ],
+    "largest_step_m": 0.6958,
+    "classes": {
+      "car": 1,
+      "ev": 1,
+      "scooter": 1,
+      "taxi": 1
+    }
+  }
+]
