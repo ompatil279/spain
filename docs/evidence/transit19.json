@@ -1,0 +1,71 @@
+{
+  "events": [
+    {
+      "board": [
+        "early",
+        "slow"
+      ],
+      "denied": [
+        "overflow"
+      ],
+      "departure": 90007,
+      "exit": [],
+      "load": 2,
+      "observed": null,
+      "planned": 90000,
+      "simulated": 90000,
+      "stop": "A",
+      "trip": "a"
+    },
+    {
+      "board": [],
+      "denied": [],
+      "departure": 90612,
+      "exit": [
+        "early",
+        "slow"
+      ],
+      "load": 0,
+      "observed": null,
+      "planned": 90600,
+      "simulated": 90607,
+      "stop": "B",
+      "trip": "a"
+    },
+    {
+      "board": [
+        "early"
+      ],
+      "denied": [],
+      "departure": 90665,
+      "exit": [],
+      "load": 1,
+      "observed": null,
+      "planned": 90660,
+      "simulated": 90660,
+      "stop": "Entrance",
+      "trip": "b"
+    },
+    {
+      "board": [],
+      "denied": [],
+      "departure": 90909,
+      "exit": [
+        "early"
+      ],
+      "load": 0,
+      "observed": null,
+      "planned": 90900,
+      "simulated": 90905,
+      "stop": "C",
+      "trip": "b"
+    }
+  ],
+  "passengers": {
+    "early": "arrived",
+    "late": "missed",
+    "overflow": "full",
+    "slow": "missed"
+  },
+  "source": "Synthetic entrance transfer. No real route or observation."
+}
