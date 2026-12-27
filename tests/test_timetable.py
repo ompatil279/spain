@@ -49,3 +49,10 @@ class Timetable(unittest.TestCase):
                      fixture(frequencies='trip_id\nnight'), fixture(stops='stop_id\nA')):
             with self.assertRaises(ValueError):
                 load(feed, DAY, {'night'})
+
+    def test_import_to_passenger_replay(self):
+        from traffic.transit import Journey, Leg, replay
+        services, _ = load(fixture(), DAY, {'night'})
+        result = replay(services, {'night': 1}, {'rider': Journey(89980, (Leg('night', 0, 1),))})
+        self.assertEqual(result['events'][1]['simulated'], seconds('25:10:00'))
+        self.assertEqual(result['passengers']['rider'], 'arrived')

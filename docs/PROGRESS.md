@@ -115,3 +115,11 @@ PASS • [Paired SUMO experiment](decisions/016-intervention.md). Five matched s
 PASS • Fresh Blender rebuild and FBX reimport with the revised surfaces, placements and shop details. New 08, 09 and 13 evidence supersedes the earlier render versions. Mean 10 m display change is now 13.51 levels. The 53-file runtime preflight also passed after a clean corner regeneration. 59 Python tests and six standalone C++ executables cover portable functions. GitHub run 52162010502 passed Windows and Linux portable checks plus the spatial job.
 
 BLOCKED • The host has no Windows SDK, UE editor or target GPU. Nothing was cooked, launched on a clean PC or filmed in Unreal. Shader quality, lighting, weather assets, signal conflicts, field measurements, performance and scene fidelity remain open. The [seven acceptance checks](decisions/017-release.md) govern release. Next command on a configured Windows Git checkout is `.\simulation\UrbanX\Tools\Pilot.ps1 -CreateMap -Package`. Hold 18 mass production until corner review passes.
+
+## 18 hold and 19 independent transit experiment • 28 December 2026
+
+BLOCKED • No nine-block expansion before the corner passes the manual review. GitHub run 52162446048 passed the Windows and Ubuntu portable jobs and spatial job, including payload regeneration and Windows script parsing. This does not check Unreal compilation.
+
+PASS • [Offline transit](decisions/019-transit.md). The seven new tests cover the fixed-trip GTFS reader, exceptions and expiry, after-midnight and DST clocks, schedule-to-passenger replay, capacity, missed transfers, unload ordering and late boarding during a hold. All 66 Python tests passed locally. Reproduce the [four-passenger evidence](evidence/transit19.json) with `python -m traffic.transit`.
+
+BLOCKED • Real service mapping, passenger animation and live validation await a permitted timetable, reviewed route and working engine. The next on-device acceptance command remains `.\simulation\UrbanX\Tools\Pilot.ps1 -CreateMap -Package`.
