@@ -1,0 +1,164 @@
+#include "UrbanTraffic.h"
+#include "UrbanWorld.h"
+#include "UrbanGreyTile.h"
+#include "Async/Async.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "UObject/ConstructorHelpers.h"
+#include "Replay.hpp"
+
+struct FTrafficLoad
+{
+    TFuture<TUniquePtr<UrbanX::Replay>> Pending;
+    TUniquePtr<UrbanX::Replay> Ready;
+};
+
+AUrbanVehicle::AUrbanVehicle()
+{
+    SetActorEnableCollision(false);
+    SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("VehicleRoot")));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Box(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Mat(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+    Paint = Mat.Object;
+    auto Part = [this](FName Name,UStaticMesh* Shape)
+    {
+        auto* Component = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+        Component->SetupAttachment(GetRootComponent());
+        Component->SetStaticMesh(Shape);
+        Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Component->SetCanEverAffectNavigation(false);
+        return Component;
+    };
+    Body = Part(TEXT("Body"),Box.Object);
+    Cabin = Part(TEXT("Cabin"),Box.Object);
+    for (int32 I=0; I<4; ++I)
+    {
+        Wheels.Add(Part(FName(*FString::Printf(TEXT("Tyre%d"),I)),Cylinder.Object));
+        Lamps.Add(Part(FName(*FString::Printf(TEXT("Lamp%d"),I)),Box.Object));
+    }
+}
+
+void AUrbanVehicle::Display(int32 Kind,double Length,double Travel,double Steer,int32 Flags)
+{
+    const bool Narrow = Kind>=3 && Kind<=5;
+    const bool Large = Kind==7 || Kind==8;
+    const double Width = Narrow ? 46. : Large ? 235. : 174.;
+    const double Radius = Large ? 48. : Narrow ? 30. : 33.;
+    if (LastKind!=Kind)
+    {
+        LastKind = Kind;
+        auto Tint = [this](UStaticMeshComponent* Component,FLinearColor Color)
+        {
+            if (auto* M = Component->CreateDynamicMaterialInstance(0,Paint))
+                M->SetVectorParameterValue(TEXT("Color"),Color);
+        };
+        Body->SetRelativeLocation(FVector(0,0,Radius+30));
+        Body->SetRelativeScale3D(FVector(Length,Width,60)/100.);
+        Cabin->SetRelativeLocation(FVector(0,0,Radius+(Large ? 142 : 87)));
+        Cabin->SetRelativeScale3D(FVector(Length*(Large?.95:.61),Width*.94,Large?164.:54.)/100.);
+        Tint(Body,Kind==2 ? FLinearColor(1,.63f,.01f) : Kind==9 ? FLinearColor::White : FLinearColor(.15f,.22f,.29f));
+        Tint(Cabin,Kind==2 ? FLinearColor::Black : FLinearColor(.09f,.15f,.21f));
+        for (int32 I=0; I<4; ++I)
+        {
+            const double X = I<2 ? 1 : -1;
+            const double Y = I%2 ? 1 : -1;
+            Wheels[I]->SetVisibility(!Narrow || I%2==0);
+            Wheels[I]->SetRelativeLocation(FVector(X*Length*.32,Narrow?0.:Y*Width*.47,Radius));
+            Wheels[I]->SetRelativeScale3D(FVector(Radius*2,Radius*2,Narrow?9.:21.)/100.);
+            Tint(Wheels[I],FLinearColor(.015f,.015f,.015f));
+            Lamps[I]->SetRelativeLocation(FVector(X*Length*.5,Y*Width*.35,Radius+40));
+            Lamps[I]->SetRelativeScale3D(FVector(.05,.17,.11));
+            Tint(Lamps[I],I<2 ? FLinearColor::White : FLinearColor::Red);
+        }
+    }
+    for (int32 I=0; I<4; ++I)
+    {
+        const FQuat Rolling(FVector::RightVector,Travel/Radius);
+        const FQuat Steering(FVector::UpVector,FMath::DegreesToRadians(I<2?Steer:0.));
+        Wheels[I]->SetRelativeRotation(Steering*Rolling*FRotator(0,0,90).Quaternion());
+        Lamps[I]->SetVisibility((Flags & (I<2 ? 16 : 8))!=0);
+    }
+}
+
+AUrbanTraffic::AUrbanTraffic()
+{
+    PrimaryActorTick.bCanEverTick = true;
+    PrimaryActorTick.TickGroup = TG_PostPhysics;
+    SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Replay")));
+}
+
+void AUrbanTraffic::BeginPlay()
+{
+    Super::BeginPlay();
+    Pool.SetNum(32);
+    Load = MakeShared<FTrafficLoad>();
+    const FString Root = FPaths::ProjectContentDir()/TEXT("UrbanXData/Traffic");
+    Load->Pending = Async(EAsyncExecution::ThreadPool,[Root]() -> TUniquePtr<UrbanX::Replay>
+    {
+        auto Clip = MakeUnique<UrbanX::Replay>();
+        for (int32 I=0; I<5; ++I)
+        {
+            const FString Path = Root/FString::Printf(TEXT("%d.uxtraffic"),I);
+            TArray<uint8> Bytes;
+            if (!FFileHelper::LoadFileToArray(Bytes,*Path) || Bytes.IsEmpty() ||
+                !Clip->append(std::string_view(reinterpret_cast<const char*>(Bytes.GetData()),Bytes.Num())))
+                return nullptr;
+        }
+        if (Clip->size()!=2803) return nullptr;
+        return Clip;
+    });
+}
+
+bool AUrbanTraffic::Support(const FVector& At,FVector& Hit) const
+{
+    FHitResult Result;
+    const FVector Up(0,0,2500);
+    if (!GetWorld()->LineTraceSingleByChannel(Result,At+Up,At-Up,ECC_Visibility)) return false;
+    auto* Tile = Cast<AUrbanGreyTile>(Result.GetActor());
+    if (!Tile || !Tile->bRoads) return false;
+    Hit = Result.ImpactPoint;
+    return true;
+}
+
+void AUrbanTraffic::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+    auto* City = GetWorld()->GetSubsystem<UUrbanWorld>();
+    if (!Load || !City) return;
+    if (!Load->Ready)
+    {
+        if (!Load->Pending.IsReady()) return;
+        Load->Ready = Load->Pending.Get();
+        if (!Load->Ready)
+        {
+            UE_LOG(LogUrbanX,Error,TEXT("Invalid traffic clip"));
+            Load.Reset();
+            return;
+        }
+    }
+    const auto Frame = Load->Ready->sample(City->SimulationTick(),City->SimulationBlend());
+    City->SignalState = FString::Printf(TEXT("Synthetic   Arago %s   Bruc %s"),
+        UTF8_TO_TCHAR(Frame.lights[0].c_str()),UTF8_TO_TCHAR(Frame.lights[1].c_str()));
+    uint32 Active = 0;
+    for (const auto& P : Frame.actors)
+    {
+        const FVector Forward = FRotator(0,P.yaw,0).Vector();
+        const FVector Center = FVector(P.north,P.east,0)-Forward*(P.length*.5);
+        FVector Front,Rear;
+        if (!Support(Center+Forward*(P.length*.32),Front) ||
+            !Support(Center-Forward*(P.length*.32),Rear)) continue;
+        auto& Vehicle = Pool[P.id];
+        if (!Vehicle) Vehicle = GetWorld()->SpawnActor<AUrbanVehicle>();
+        if (!Vehicle) continue;
+        Vehicle->SetActorLocationAndRotation((Front+Rear)*.5,(Front-Rear).Rotation());
+        Vehicle->Display(P.kind,P.length,P.distance,P.steering,P.flags);
+        Active |= 1u<<P.id;
+    }
+    for (int32 I=0; I<Pool.Num(); ++I)
+        if (Pool[I]) Pool[I]->SetActorHiddenInGame((Active & (1u<<I))==0);
+}
