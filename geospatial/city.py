@@ -18,6 +18,7 @@ from geospatial.integrity import ROOT, verify, digest
 from geospatial.alignment import compare
 from geospatial.elevation import Cloud, TILES
 from geospatial.osm import read
+from geospatial.qa import render
 from geospatial.plan import build
 from simulation.frame import FRAME, PROJECT
 
@@ -111,6 +112,8 @@ def run(src,dst):
         package = Path(tmp)/"city"
         package.mkdir()
         geopackage(package/"city.gpkg",features)
+        targets = json.loads((ROOT/"inputs/orthophoto.json").read_bytes())["points"]
+        (package/"review.svg").write_text(render(features,targets),encoding="utf8",newline="\n")
         pq.write_table(pa.table(dict(east_m=terrain[:,0],north_m=terrain[:,1],
                                      ground_m=terrain[:,2],returns=terrain[:,3].astype("int64"))),
                        package/"ground.parquet",compression="zstd")
