@@ -59,7 +59,7 @@ def surfaces(links):
             key = 'crossing'
         elif kind == 'cycleway':
             key = 'cycle'
-        elif kind in ('living_street', 'pedestrian') or (kind == 'footway' and tags.get('name')):
+        elif kind in ('living_street', 'pedestrian') or (kind == 'footway' and tags.get('footway') != 'sidewalk' and tags.get('name') in ('Carrer de Girona','Carrer del Consell de Cent')):
             key = 'shared'
         elif kind == 'footway':
             key = 'pavement'

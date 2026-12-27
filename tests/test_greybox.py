@@ -55,3 +55,10 @@ class GreyboxTests(unittest.TestCase):
             self.assertEqual(sum(not t.spatial for t in tiles), 4)
             self.assertEqual({t.xyz[2] for t in tiles}, {0})
         self.assertFalse(any(t.kind == 'Cube' and t.name.startswith('Floor') for t in items))
+
+    def test_named_sidewalk_is_not_a_shared_street(self):
+        masks, ledger = surfaces([(s.LineString([(0, 0), (20, 0)]),
+                                   {'name': 'Carrer de Girona', 'highway':'footway','footway':'sidewalk'},
+                                   {'source_id':'example'})])
+        self.assertEqual(ledger[0][1:3], ['pavement',2.4])
+        self.assertTrue(masks['shared'].is_empty)

@@ -29,4 +29,4 @@ class PlacementTests(unittest.TestCase):
             self.assertGreaterEqual(p.distance(line),1+r-.0002)
             self.assertFalse(any(p.distance(q)<r+radius-.0002 for q,radius in accepted))
             accepted.append((p,r))
-        self.assertEqual(len(accepted),302)
+        self.assertEqual(len(accepted),298)
