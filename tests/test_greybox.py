@@ -28,3 +28,19 @@ class GreyboxTests(unittest.TestCase):
         self.assertTrue(masks['ramp'].contains(s.Point(12, 10)))
         self.assertAlmostEqual(sum(m.area for m in masks.values()), AREA.area, places=3)
         self.assertTrue(all(x[-1] == 'inferred' for x in ledger))
+
+    def test_published_tiles(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from simulation.walk import probe
+        folder = Path('simulation/UrbanX/Content/UrbanXData/Grey')
+        index = json.loads((folder/'index.json').read_bytes())
+        self.assertEqual(len(index['tiles']), 36)
+        self.assertFalse(index['approved'])
+        with TemporaryDirectory() as tmp:
+            probe(folder, Path(tmp))
+            result = json.loads((Path(tmp)/'review.json').read_bytes())
+            self.assertAlmostEqual(result['distance_m'], 300, delta=.2)
+            self.assertGreaterEqual(len(result['changes_m']), 4)
+            self.assertLess(result['max_delta_m'], .02)

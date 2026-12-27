@@ -193,6 +193,17 @@ def compile_scene(folder, target):
         rise = min(1, roads['road'].distance(point)/.25, flush.distance(point)/2)
         return ground(x, y) + .12*rise
 
+    # Node all intersections together so neighbouring triangles share exact 3D edges.
+    grid = [s.LineString([(u, -192), (u, 192)]) for u in range(-192, 193, 4)]
+    grid += [s.LineString([(-192, u), (192, u)]) for u in range(-192, 193, 4)]
+    for mask in roads.values():
+        s.prepare(mask)
+        grid.extend(p.boundary for p in polygons(mask))
+    patches = defaultdict(list)
+    for patch in s.polygonize(s.get_parts(s.union_all(grid, grid_size=.001))).geoms:
+        p = patch.representative_point()
+        key = next((k for k, m in roads.items() if m.covers(p)), 'ground')
+        patches[(int(p.x//64), int(p.y//64))].append((key, patch))
     lots = list(shells(folder, ground.origin))
     result = dict(version=6, approved=False, origin=ground.origin, gaps=ground.gaps,
                   streets=ledger, lots=[r[2:] for r in lots], tiles={})
@@ -204,16 +215,8 @@ def compile_scene(folder, target):
                 mesh = Mesh()
                 e, n = 64*i, 64*j
                 bounds = s.box(e, n, e+64, n+64)
-                for key, mask in roads.items():
-                    cut = mask.intersection(bounds)
-                    if cut.area == 0:
-                        continue
-                    s.prepare(cut)
-                    for x in range(e, e+64, 4):
-                        for y in range(n, n+64, 4):
-                            square = s.box(x, y, x+4, y+4)
-                            if cut.intersects(square):
-                                mesh.cap(key, cut.intersection(square), surface)
+                for key, patch in patches[i, j]:
+                    mesh.cap(key, patch, surface)
                 for geom, roof, *_ in lots:
                     if geom.intersects(bounds):
                         mesh.shell(geom, bounds, roof, ground)
