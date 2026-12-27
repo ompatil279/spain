@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:urbanx:v1:traffic_mapping",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "units": {
+      "const": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      }
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(:[A-Za-z0-9._-]+)+$"
+    },
+    "provenance": {
+      "enum": [
+        "measured",
+        "inferred",
+        "authored",
+        "synthetic",
+        "unavailable"
+      ]
+    },
+    "segment_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(:[A-Za-z0-9._-]+)+$"
+    },
+    "edge_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(:[A-Za-z0-9._-]+)+$"
+    },
+    "direction": {
+      "enum": [
+        "forward",
+        "reverse"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "units",
+    "source_id",
+    "provenance",
+    "segment_id",
+    "edge_id",
+    "direction",
+    "confidence"
+  ],
+  "additionalProperties": false,
+  "x-primary-key": [
+    "segment_id",
+    "edge_id",
+    "direction"
+  ],
+  "x-transform": "urbanx:barcelona:v1"
+}

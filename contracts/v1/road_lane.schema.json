@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:urbanx:v1:road_lane",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "units": {
+      "const": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      }
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(:[A-Za-z0-9._-]+)+$"
+    },
+    "provenance": {
+      "enum": [
+        "measured",
+        "inferred",
+        "authored",
+        "synthetic",
+        "unavailable"
+      ]
+    },
+    "lane_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(:[A-Za-z0-9._-]+)+$"
+    },
+    "edge_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(:[A-Za-z0-9._-]+)+$"
+    },
+    "centreline": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "LineString"
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "additionalProperties": false
+    },
+    "width_m": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "allowed_modes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "speed_mps": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "units",
+    "source_id",
+    "provenance",
+    "lane_id",
+    "edge_id",
+    "centreline",
+    "width_m",
+    "allowed_modes",
+    "speed_mps"
+  ],
+  "additionalProperties": false,
+  "x-primary-key": [
+    "lane_id"
+  ],
+  "x-transform": "urbanx:barcelona:v1"
+}

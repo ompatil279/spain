@@ -1,0 +1,328 @@
+{
+  "source_manifest": [
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "url": "urn:urbanx:unit:v1",
+      "fetched_utc": "2026-12-27T00:00:00Z",
+      "survey_date": null,
+      "licence": "internal synthetic test",
+      "attribution": "URBANX synthetic fixture",
+      "checksum": "ecdc5591b62b2c63cf8aaadf02662565fcaf9a0a52245184d7a40599d44ff85f",
+      "crs": "EPSG:25831"
+    }
+  ],
+  "building": [
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "building_id": "fixture:building:1",
+      "footprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              430690,
+              4582940
+            ],
+            [
+              430700,
+              4582940
+            ],
+            [
+              430700,
+              4582950
+            ],
+            [
+              430690,
+              4582950
+            ],
+            [
+              430690,
+              4582940
+            ]
+          ]
+        ]
+      },
+      "base_m": 0,
+      "roof_m": 12,
+      "facade_type": null
+    }
+  ],
+  "road_lane": [
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "lane_id": "fixture:lane:1",
+      "edge_id": "fixture:edge:1",
+      "centreline": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            430680,
+            4582930
+          ],
+          [
+            430680,
+            4582950
+          ]
+        ]
+      },
+      "width_m": 2,
+      "allowed_modes": [
+        "walk"
+      ],
+      "speed_mps": 1.5
+    }
+  ],
+  "traffic_mapping": [
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "segment_id": "fixture:segment:1",
+      "edge_id": "fixture:edge:1",
+      "direction": "forward",
+      "confidence": 0.5
+    }
+  ],
+  "street_tree": [
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "tree_id": "fixture:tree:1",
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          430682,
+          4582940
+        ]
+      },
+      "species": null,
+      "canopy_m": 3,
+      "canopy_estimated": true
+    }
+  ],
+  "observation": [
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "segment_id": "fixture:segment:1",
+      "timestamp_utc": "2026-01-01T06:30:00Z",
+      "state": null
+    }
+  ],
+  "scenario": [
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "run_id": "fixture:run:1",
+      "seed": 17,
+      "demand_version": "fixture:demand:1",
+      "network_version": "fixture:network:1",
+      "change": "baseline",
+      "duration_s": 10,
+      "start_utc": "2026-01-01T06:30:00Z",
+      "step_us": 50000
+    }
+  ],
+  "actor_sample": [
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "run_id": "fixture:run:1",
+      "tick": 0,
+      "sim_time_s": 0.0,
+      "actor_id": "fixture:pedestrian:1",
+      "x_m": -9.7544080587,
+      "y_m": 0.0,
+      "z_m": 0,
+      "heading_deg": 0,
+      "speed_mps": 1,
+      "class": "pedestrian"
+    },
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "run_id": "fixture:run:1",
+      "tick": 1,
+      "sim_time_s": 0.05,
+      "actor_id": "fixture:pedestrian:1",
+      "x_m": -9.7544080587,
+      "y_m": 0.05,
+      "z_m": 0,
+      "heading_deg": 0,
+      "speed_mps": 1,
+      "class": "pedestrian"
+    },
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "run_id": "fixture:run:1",
+      "tick": 2,
+      "sim_time_s": 0.1,
+      "actor_id": "fixture:pedestrian:1",
+      "x_m": -9.7544080587,
+      "y_m": 0.1,
+      "z_m": 0,
+      "heading_deg": 0,
+      "speed_mps": 1,
+      "class": "pedestrian"
+    }
+  ],
+  "signal_sample": [
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "run_id": "fixture:run:1",
+      "tick": 0,
+      "sim_time_s": 0.0,
+      "junction_id": "fixture:junction:1",
+      "link_index": 0,
+      "state": "red"
+    },
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "run_id": "fixture:run:1",
+      "tick": 1,
+      "sim_time_s": 0.05,
+      "junction_id": "fixture:junction:1",
+      "link_index": 0,
+      "state": "red"
+    },
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "run_id": "fixture:run:1",
+      "tick": 2,
+      "sim_time_s": 0.1,
+      "junction_id": "fixture:junction:1",
+      "link_index": 0,
+      "state": "green"
+    }
+  ],
+  "outcome": [
+    {
+      "schema_version": "1.0",
+      "units": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      },
+      "provenance": "synthetic",
+      "source_id": "fixture:unit:v1",
+      "run_id": "fixture:run:1",
+      "completed": 0,
+      "unfinished": 1,
+      "median_trip_s": null,
+      "p95_queue_m": null,
+      "mean_wait_s": null
+    }
+  ]
+}

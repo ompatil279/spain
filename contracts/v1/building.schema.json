@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:urbanx:v1:building",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "units": {
+      "const": {
+        "length": "m",
+        "speed": "m/s",
+        "angle": "deg",
+        "time": "s",
+        "step": "us"
+      }
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(:[A-Za-z0-9._-]+)+$"
+    },
+    "provenance": {
+      "enum": [
+        "measured",
+        "inferred",
+        "authored",
+        "synthetic",
+        "unavailable"
+      ]
+    },
+    "building_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(:[A-Za-z0-9._-]+)+$"
+    },
+    "footprint": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Polygon"
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 4
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "additionalProperties": false
+    },
+    "base_m": {
+      "type": "number"
+    },
+    "roof_m": {
+      "type": "number"
+    },
+    "facade_type": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "units",
+    "source_id",
+    "provenance",
+    "building_id",
+    "footprint",
+    "base_m",
+    "roof_m",
+    "facade_type"
+  ],
+  "additionalProperties": false,
+  "x-primary-key": [
+    "building_id"
+  ],
+  "x-transform": "urbanx:barcelona:v1"
+}
