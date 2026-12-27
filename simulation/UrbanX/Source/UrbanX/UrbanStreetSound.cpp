@@ -9,6 +9,8 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Sound/SoundWaveProcedural.h"
+#include "Sound/SoundAttenuation.h"
+#include "Sound/SoundBase.h"
 #include "Soundscape.hpp"
 
 struct FStreetAudio
@@ -102,4 +104,13 @@ void UUrbanStreetSound::UpdateListener(UUrbanWorld& City,FVector Vehicle,FVector
         Buffer.Add(int16(FMath::Clamp(State->Mix.next(L).total(),-1.,1.)*32767.));
     Wave->QueueAudio(reinterpret_cast<const uint8*>(Buffer.GetData()),Buffer.Num()*sizeof(int16));
     if (!Output->IsPlaying()) Output->Play();
+}
+
+void UUrbanStreetSound::DoorOpened(FVector Position,float SpeedMps)
+{
+    if (!DoorSound || !DoorAttenuation || !FMath::IsFinite(SpeedMps) || FMath::Abs(SpeedMps)>.05f) return;
+    if (auto* City = GetWorld()->GetSubsystem<UUrbanWorld>())
+        if (!City->IsFrozen())
+            UGameplayStatics::PlaySoundAtLocation(this,DoorSound,Position,FRotator::ZeroRotator,
+                .65f,1.f,0.f,DoorAttenuation);
 }

@@ -6,3 +6,4 @@ assets/approved/** filter=lfs diff=lfs merge=lfs -text
 *.uxpcm -text
 *.uxtraffic text eol=lf
 *.uxpeople text eol=lf
+*.wav -text

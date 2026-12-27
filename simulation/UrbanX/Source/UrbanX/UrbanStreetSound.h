@@ -16,6 +16,9 @@ public:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     void UpdateListener(UUrbanWorld& City, FVector Vehicle, FVector Velocity, bool HasTraffic);
+    UFUNCTION(BlueprintCallable,Category="UrbanX") void DoorOpened(FVector Position, float SpeedMps);
+    UPROPERTY(EditAnywhere,Category="UrbanX") TObjectPtr<class USoundBase> DoorSound;
+    UPROPERTY(EditAnywhere,Category="UrbanX") TObjectPtr<class USoundAttenuation> DoorAttenuation;
 private:
     TSharedPtr<FStreetAudio> State;
     UPROPERTY() TObjectPtr<USoundWaveProcedural> Wave;

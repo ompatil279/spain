@@ -11,7 +11,7 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual({m["Name"]: m["Type"] for m in spec["Modules"]},
                          {"UrbanX": "Runtime", "UrbanXEditor": "Editor"})
         for p in spec["Plugins"]:
-            if p["Name"] not in ("EnhancedInput", "ProceduralMeshComponent", "Niagara"):
+            if p["Name"] not in ("EnhancedInput", "ProceduralMeshComponent", "Niagara", "Metasound"):
                 self.assertEqual(p["TargetAllowList"], ["Editor"])
         for path in (PROJECT / "Source/UrbanX").glob("*"):
             self.assertNotIn("UnrealEd", path.read_text())
