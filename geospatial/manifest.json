@@ -5,8 +5,9 @@
     "UrbanX_Barcelona_Prompts.md": "48b2bdfd476c13c5dc583ce2cb6eafc7db899b76c1ca3f8ce1b1c2d9ff99345c"
   },
   "sha256": {
+    "inputs/orthophoto.json": "7591e1a150a0a39315492d409e3b856cd51f20e8c4014aa4b7967708f77c71d8",
     "inputs/review.json": "fdfae317f5c58dbe74f64c98ddec33bc0c2bf75083320dcacff4e32fb74bbf82",
-    "inputs/sources.json": "226bbdd1ec4275efbc3709ad6ba9d0a2e53b5b2860383aaeaed4ebe7c348333e",
+    "inputs/sources.json": "e1cdb9c86ff7a833a4570b264e8cfbab18072d82ebffea8d360d06665846bc54",
     "inputs/streets.json": "7a11dca02538778243a672cf92f5cd6c206581b3bdc63a6e68a8853e049db149"
   }
 }

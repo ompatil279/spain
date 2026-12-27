@@ -49,15 +49,17 @@
       "use": "Territorial orthophoto for background alignment.",
       "caution": "Compare date and resolution with the local imagery."
     },
-    "coverage": "Catalonia",
+    "coverage": "640 m square covering all nine blocks",
     "access": "ICGC territorial tile",
     "terms": "CC BY 4.0",
-    "status": "product reviewed",
+    "status": "authorized WMS chip and feature info acquired",
     "reviewed": "2026-12-26",
-    "survey_date": null,
-    "fetched_utc": null,
-    "checksum": null,
-    "pilot_coverage_verified": false
+    "survey_date": "2025-06-18 to 2025-06-28 at junction only",
+    "fetched_utc": "2026-12-27T09:01:50Z",
+    "checksum": "fce53096b602dd79fc347ec67aeb138d0ae1361308d427b0f890118080f3e4cf",
+    "pilot_coverage_verified": true,
+    "extract_url": "https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?SERVICE=WMS&VERSION=1.3.0&LAYERS=ortofoto_color_2025&STYLES=&CRS=EPSG:25831&BBOX=430274,4582619,430914,4583259&WIDTH=2560&HEIGHT=2560&FORMAT=image/jpeg&REQUEST=GetMap",
+    "metadata": "inputs/orthophoto.json"
   },
   {
     "source_id": "wb:04",

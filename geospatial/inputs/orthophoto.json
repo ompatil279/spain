@@ -1,0 +1,183 @@
+{
+  "credit": "ICGC, territorial orthophoto 2025, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — URBANX crop and annotations",
+  "crs": "EPSG:25831",
+  "pixel_m": 0.25,
+  "extent": [
+    430274,
+    4582619,
+    430914,
+    4583259
+  ],
+  "image_url": "https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?SERVICE=WMS&VERSION=1.3.0&LAYERS=ortofoto_color_2025&STYLES=&CRS=EPSG:25831&BBOX=430274,4582619,430914,4583259&WIDTH=2560&HEIGHT=2560&FORMAT=image/jpeg&REQUEST=GetMap",
+  "image_sha256": "fce53096b602dd79fc347ec67aeb138d0ae1361308d427b0f890118080f3e4cf",
+  "info_url": "https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?SERVICE=WMS&VERSION=1.3.0&LAYERS=ortofoto_color_2025&STYLES=&CRS=EPSG:25831&BBOX=430274,4582619,430914,4583259&WIDTH=2560&HEIGHT=2560&FORMAT=image/jpeg&REQUEST=GetFeatureInfo&QUERY_LAYERS=ortofoto_color_2025&I=1663&J=1280&INFO_FORMAT=application/json",
+  "info_sha256": "aea06d25802befaf7fcba3694d994c0ac832a01c298256bc727f053e4a8609db",
+  "flight_window_at_junction": [
+    "2025-06-18",
+    "2025-06-28"
+  ],
+  "accuracy_m": null,
+  "use": "independent manual image picks, never use for fitting",
+  "points": [
+    {
+      "id": "P01",
+      "pixel": [
+        2070,
+        168
+      ],
+      "EN_m": [
+        430791.625,
+        4583216.875
+      ],
+      "lonLat": [
+        2.172095085,
+        41.397512164
+      ],
+      "target": "Inside elbow of solid white lane boundary south of junction centre"
+    },
+    {
+      "id": "P02",
+      "pixel": [
+        1989,
+        152
+      ],
+      "EN_m": [
+        430771.375,
+        4583220.875
+      ],
+      "lonLat": [
+        2.171852411,
+        41.397546447
+      ],
+      "target": "East tip of west rounded curb by crossing"
+    },
+    {
+      "id": "P03",
+      "pixel": [
+        1686,
+        456
+      ],
+      "EN_m": [
+        430695.625,
+        4583144.875
+      ],
+      "lonLat": [
+        2.170955041,
+        41.396855415
+      ],
+      "target": "South tip of pale diagonal edge beside north parking row"
+    },
+    {
+      "id": "P04",
+      "pixel": [
+        1294,
+        852
+      ],
+      "EN_m": [
+        430597.625,
+        4583045.875
+      ],
+      "lonLat": [
+        2.169794193,
+        41.395955303
+      ],
+      "target": "North corner of central crossing box on northeast side"
+    },
+    {
+      "id": "P05",
+      "pixel": [
+        476,
+        1644
+      ],
+      "EN_m": [
+        430393.125,
+        4582847.875
+      ],
+      "lonLat": [
+        2.167370928,
+        41.394154308
+      ],
+      "target": "Northwest end of yellow crossing strip"
+    },
+    {
+      "id": "P06",
+      "pixel": [
+        1265,
+        1618
+      ],
+      "EN_m": [
+        430590.375,
+        4582854.375
+      ],
+      "lonLat": [
+        2.169729426,
+        41.3942299
+      ],
+      "target": "North meeting of dashed crossing and pavement edge"
+    },
+    {
+      "id": "P07",
+      "pixel": [
+        1241,
+        2414
+      ],
+      "EN_m": [
+        430584.375,
+        4582655.375
+      ],
+      "lonLat": [
+        2.169680471,
+        41.392437054
+      ],
+      "target": "Junction of yellow strip and red cycle band"
+    },
+    {
+      "id": "P08",
+      "pixel": [
+        2045,
+        1633
+      ],
+      "EN_m": [
+        430785.375,
+        4582850.625
+      ],
+      "lonLat": [
+        2.17206219,
+        41.394212931
+      ],
+      "target": "North end of northeast dashed crossing line"
+    },
+    {
+      "id": "P09",
+      "pixel": [
+        2355,
+        1329
+      ],
+      "EN_m": [
+        430862.875,
+        4582926.625
+      ],
+      "lonLat": [
+        2.172980467,
+        41.394904105
+      ],
+      "target": "Northwest end of short yellow band by west crossing"
+    },
+    {
+      "id": "P10",
+      "pixel": [
+        1659,
+        1329
+      ],
+      "EN_m": [
+        430688.875,
+        4582926.625
+      ],
+      "lonLat": [
+        2.170899284,
+        41.394889127
+      ],
+      "target": "Southeast corner of pale square at south planting bed"
+    }
+  ]
+}
