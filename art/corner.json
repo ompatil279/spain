@@ -1,0 +1,12 @@
+{
+  "id": "osm:way:439865576",
+  "edge": [[-24.94815191,-10.48660459],[-25.63946019,10.74871643]],
+  "roof": 24.66965945,
+  "ground": [0.29961,0.49262],
+  "source": "04 OSM exterior edge and medium-confidence ICGC roof, 06 interpolated ground",
+  "status": "All bays, floors, openings, finishes, signs and uses are authored hypotheses",
+  "floors": 6,
+  "bays": 7,
+  "shops": {"0":"Cafè del Xamfrà", "4":"Llibres de Barri"},
+  "overrides": {"1.2":{"shutter":"open","balcony":true}, "3.4":{"shutter":"closed","balcony":false}}
+}
