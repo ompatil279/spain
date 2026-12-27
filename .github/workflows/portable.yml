@@ -16,6 +16,17 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python infrastructure/check.py --json --require python git
       - run: python -m unittest discover -s tests -v
+      - run: python -m simulation.preflight --create
+      - run: python -m py_compile simulation/UrbanX/Tools/import_pilot.py simulation/UrbanX/Tools/import_audio.py
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem simulation/UrbanX/Tools/*.ps1) {
+              $errors = $null
+              $tokens = $null
+              [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
+              if ($errors.Count) { throw ($errors | Out-String) }
+          }
       - if: runner.os == 'Linux'
         run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/world.cpp -o /tmp/world && /tmp/world
       - if: runner.os == 'Linux'
