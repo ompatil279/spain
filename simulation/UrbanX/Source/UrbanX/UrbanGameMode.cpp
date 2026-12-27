@@ -73,6 +73,10 @@ void AUrbanWalker::SetupPlayerInputComponent(UInputComponent* Input)
     Enhanced->BindAction(Action(EKeys::Period),ETriggerEvent::Started,this,&AUrbanWalker::Step);
     Enhanced->BindAction(Action(EKeys::R),ETriggerEvent::Started,this,&AUrbanWalker::Restart);
     Enhanced->BindAction(Action(EKeys::H),ETriggerEvent::Started,this,&AUrbanWalker::ToggleDisplay);
+    Enhanced->BindAction(Action(EKeys::Left),ETriggerEvent::Started,this,&AUrbanWalker::Earlier);
+    Enhanced->BindAction(Action(EKeys::Right),ETriggerEvent::Started,this,&AUrbanWalker::Later);
+    Enhanced->BindAction(Action(EKeys::Up),ETriggerEvent::Started,this,&AUrbanWalker::Faster);
+    Enhanced->BindAction(Action(EKeys::Down),ETriggerEvent::Started,this,&AUrbanWalker::Slower);
     InputSystem->AddMappingContext(Mapping,0);
     UE_LOG(LogUrbanX,Display,TEXT("Walker ready at %s"),*GetActorLocation().ToString());
 }
@@ -104,7 +108,7 @@ void AUrbanHUD::DrawHUD()
     auto* Pawn = GetOwningPawn();
     if (!City || !Pawn || !Canvas) return;
     const FVector P = Pawn->GetActorLocation();
-    DrawRect(FLinearColor(0,0,0,.78f),16,16,570,108);
+    DrawRect(FLinearColor(0,0,0,.78f),16,16,570,148);
     DrawText(FString::Printf(TEXT("URBANX  |  %s  |  tick %lld  %s"),
         City->HasCity()?TEXT("EIXAMPLE REVIEW"):TEXT("INVALID GIS"),City->SimulationTick(),
         City->IsFrozen()?TEXT("PAUSED"):TEXT("20 Hz")),FLinearColor::Yellow,28,22);
@@ -112,5 +116,12 @@ void AUrbanHUD::DrawHUD()
         UrbanX::OriginEast+P.Y/100,UrbanX::OriginNorth+P.X/100,P.X,P.Y),FLinearColor::White,28,42);
     DrawText(TEXT("Girona / Consell de Cent   |   node 11142084213 = (0,0)   |   +X north"),FLinearColor::White,28,62);
     DrawText(TEXT("WASD move   Mouse look   P pause   . step   R restart   H HUD"),FLinearColor::White,28,82);
+    DrawText(FString::Printf(TEXT("Speed %.2fx   |   Arrows up/down speed, left/right seek 5 s"),City->Speed()),FLinearColor::White,28,122);
+    DrawText(City->SignalState,FLinearColor::Yellow,28,142);
     DrawText(TEXT("(c) OpenStreetMap contributors ODbL   |   ICGC LiDAR modified CC BY 4.0"),FLinearColor::White,28,102);
 }
+
+void AUrbanWalker::Earlier() { GetWorld()->GetSubsystem<UUrbanWorld>()->SkipSeconds(-5); }
+void AUrbanWalker::Later() { GetWorld()->GetSubsystem<UUrbanWorld>()->SkipSeconds(5); }
+void AUrbanWalker::Faster() { GetWorld()->GetSubsystem<UUrbanWorld>()->ChangeSpeed(2); }
+void AUrbanWalker::Slower() { GetWorld()->GetSubsystem<UUrbanWorld>()->ChangeSpeed(.5); }

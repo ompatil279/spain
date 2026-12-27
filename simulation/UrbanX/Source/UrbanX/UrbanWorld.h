@@ -17,6 +17,11 @@ public:
     virtual void Tick(float DeltaTime) override;
     virtual TStatId GetStatId() const override;
     UFUNCTION(BlueprintPure,Category="UrbanX") int64 SimulationTick() const;
+    double SimulationBlend() const;
+    double Speed() const;
+    void ChangeSpeed(double Factor);
+    void SkipSeconds(int32 Delta);
+    FString SignalState;
     UFUNCTION(BlueprintPure,Category="UrbanX") bool IsFrozen() const;
     UFUNCTION(BlueprintPure,Category="UrbanX") bool HasCity() const;
     UFUNCTION(BlueprintCallable,Category="UrbanX") void ToggleFreeze();

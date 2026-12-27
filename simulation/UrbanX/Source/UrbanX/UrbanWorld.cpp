@@ -84,3 +84,14 @@ void UUrbanWorld::AddLines(UInstancedStaticMeshComponent& Mesh,int32 East,int32 
     }
     if (!Poses.IsEmpty()) Mesh.AddInstances(Poses,false,true,false);
 }
+
+double UUrbanWorld::SimulationBlend() const { return State ? State->Clock.blend() : 0; }
+double UUrbanWorld::Speed() const { return State ? State->Clock.speed() : 1; }
+void UUrbanWorld::ChangeSpeed(double Factor)
+{
+    if (State) State->Clock.setSpeed(FMath::Clamp(Speed()*Factor,.25,4.));
+}
+void UUrbanWorld::SkipSeconds(int32 Delta)
+{
+    if (State) State->Clock.seek(FMath::Max<int64>(0,SimulationTick()+int64(Delta)*20));
+}

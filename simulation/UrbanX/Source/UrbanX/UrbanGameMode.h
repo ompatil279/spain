@@ -46,4 +46,8 @@ private:
     void Step();
     void Restart();
     void ToggleDisplay();
+    void Earlier();
+    void Later();
+    void Faster();
+    void Slower();
 };
