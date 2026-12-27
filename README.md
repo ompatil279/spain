@@ -29,3 +29,24 @@ if ($LASTEXITCODE) { throw 'Resolve missing tools first' }
 ```
 
 Confirm the editor opens and record exact engine, compiler, SDK, driver and adapter before pinning a build. The .uproject and build targets arrive in 05. For later stages expose qgis_process, pdal, blender, sumo, node, docker and psql on PATH. Inspect each with the checker. Keep licensed sources outside Git. Only reviewed binaries may enter assets/approved or Unreal Content. Inspect git lfs ls-files and staged changes before committing.
+
+## Reproduce the pilot survey
+
+Read [the survey decision and credits](docs/decisions/002-pilot.md). Run from the checkout.
+
+```
+python -m geospatial.integrity
+python -m geospatial.plan
+python -m unittest discover -s tests -v
+git diff --exit-code -- geospatial
+```
+
+The optional evidence pack sits beside the checkout. Use a QGIS Python environment with GDAL and pyproj for the final command.
+
+```
+python -m geospatial.integrity --osm ../evidence/core.osm
+python -m geospatial.photosheet ../evidence/pilot.jpg ../evidence/info.json ../evidence/checks.svg
+python -m geospatial.validate
+```
+
+For private brief verification run `python -m geospatial.integrity --briefs PATH` with all three original files together. Do not commit them. A new snapshot is a separate review. Fetch the pinned URLs in inputs/sources.json and inputs/orthophoto.json to a separate folder. Regenerate the minimized file with `python -m geospatial.extract input.osm candidate.json` and inspect changes before updating approved checksums. Never silently refresh a lock to fix a failed check.
