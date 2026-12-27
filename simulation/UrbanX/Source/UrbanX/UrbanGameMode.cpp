@@ -1,5 +1,6 @@
 #include "UrbanGameMode.h"
 #include "UrbanWorld.h"
+#include "UrbanCapture.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/LocalPlayer.h"
@@ -22,6 +23,7 @@ AUrbanGameMode::AUrbanGameMode()
 AUrbanWalker::AUrbanWalker()
 {
     GetCapsuleComponent()->InitCapsuleSize(34,96);
+    Capture = CreateDefaultSubobject<UUrbanCapture>(TEXT("Capture"));
     GetCharacterMovement()->MaxWalkSpeed = 150;
     bUseControllerRotationYaw = true;
     auto* Eyes = CreateDefaultSubobject<UCameraComponent>(TEXT("Eyes"));
@@ -79,6 +81,8 @@ void AUrbanWalker::SetupPlayerInputComponent(UInputComponent* Input)
     Enhanced->BindAction(Action(EKeys::Down),ETriggerEvent::Started,this,&AUrbanWalker::Slower);
     Enhanced->BindAction(Action(EKeys::T),ETriggerEvent::Started,this,&AUrbanWalker::CycleHour);
     Enhanced->BindAction(Action(EKeys::V),ETriggerEvent::Started,this,&AUrbanWalker::CycleWeather);
+    Enhanced->BindAction(Action(EKeys::F9),ETriggerEvent::Started,this,&AUrbanWalker::Take);
+    Enhanced->BindAction(Action(EKeys::F10),ETriggerEvent::Started,this,&AUrbanWalker::Profile);
     InputSystem->AddMappingContext(Mapping,0);
     UE_LOG(LogUrbanX,Display,TEXT("Walker ready at %s"),*GetActorLocation().ToString());
 }
@@ -139,3 +143,6 @@ void AUrbanWalker::CycleWeather()
     auto* City = GetWorld()->GetSubsystem<UUrbanWorld>();
     City->DesiredWeather = (City->DesiredWeather+1)%5;
 }
+
+void AUrbanWalker::Take() { Capture->Start(60); }
+void AUrbanWalker::Profile() { Capture->Start(90); }

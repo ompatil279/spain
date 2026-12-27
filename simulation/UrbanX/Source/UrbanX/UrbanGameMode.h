@@ -52,4 +52,7 @@ private:
     void Slower();
     void CycleWeather();
     void CycleHour();
+    void Take();
+    void Profile();
+    UPROPERTY() TObjectPtr<class UUrbanCapture> Capture;
 };
