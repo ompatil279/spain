@@ -1,0 +1,1015 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "routing",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              2.165,
+              41.3913
+            ],
+            [
+              2.175,
+              41.3913
+            ],
+            [
+              2.175,
+              41.3987
+            ],
+            [
+              2.165,
+              41.3987
+            ],
+            [
+              2.165,
+              41.3913
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "routing",
+        "runtime_approved": false,
+        "status": "authored search boundary"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "B1",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              2.16975198,
+              41.39244896
+            ],
+            [
+              2.17088714,
+              41.39329228
+            ],
+            [
+              2.1697728,
+              41.394105255
+            ],
+            [
+              2.168622291,
+              41.393307336
+            ],
+            [
+              2.16975198,
+              41.39244896
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "B1",
+        "runtime_approved": false,
+        "status": "inferred from shared street nodes",
+        "sides": [
+          "Roger de Llúria",
+          "Bruc",
+          "Diputació",
+          "Consell de Cent"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "B2",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              2.17088714,
+              41.39329228
+            ],
+            [
+              2.17197565,
+              41.394123033
+            ],
+            [
+              2.17097484,
+              41.39499956
+            ],
+            [
+              2.1697728,
+              41.394105255
+            ],
+            [
+              2.17088714,
+              41.39329228
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "B2",
+        "runtime_approved": false,
+        "status": "inferred from shared street nodes",
+        "sides": [
+          "Bruc",
+          "Girona",
+          "Diputació",
+          "Consell de Cent"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "B3",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              2.17197565,
+              41.394123033
+            ],
+            [
+              2.17316458,
+              41.39499404
+            ],
+            [
+              2.172044111,
+              41.395856644
+            ],
+            [
+              2.17097484,
+              41.39499956
+            ],
+            [
+              2.17197565,
+              41.394123033
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "B3",
+        "runtime_approved": false,
+        "status": "inferred from shared street nodes",
+        "sides": [
+          "Girona",
+          "Bailèn",
+          "Diputació",
+          "Consell de Cent"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "B4",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              2.168622291,
+              41.393307336
+            ],
+            [
+              2.1697728,
+              41.394105255
+            ],
+            [
+              2.16863656,
+              41.39499602
+            ],
+            [
+              2.16752354,
+              41.39413726
+            ],
+            [
+              2.168622291,
+              41.393307336
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "B4",
+        "runtime_approved": false,
+        "status": "inferred from shared street nodes",
+        "sides": [
+          "Roger de Llúria",
+          "Bruc",
+          "Consell de Cent",
+          "Aragó"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "B5",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              2.1697728,
+              41.394105255
+            ],
+            [
+              2.17097484,
+              41.39499956
+            ],
+            [
+              2.16974826,
+              41.39586862
+            ],
+            [
+              2.16863656,
+              41.39499602
+            ],
+            [
+              2.1697728,
+              41.394105255
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "B5",
+        "runtime_approved": false,
+        "status": "inferred from shared street nodes",
+        "sides": [
+          "Bruc",
+          "Girona",
+          "Consell de Cent",
+          "Aragó"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "B6",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              2.17097484,
+              41.39499956
+            ],
+            [
+              2.172044111,
+              41.395856644
+            ],
+            [
+              2.17089964,
+              41.39671758
+            ],
+            [
+              2.16974826,
+              41.39586862
+            ],
+            [
+              2.17097484,
+              41.39499956
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "B6",
+        "runtime_approved": false,
+        "status": "inferred from shared street nodes",
+        "sides": [
+          "Girona",
+          "Bailèn",
+          "Consell de Cent",
+          "Aragó"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "B7",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              2.16752354,
+              41.39413726
+            ],
+            [
+              2.16863656,
+              41.39499602
+            ],
+            [
+              2.16751174,
+              41.39589226
+            ],
+            [
+              2.16638094,
+              41.39500242
+            ],
+            [
+              2.16752354,
+              41.39413726
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "B7",
+        "runtime_approved": false,
+        "status": "inferred from shared street nodes",
+        "sides": [
+          "Roger de Llúria",
+          "Bruc",
+          "Aragó",
+          "València"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "B8",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              2.16863656,
+              41.39499602
+            ],
+            [
+              2.16974826,
+              41.39586862
+            ],
+            [
+              2.168606589,
+              41.396702167
+            ],
+            [
+              2.16751174,
+              41.39589226
+            ],
+            [
+              2.16863656,
+              41.39499602
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "B8",
+        "runtime_approved": false,
+        "status": "inferred from shared street nodes",
+        "sides": [
+          "Bruc",
+          "Girona",
+          "Aragó",
+          "València"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "B9",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              2.16974826,
+              41.39586862
+            ],
+            [
+              2.17089964,
+              41.39671758
+            ],
+            [
+              2.16978016,
+              41.39756652
+            ],
+            [
+              2.168606589,
+              41.396702167
+            ],
+            [
+              2.16974826,
+              41.39586862
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "B9",
+        "runtime_approved": false,
+        "status": "inferred from shared street nodes",
+        "sides": [
+          "Girona",
+          "Bailèn",
+          "Aragó",
+          "València"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "G1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1663556,
+          41.3932959
+        ]
+      },
+      "properties": {
+        "name": "G1",
+        "runtime_approved": false,
+        "osm_node": "30254224",
+        "status": "candidate routing gate"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "G2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1663873,
+          41.396716
+        ]
+      },
+      "properties": {
+        "name": "G2",
+        "runtime_approved": false,
+        "osm_node": "30243261",
+        "status": "candidate routing gate"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "G3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1719857,
+          41.3975149
+        ]
+      },
+      "properties": {
+        "name": "G3",
+        "runtime_approved": false,
+        "osm_node": "126803324",
+        "status": "candidate routing gate"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "G4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1733002,
+          41.3931923
+        ]
+      },
+      "properties": {
+        "name": "G4",
+        "runtime_approved": false,
+        "osm_node": "30243250",
+        "status": "candidate routing gate"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "G5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1709769,
+          41.3915294
+        ]
+      },
+      "properties": {
+        "name": "G5",
+        "runtime_approved": false,
+        "osm_node": "7515360156",
+        "status": "candidate routing gate"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "G6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1686124,
+          41.3915821
+        ]
+      },
+      "properties": {
+        "name": "G6",
+        "runtime_approved": false,
+        "osm_node": "30243054",
+        "status": "candidate routing gate"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "walk",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            2.169638705,
+            41.394045862
+          ],
+          [
+            2.169688,
+            41.3940807
+          ],
+          [
+            2.1697086,
+            41.3940956
+          ],
+          [
+            2.1697273,
+            41.39411
+          ],
+          [
+            2.1697708,
+            41.3941414
+          ],
+          [
+            2.1698111,
+            41.3941727
+          ],
+          [
+            2.1698333,
+            41.3941898
+          ],
+          [
+            2.1698816,
+            41.3942234
+          ],
+          [
+            2.1699812,
+            41.3943002
+          ],
+          [
+            2.1706703,
+            41.394826
+          ],
+          [
+            2.1707564,
+            41.3948893
+          ],
+          [
+            2.1709084,
+            41.3949996
+          ],
+          [
+            2.1708112,
+            41.3951136
+          ],
+          [
+            2.1707042,
+            41.3951608
+          ],
+          [
+            2.1706701,
+            41.3951647
+          ],
+          [
+            2.169985,
+            41.3956757
+          ],
+          [
+            2.1698667,
+            41.3957716
+          ],
+          [
+            2.1698462,
+            41.3957872
+          ],
+          [
+            2.1698253,
+            41.3958027
+          ],
+          [
+            2.1697603,
+            41.395851
+          ],
+          [
+            2.1696725,
+            41.3959188
+          ],
+          [
+            2.169643985,
+            41.395941515
+          ]
+        ]
+      },
+      "properties": {
+        "name": "walk",
+        "runtime_approved": false,
+        "status": "proposed",
+        "nominal_m": 300,
+        "mode": "foot",
+        "way_ids": [
+          "1172479593",
+          "1172479593",
+          "1172479593",
+          "1192962000",
+          "1192962000",
+          "1192961999",
+          "1192961999",
+          "1192961999",
+          "908375885",
+          "1201763787",
+          "1201763787",
+          "1201763788",
+          "1201763788",
+          "1422552746",
+          "1185524855",
+          "1185524851",
+          "1185524851",
+          "1185524854",
+          "1185524854",
+          "1185524854",
+          "1185524852"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "junction",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1709084,
+          41.3949996
+        ]
+      },
+      "properties": {
+        "name": "junction",
+        "runtime_approved": false,
+        "status": "OSM footway intersection node 11142084213",
+        "through_traffic": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "H1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1702778,
+          41.3956111
+        ]
+      },
+      "properties": {
+        "name": "H1",
+        "runtime_approved": false,
+        "landmark": "Casa Pomar",
+        "status": "withheld landmark, accuracy unknown",
+        "source": "https://commons.wikimedia.org/wiki/Category:Casa_Pomar"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "H2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.171575,
+          41.393995
+        ]
+      },
+      "properties": {
+        "name": "H2",
+        "runtime_approved": false,
+        "landmark": "Casa Fabra (Barcelona)",
+        "status": "withheld landmark, accuracy unknown",
+        "source": "https://commons.wikimedia.org/wiki/Category:Casa_Fabra_(Barcelona)"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "H3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1683,
+          41.3932889
+        ]
+      },
+      "properties": {
+        "name": "H3",
+        "runtime_approved": false,
+        "landmark": "Consell de Cent, 369",
+        "status": "withheld landmark, accuracy unknown",
+        "source": "https://commons.wikimedia.org/wiki/Category:Consell_de_Cent,_369"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "H4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1687389,
+          41.3957694
+        ]
+      },
+      "properties": {
+        "name": "H4",
+        "runtime_approved": false,
+        "landmark": "Mercat de la Concepció",
+        "status": "withheld landmark, accuracy unknown",
+        "source": "https://commons.wikimedia.org/wiki/Category:Mercat_de_la_Concepci%C3%B3"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "H5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1673833,
+          41.3948306
+        ]
+      },
+      "properties": {
+        "name": "H5",
+        "runtime_approved": false,
+        "landmark": "Exterior of Església de la Concepció del Monestir de Jonqueres",
+        "status": "withheld landmark, accuracy unknown",
+        "source": "https://commons.wikimedia.org/wiki/Category:Exterior_of_Esgl%C3%A9sia_de_la_Concepci%C3%B3_del_Monestir_de_Jonqueres"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "H6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.168102,
+          41.397359
+        ]
+      },
+      "properties": {
+        "name": "H6",
+        "runtime_approved": false,
+        "landmark": "Casa Granell (carrer Girona, Barcelona)",
+        "status": "withheld landmark, accuracy unknown",
+        "source": "https://commons.wikimedia.org/wiki/Category:Casa_Granell_(carrer_Girona,_Barcelona)"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "H7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1680111,
+          41.3969306
+        ]
+      },
+      "properties": {
+        "name": "H7",
+        "runtime_approved": false,
+        "landmark": "Casa Lamadrid",
+        "status": "withheld landmark, accuracy unknown",
+        "source": "https://commons.wikimedia.org/wiki/Category:Casa_Lamadrid"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "H8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1694389,
+          41.3975
+        ]
+      },
+      "properties": {
+        "name": "H8",
+        "runtime_approved": false,
+        "landmark": "Casa Llopis Bofill",
+        "status": "withheld landmark, accuracy unknown",
+        "source": "https://commons.wikimedia.org/wiki/Category:Casa_Llopis_Bofill"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "H9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1668917,
+          41.3956139
+        ]
+      },
+      "properties": {
+        "name": "H9",
+        "runtime_approved": false,
+        "landmark": "Casa Santurce",
+        "status": "withheld landmark, accuracy unknown",
+        "source": "https://commons.wikimedia.org/wiki/Category:Casa_Santurce"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "H10",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.1664,
+          41.3951861
+        ]
+      },
+      "properties": {
+        "name": "H10",
+        "runtime_approved": false,
+        "landmark": "Casa Jaume Forn",
+        "status": "withheld landmark, accuracy unknown",
+        "source": "https://commons.wikimedia.org/wiki/Category:Casa_Jaume_Forn"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "P01",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.172095085,
+          41.397512164
+        ]
+      },
+      "properties": {
+        "name": "P01",
+        "runtime_approved": false,
+        "target": "Inside elbow of solid white lane boundary south of junction centre",
+        "status": "held out, ICGC 2025"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "P02",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.171852411,
+          41.397546447
+        ]
+      },
+      "properties": {
+        "name": "P02",
+        "runtime_approved": false,
+        "target": "East tip of west rounded curb by crossing",
+        "status": "held out, ICGC 2025"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "P03",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.170955041,
+          41.396855415
+        ]
+      },
+      "properties": {
+        "name": "P03",
+        "runtime_approved": false,
+        "target": "South tip of pale diagonal edge beside north parking row",
+        "status": "held out, ICGC 2025"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "P04",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.169794193,
+          41.395955303
+        ]
+      },
+      "properties": {
+        "name": "P04",
+        "runtime_approved": false,
+        "target": "North corner of central crossing box on northeast side",
+        "status": "held out, ICGC 2025"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "P05",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.167370928,
+          41.394154308
+        ]
+      },
+      "properties": {
+        "name": "P05",
+        "runtime_approved": false,
+        "target": "Northwest end of yellow crossing strip",
+        "status": "held out, ICGC 2025"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "P06",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.169729426,
+          41.3942299
+        ]
+      },
+      "properties": {
+        "name": "P06",
+        "runtime_approved": false,
+        "target": "North meeting of dashed crossing and pavement edge",
+        "status": "held out, ICGC 2025"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "P07",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.169680471,
+          41.392437054
+        ]
+      },
+      "properties": {
+        "name": "P07",
+        "runtime_approved": false,
+        "target": "Junction of yellow strip and red cycle band",
+        "status": "held out, ICGC 2025"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "P08",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.17206219,
+          41.394212931
+        ]
+      },
+      "properties": {
+        "name": "P08",
+        "runtime_approved": false,
+        "target": "North end of northeast dashed crossing line",
+        "status": "held out, ICGC 2025"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "P09",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.172980467,
+          41.394904105
+        ]
+      },
+      "properties": {
+        "name": "P09",
+        "runtime_approved": false,
+        "target": "Northwest end of short yellow band by west crossing",
+        "status": "held out, ICGC 2025"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "P10",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.170899284,
+          41.394889127
+        ]
+      },
+      "properties": {
+        "name": "P10",
+        "runtime_approved": false,
+        "target": "Southeast corner of pale square at south planting bed",
+        "status": "held out, ICGC 2025"
+      }
+    }
+  ]
+}
