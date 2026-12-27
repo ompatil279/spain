@@ -11,3 +11,6 @@ When UE, Windows, a GPU, licensed art, a feed or a key is missing, implement all
 End each assignment with changed files, commands and actual results, visible evidence, performance cost if measured, remaining risks and PASS, FAIL or BLOCKED for each check. Fix failures within scope. Stop at the requested assignment unless asked to continue.
 
 Resume by reading docs/PROGRESS.md and the selected section of the supplied UrbanX_Barcelona_Prompts.md. The first visual gate is the continuous morning and wet dusk minute at street level before district expansion.
+
+## Permanent player requirement
+URBANX is a playable open world. Spawn into free exploration. Player input owns position and look. Keep streamed content and simulation state independent of the camera, support backtracking and preserve the world across mode changes. Route files, replay actors and the 60-second takes may never constrain player movement. Require an unscripted detour and return in the Windows build before accepting a walkthrough. Do not claim an open world based on a recording.

@@ -1,0 +1,19 @@
+{
+  "transform_version": "urbanx:barcelona:v1",
+  "origin_source": "osm:node:11142084213",
+  "origin_lonlat": [2.1709084, 41.3949996],
+  "origin_en_m": [430689.7544080587, 4582938.882248016],
+  "crs": "EPSG:25831",
+  "vertical_datum": null,
+  "vertical_status": "unavailable pending LiDAR metadata and ground tie",
+  "origin_elevation_m": null,
+  "fixture_up_m": 0,
+  "local_axes_m": ["east","north","up"],
+  "ue_axes_cm": ["north","east","up"],
+  "heading": "degrees clockwise from grid north",
+  "timezone": "Europe/Madrid",
+  "step_us": 50000,
+  "cell_size_m": 64,
+  "player_mode": "free_exploration",
+  "route_required": false
+}
