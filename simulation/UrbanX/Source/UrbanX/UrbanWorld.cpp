@@ -3,15 +3,13 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "City.hpp"
-#include "World.hpp"
+#include "SimulationClock.hpp"
 
 DEFINE_LOG_CATEGORY(LogUrbanX);
 
 struct FUrbanState
 {
-    UrbanX::Clock Clock = *UrbanX::Clock::create(UrbanX::StepUs);
-    double RemainderUs = 0;
-    bool Frozen = false;
+    UrbanX::SimulationClock Clock;
     std::vector<UrbanX::Segment> Lines;
 };
 
@@ -44,32 +42,25 @@ TStatId UUrbanWorld::GetStatId() const
 
 void UUrbanWorld::Tick(float DeltaTime)
 {
-    if (!State || State->Frozen || !FMath::IsFinite(DeltaTime) || DeltaTime<=0) return;
-    const double Total = State->RemainderUs + double(DeltaTime)*1000000.0;
-    if (Total >= double(MAX_int64)) return;
-    const int64 Us = static_cast<int64>(Total);
-    State->RemainderUs = Total-Us;
-    if (!State->Clock.advance(Us)) UE_LOG(LogUrbanX,Error,TEXT("Clock overflow"));
+    if (State && !State->Clock.update(DeltaTime)) UE_LOG(LogUrbanX,Error,TEXT("Invalid clock delta"));
 }
 
 bool UUrbanWorld::HasCity() const { return State && !State->Lines.empty(); }
 int64 UUrbanWorld::SimulationTick() const { return State ? State->Clock.tick() : 0; }
-bool UUrbanWorld::IsFrozen() const { return State && State->Frozen; }
+bool UUrbanWorld::IsFrozen() const { return State && State->Clock.paused(); }
 
 void UUrbanWorld::ToggleFreeze()
 {
     if (!State) return;
-    State->Frozen = !State->Frozen;
-    State->Clock.pause(State->Frozen);
-    UE_LOG(LogUrbanX,Display,TEXT("Frozen=%d tick=%lld"),State->Frozen,SimulationTick());
+    State->Clock.toggle();
+    UE_LOG(LogUrbanX,Display,TEXT("Frozen=%d tick=%lld"),State->Clock.paused(),SimulationTick());
 }
 
 void UUrbanWorld::SingleStep()
 {
     if (!IsFrozen()) return;
-    if (State->Clock.seek(SimulationTick()+1))
+    if (State->Clock.step())
     {
-        State->RemainderUs=0;
         UE_LOG(LogUrbanX,Display,TEXT("Step tick=%lld"),SimulationTick());
     }
 }
@@ -77,9 +68,7 @@ void UUrbanWorld::SingleStep()
 void UUrbanWorld::ResetClock()
 {
     if (!State) return;
-    State->Clock = *UrbanX::Clock::create(UrbanX::StepUs);
-    State->Frozen=false;
-    State->RemainderUs=0;
+    State->Clock.reset();
 }
 
 void UUrbanWorld::AddLines(UInstancedStaticMeshComponent& Mesh,int32 East,int32 North,bool Buildings) const
