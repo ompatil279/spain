@@ -4,7 +4,8 @@ import sys
 import unreal as ue
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from layout import LAYERS, MAP, layout
+from layout import LAYERS, MAP, layout, grey_layout
+import os
 
 ROOT = "/Game/UrbanX/Layers"
 assets = ue.EditorAssetLibrary
@@ -40,7 +41,7 @@ def build():
     require(levels.new_level(MAP, is_partitioned_world=True), "new partitioned level")
     require(ue.UrbanImportLibrary.enable_streaming(), "enable world streaming")
     groups = {name: make_layer(name) for name in LAYERS}
-    items = list(layout())
+    items = list(grey_layout() if os.environ.get("URBANX_GREY") == "1" else layout())
     for item in items:
         cls = ue.StaticMeshActor if item.kind == "Cube" else getattr(ue, item.kind)
         rotation = ue.Rotator(pitch=-42 if item.kind == "DirectionalLight" else 0, yaw=item.yaw)
@@ -53,6 +54,9 @@ def build():
             actor.set_actor_scale3d(ue.Vector(*item.scale))
             if item.layer == "Debug" and item.name != "Scale_1m":
                 actor.set_actor_enable_collision(False)
+        elif item.kind == "UrbanGreyTile":
+            actor.set_editor_property("shells", item.layer == "Buildings")
+            actor.set_editor_property("roads", item.layer == "Roads")
         elif item.kind == "UrbanCell":
             actor.set_editor_property("building_overlay", item.layer == "Buildings")
         elif item.kind in ("DirectionalLight", "SkyLight"):

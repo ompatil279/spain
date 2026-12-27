@@ -1,0 +1,26 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "UrbanGreyTile.generated.h"
+
+class UProceduralMeshComponent;
+class UBoxComponent;
+class UMaterialInterface;
+
+UCLASS()
+class URBANX_API AUrbanGreyTile : public AActor
+{
+    GENERATED_BODY()
+public:
+    AUrbanGreyTile();
+    UPROPERTY(EditAnywhere, Category="UrbanX") bool bShells = false;
+    UPROPERTY(EditAnywhere, Category="UrbanX") bool bRoads = false;
+    UPROPERTY(EditAnywhere, Category="UrbanX") TMap<FString,TObjectPtr<UMaterialInterface>> Materials;
+protected:
+    virtual void BeginPlay() override;
+private:
+    bool BuildTile(const FString& Path);
+    UPROPERTY() TObjectPtr<UBoxComponent> BoundsBox;
+    UPROPERTY() TObjectPtr<UProceduralMeshComponent> Surface;
+    UPROPERTY() TObjectPtr<UMaterialInterface> Base;
+};

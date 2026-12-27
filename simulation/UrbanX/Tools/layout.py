@@ -41,3 +41,15 @@ def layout():
     for sign in (-1, 1):
         yield Item(f"Arrow{sign}", "Cube", "Debug", (245, sign*20, 4),
                    (.72, .1, .04), -sign*33.69)
+
+
+def grey_layout():
+    for item in layout():
+        if item.kind == 'UrbanCell' or item.name.startswith('Floor'):
+            x, y, _ = item.xyz
+            near = abs(x) == 3200 and abs(y) == 3200
+            yield Item(item.name, 'UrbanGreyTile', item.layer, (x, y, 0), spatial=not near)
+        elif item.name.startswith('Edge'):
+            yield item._replace(scale=(*item.scale[:2], 24))
+        else:
+            yield item

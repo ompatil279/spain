@@ -44,3 +44,14 @@ class GreyboxTests(unittest.TestCase):
             self.assertAlmostEqual(result['distance_m'], 300, delta=.2)
             self.assertGreaterEqual(len(result['changes_m']), 4)
             self.assertLess(result['max_delta_m'], .02)
+
+    def test_grey_layout(self):
+        from simulation.UrbanX.Tools.layout import grey_layout
+        items = list(grey_layout())
+        self.assertEqual(len(items), 121)
+        for layer in ('Terrain', 'Roads', 'Buildings'):
+            tiles = [t for t in items if t.kind == 'UrbanGreyTile' and t.layer == layer]
+            self.assertEqual(len(tiles), 36)
+            self.assertEqual(sum(not t.spatial for t in tiles), 4)
+            self.assertEqual({t.xyz[2] for t in tiles}, {0})
+        self.assertFalse(any(t.kind == 'Cube' and t.name.startswith('Floor') for t in items))

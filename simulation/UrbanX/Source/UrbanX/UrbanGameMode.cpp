@@ -112,5 +112,5 @@ void AUrbanHUD::DrawHUD()
         UrbanX::OriginEast+P.Y/100,UrbanX::OriginNorth+P.X/100,P.X,P.Y),FLinearColor::White,28,42);
     DrawText(TEXT("Girona / Consell de Cent   |   node 11142084213 = (0,0)   |   +X north"),FLinearColor::White,28,62);
     DrawText(TEXT("WASD move   Mouse look   P pause   . step   R restart   H HUD"),FLinearColor::White,28,82);
-    DrawText(TEXT("Map data (c) OpenStreetMap contributors   |   openstreetmap.org/copyright"),FLinearColor::White,28,102);
+    DrawText(TEXT("(c) OpenStreetMap contributors ODbL   |   ICGC LiDAR modified CC BY 4.0"),FLinearColor::White,28,102);
 }
