@@ -54,5 +54,8 @@ private:
     void CycleHour();
     void Take();
     void Profile();
+    void Credits();
+    void Graphics();
+    void Mute();
     UPROPERTY() TObjectPtr<class UUrbanCapture> Capture;
 };

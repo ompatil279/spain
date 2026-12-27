@@ -25,6 +25,8 @@ public:
     FString WeatherState;
     float RainFraction = 0;
     float WindMps = 0;
+    bool bCredits = false;
+    bool bMuted = false;
     int32 DesiredWeather = 0;
     int32 ViewTime = 0;
     UFUNCTION(BlueprintPure,Category="UrbanX") bool IsFrozen() const;

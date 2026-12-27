@@ -8,6 +8,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/GameUserSettings.h"
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
@@ -81,8 +82,11 @@ void AUrbanWalker::SetupPlayerInputComponent(UInputComponent* Input)
     Enhanced->BindAction(Action(EKeys::Down),ETriggerEvent::Started,this,&AUrbanWalker::Slower);
     Enhanced->BindAction(Action(EKeys::T),ETriggerEvent::Started,this,&AUrbanWalker::CycleHour);
     Enhanced->BindAction(Action(EKeys::V),ETriggerEvent::Started,this,&AUrbanWalker::CycleWeather);
-    Enhanced->BindAction(Action(EKeys::F9),ETriggerEvent::Started,this,&AUrbanWalker::Take);
-    Enhanced->BindAction(Action(EKeys::F10),ETriggerEvent::Started,this,&AUrbanWalker::Profile);
+    Enhanced->BindAction(Action(EKeys::K),ETriggerEvent::Started,this,&AUrbanWalker::Take);
+    Enhanced->BindAction(Action(EKeys::L),ETriggerEvent::Started,this,&AUrbanWalker::Profile);
+    Enhanced->BindAction(Action(EKeys::C),ETriggerEvent::Started,this,&AUrbanWalker::Credits);
+    Enhanced->BindAction(Action(EKeys::G),ETriggerEvent::Started,this,&AUrbanWalker::Graphics);
+    Enhanced->BindAction(Action(EKeys::M),ETriggerEvent::Started,this,&AUrbanWalker::Mute);
     InputSystem->AddMappingContext(Mapping,0);
     UE_LOG(LogUrbanX,Display,TEXT("Walker ready at %s"),*GetActorLocation().ToString());
 }
@@ -113,8 +117,20 @@ void AUrbanHUD::DrawHUD()
     auto* City = GetWorld()->GetSubsystem<UUrbanWorld>();
     auto* Pawn = GetOwningPawn();
     if (!City || !Pawn || !Canvas) return;
+    if (City->bCredits)
+    {
+        DrawRect(FLinearColor(0,0,0,.92f),16,16,640,190);
+        DrawText(TEXT("URBANX  /  EIXAMPLE    0.1 DEV      C  close"),FLinearColor::Yellow,32,32);
+        DrawText(TEXT("Map data (c) OpenStreetMap contributors   |   ODbL 1.0"),FLinearColor::White,32,62);
+        DrawText(TEXT("https://www.openstreetmap.org/copyright"),FLinearColor::White,32,82);
+        DrawText(TEXT("ICGC Territorial LiDAR v3.1   |   edited terrain and roofs"),FLinearColor::White,32,106);
+        DrawText(TEXT("https://creativecommons.org/licenses/by/4.0/"),FLinearColor::White,32,126);
+        DrawText(TEXT("SUMO traffic, schedules, architecture and sound are experimental."),FLinearColor::White,32,150);
+        DrawText(TEXT("Source and changes    github.com/ompatil279/spain"),FLinearColor::White,32,172);
+        return;
+    }
     const FVector P = Pawn->GetActorLocation();
-    DrawRect(FLinearColor(0,0,0,.78f),16,16,630,168);
+    DrawRect(FLinearColor(0,0,0,.78f),16,16,630,192);
     DrawText(FString::Printf(TEXT("URBANX  |  %s  |  tick %lld  %s"),
         City->HasCity()?TEXT("EIXAMPLE REVIEW"):TEXT("INVALID GIS"),City->SimulationTick(),
         City->IsFrozen()?TEXT("PAUSED"):TEXT("20 Hz")),FLinearColor::Yellow,28,22);
@@ -124,6 +140,10 @@ void AUrbanHUD::DrawHUD()
     DrawText(TEXT("WASD move   Mouse look   P pause   . step   R restart   H HUD"),FLinearColor::White,28,82);
     DrawText(FString::Printf(TEXT("Speed %.2fx   |   Arrows up/down speed, left/right seek 5 s"),City->Speed()),FLinearColor::White,28,122);
     DrawText(City->SignalState,FLinearColor::Yellow,28,142);
+    const auto* Config = UGameUserSettings::GetGameUserSettings();
+    DrawText(FString::Printf(TEXT("C credits   G quality %d   M audio %s    K take 60 s    L profile 90 s"),
+        Config ? Config->GetOverallScalabilityLevel() : -1, City->bMuted ? TEXT("off") : TEXT("on")),
+        FLinearColor::White,28,184);
     DrawText(City->WeatherState,FLinearColor::White,28,162);
     DrawText(TEXT("(c) OpenStreetMap contributors ODbL   |   ICGC LiDAR modified CC BY 4.0"),FLinearColor::White,28,102);
 }
@@ -146,3 +166,25 @@ void AUrbanWalker::CycleWeather()
 
 void AUrbanWalker::Take() { Capture->Start(60); }
 void AUrbanWalker::Profile() { Capture->Start(90); }
+
+void AUrbanWalker::Credits()
+{
+    auto* City = GetWorld()->GetSubsystem<UUrbanWorld>();
+    City->bCredits = !City->bCredits;
+}
+
+void AUrbanWalker::Mute()
+{
+    auto* City = GetWorld()->GetSubsystem<UUrbanWorld>();
+    City->bMuted = !City->bMuted;
+}
+
+void AUrbanWalker::Graphics()
+{
+    if (auto* Settings = UGameUserSettings::GetGameUserSettings())
+    {
+        Settings->SetOverallScalabilityLevel((Settings->GetOverallScalabilityLevel()+1)%5);
+        Settings->ApplyNonResolutionSettings();
+        Settings->SaveSettings();
+    }
+}

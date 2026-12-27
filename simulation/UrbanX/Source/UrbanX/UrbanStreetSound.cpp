@@ -64,7 +64,7 @@ void UUrbanStreetSound::UpdateListener(UUrbanWorld& City,FVector Vehicle,FVector
     if (!State || !Player || !Camera) return;
     const FVector Eye = Camera->GetCameraLocation();
     const int64 TickNow = City.SimulationTick();
-    Output->SetPaused(City.IsFrozen());
+    Output->SetPaused(City.IsFrozen() || City.bMuted);
     if (State->Tick<0 || TickNow<State->Tick || TickNow-State->Tick>30)
     {
         Wave->ResetAudio();
@@ -74,7 +74,7 @@ void UUrbanStreetSound::UpdateListener(UUrbanWorld& City,FVector Vehicle,FVector
     State->Tick=TickNow;
     const double Travel = FVector::Dist2D(Eye,State->Previous);
     State->Previous=Eye;
-    if (City.IsFrozen()) return;
+    if (City.IsFrozen() || City.bMuted) return;
     if (Travel<60 && Player->GetCharacterMovement()->IsMovingOnGround()) State->Travel+=Travel;
     const int32 Count = 1600-Wave->GetAvailableAudioByteCount()/2;
     if (Count<=0) return;
@@ -110,7 +110,7 @@ void UUrbanStreetSound::DoorOpened(FVector Position,float SpeedMps)
 {
     if (!DoorSound || !DoorAttenuation || !FMath::IsFinite(SpeedMps) || FMath::Abs(SpeedMps)>.05f) return;
     if (auto* City = GetWorld()->GetSubsystem<UUrbanWorld>())
-        if (!City->IsFrozen())
+        if (!City->IsFrozen() && !City->bMuted)
             UGameplayStatics::PlaySoundAtLocation(this,DoorSound,Position,FRotator::ZeroRotator,
                 .65f,1.f,0.f,DoorAttenuation);
 }
