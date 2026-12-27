@@ -71,3 +71,9 @@ Source and portable checks delivered. Windows acceptance remains open. See [005 
 |BLOCKED geometry approval|The 04 survey and vertical tie issues remain open. Non-colliding review outlines and an authored flat floor only. No walkability or visual acceptance.|
 
 Next command after setting UE_ROOT in Windows developer PowerShell is `.\simulation\UrbanX\Tools\Build.ps1 -CreateMap -Test -Package`. Resolve editor or runtime failures before accepting 05. Prompt 06 can use the frame and data contracts for greybox work. Its 300 m route and geometry checks require verified surfaces.
+
+## 06 • 27 December 2026 • Provisional terrain and walk
+
+PASS • simulation/greybox.py produced 36 tiles and 178 shell records. Independent city04 and city04b imports matched byte for byte. First run found 608 mismatched edges. Global noding reduced this to zero. simulation/walk.py sampled the proposed 299.898 m line 1,201 times each direction across five tile changes. No sampled wall or step flags. 37 portable tests passed. Blender 4.3.2 CPU render used 12 samples with denoising disabled because this build lacks OpenImageDenoise.
+
+BLOCKED • No Windows UE5 run, navmesh verification, player recording, surveyed accessibility, field tie or performance acceptance. 3,391 weak grid points. Missing eastern shells. See [method, images and commands](decisions/006-greybox.md). Next independent check is `python -m simulation.walk simulation/UrbanX/Content/UrbanXData/Grey ../published06`. Art experiments stay separate pending geometry approval.
