@@ -56,3 +56,18 @@ User authorized publication to ompatil279/spain. Published 00–03 and 04 change
 |BLOCKED runtime approval|Candidate origin 25.657 m orthometric from 300 local returns. Confirm post-construction vertical tie, curbs, traffic permissions and signals. No DWG used. No collision or navigation approval.|
 
 Next command is `python -m geospatial.audit ../city04` from the repository with the evidence pack. See decisions/004-gis.md. Prompt 05 can start the loader and free-exploration test scene independently. Windows UE5 build, player controls, collision and visual acceptance remain pending.
+
+## 05 • 27 December 2026 • Free exploration calibration
+
+Source and portable checks delivered. Windows acceptance remains open. See [005 build and verification](decisions/005-exploration.md) and [the source-data plan](evidence/pilot05.png).
+
+|Check|Evidence and result|
+|---|---|
+|PASS offline conversion|simulation/convert.py and simulation/core/City.hpp. Two independent 04 exports produced identical bytes. 6,547 segments across 36 tiles including the origin. Missing, damaged, truncated and out-of-cell input rejected in tests/city.cpp.|
+|PASS portable logic|33 Python tests including layout, spawn clearance and module boundaries. GCC 14.2 C++17 tests/world.cpp, city.cpp and clock.cpp passed with exceptions disabled and again with undefined behavior sanitizer. Includes detour, pause, one-step, reset and 1,200 ticks over 60 simulated seconds.|
+|PASS CI|[Run 52124287141](https://github.com/ompatil279/spain/actions/runs/52124287141) passed Windows and Linux portable jobs and spatial database checks. No Unreal targets in CI.|
+|BLOCKED editor and game|Linux host lacks UE, Windows SDK, PowerShell and GPU. UE 5.6 provisional. Build.ps1, Unreal C++ and editor Python integration remain unexecuted. No .umap generated.|
+|BLOCKED live checks|Verify possession, input, pause, step, level restart, layer visibility, actual streaming, origin HUD, malformed payload and disconnected packaged launch. No measured frame cost or in-engine image.|
+|BLOCKED geometry approval|The 04 survey and vertical tie issues remain open. Non-colliding review outlines and an authored flat floor only. No walkability or visual acceptance.|
+
+Next command after setting UE_ROOT in Windows developer PowerShell is `.\simulation\UrbanX\Tools\Build.ps1 -CreateMap -Test -Package`. Resolve editor or runtime failures before accepting 05. Prompt 06 can use the frame and data contracts for greybox work. Its 300 m route and geometry checks require verified surfaces.

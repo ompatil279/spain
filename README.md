@@ -29,7 +29,7 @@ if ($LASTEXITCODE) { throw 'Resolve missing tools first' }
 & "$env:UE_ROOT\Engine\Binaries\Win64\UnrealEditor.exe" -log
 ```
 
-Confirm the editor opens and record exact engine, compiler, SDK, driver and adapter before pinning a build. The .uproject and build targets arrive in 05. For later stages expose qgis_process, pdal, blender, sumo, node, docker and psql on PATH. Inspect each with the checker. Keep licensed sources outside Git. Only reviewed binaries may enter assets/approved or Unreal Content. Inspect git lfs ls-files and staged changes before committing.
+Confirm the editor opens and record exact engine, compiler, SDK, driver and adapter before pinning a build. See [Prompt 05 build, map creation and test instructions](docs/decisions/005-exploration.md) for the provisional UE 5.6 project. For later stages expose qgis_process, pdal, blender, sumo, node, docker and psql on PATH. Inspect each with the checker. Keep licensed sources outside Git. Only reviewed binaries may enter assets/approved or Unreal Content. Inspect git lfs ls-files and staged changes before committing.
 
 ## Reproduce the pilot survey
 
