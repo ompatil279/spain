@@ -1,0 +1,109 @@
+{
+  "control_fit": false,
+  "median_m": 0.25,
+  "method": "2024 local minus 2025 territorial, image patch displacement only",
+  "survey_accuracy_m": null,
+  "survey_gate": "blocked",
+  "targets": [
+    {
+      "correlation": 0.491,
+      "distance_m": 0.25,
+      "east_m": 0.0,
+      "id": "P01",
+      "north_m": 0.25,
+      "outlier": false,
+      "peak_margin": 0.2089,
+      "uncertain": true
+    },
+    {
+      "correlation": 0.8084,
+      "distance_m": 0.25,
+      "east_m": 0.0,
+      "id": "P02",
+      "north_m": 0.25,
+      "outlier": false,
+      "peak_margin": 0.1643,
+      "uncertain": false
+    },
+    {
+      "correlation": 0.528,
+      "distance_m": 3.7165,
+      "east_m": -2.75,
+      "id": "P03",
+      "north_m": -2.5,
+      "outlier": true,
+      "peak_margin": 0.1233,
+      "uncertain": true
+    },
+    {
+      "correlation": 0.5631,
+      "distance_m": 0.25,
+      "east_m": -0.25,
+      "id": "P04",
+      "north_m": 0.0,
+      "outlier": false,
+      "peak_margin": 0.2065,
+      "uncertain": true
+    },
+    {
+      "correlation": 0.6374,
+      "distance_m": 0.25,
+      "east_m": 0.0,
+      "id": "P05",
+      "north_m": 0.25,
+      "outlier": false,
+      "peak_margin": 0.0894,
+      "uncertain": true
+    },
+    {
+      "correlation": 0.7667,
+      "distance_m": 0.25,
+      "east_m": 0.0,
+      "id": "P06",
+      "north_m": 0.25,
+      "outlier": false,
+      "peak_margin": 0.097,
+      "uncertain": false
+    },
+    {
+      "correlation": 0.4574,
+      "distance_m": 0.3536,
+      "east_m": 0.25,
+      "id": "P07",
+      "north_m": 0.25,
+      "outlier": false,
+      "peak_margin": 0.0045,
+      "uncertain": true
+    },
+    {
+      "correlation": 0.8115,
+      "distance_m": 0.0,
+      "east_m": 0.0,
+      "id": "P08",
+      "north_m": 0.0,
+      "outlier": false,
+      "peak_margin": 0.2397,
+      "uncertain": false
+    },
+    {
+      "correlation": 0.567,
+      "distance_m": 0.0,
+      "east_m": 0.0,
+      "id": "P09",
+      "north_m": 0.0,
+      "outlier": false,
+      "peak_margin": 0.2305,
+      "uncertain": true
+    },
+    {
+      "correlation": 0.599,
+      "distance_m": 2.9155,
+      "east_m": 2.5,
+      "id": "P10",
+      "north_m": -1.5,
+      "outlier": true,
+      "peak_margin": 0.0412,
+      "uncertain": true
+    }
+  ]
+}

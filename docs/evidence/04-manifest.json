@@ -1,0 +1,41 @@
+{
+  "attribution": [
+    "© OpenStreetMap contributors https://www.openstreetmap.org/copyright ODbL 1.0",
+    "ICGC Territorial LiDAR v3.1 and local/territorial orthophotos, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ cropped, classified and aggregated"
+  ],
+  "counts": {
+    "bounds": 10,
+    "buildings": 3402,
+    "controls": 523,
+    "links": 941,
+    "trees": 1038
+  },
+  "feature_sha256": "421702fe7cc77389682cdf53c9f1e0d1769343cd44e006b510ea1785d67bc93c",
+  "files": {
+    "city.gpkg": "6df29b9ef8632f299fb81f2f99dfa0035421093e8ef3ac43877e979dc26fdfb9",
+    "frame.json": "53fcf7175226ab9060d9daddc3cd368755eeb143a4a374aae566df89b7c54706",
+    "ground.parquet": "f7039140c4bff9d9fbffb55455cbced65dc24802840607beb20ae565565c8014",
+    "missing.json": "6255a9746a574220d273ca57624ff6e0969129c8808c5a4ea669de91f0baa10c",
+    "quarantine.json": "b41326a3f16584bf5ce798f029a51c864e482f05f68a08d5e33f4356906e5b0c",
+    "residuals.json": "2140b801ff0070c167373835632b89ddd170ea977077c63ff2bd4da6b7ed4673",
+    "review.svg": "9a7c3714dcd78e3559364e8fca1b1110cc685c84bb88512b7133444db63a159d",
+    "topology.json": "dbd533c6b4d375dd994603de8ecd053b9de95c35c39c41dc4e5896f2a1447c62"
+  },
+  "ground_cells": 40397,
+  "lidar_sha256": {
+    "430582": "3c6536a60e4e4798bfde8f07ac5ae4a8592600be3bb0d4370dcfda4f4920f060",
+    "430583": "98db1d6272f0a04959794f14fbf4be234b4fe1fe4cfdedcfb9333d9450972591"
+  },
+  "local_sha256": "5ffd2962db9eb9ba4d8014b1d668aa809db92776f63d6da371659647ab93fdf7",
+  "osm_sha256": "9402e8bb6963146426502917b34a522f71111484b748998a1fd7fede7de45c33",
+  "point_sha256": {
+    "430582": "12fae24783b9f8ad710f445bfbf2335baf6c96a35f6d054e533fcd63f02b62f2",
+    "430583": "8061c491cb6643e3f1a6e54a67794dc1ba2b823d707fd2e8d1cdaa20ae543b57"
+  },
+  "points": 4380685,
+  "purpose": "GIS review",
+  "runtime_approved": false,
+  "territorial_sha256": "fce53096b602dd79fc347ec67aeb138d0ae1361308d427b0f890118080f3e4cf",
+  "transform": "urbanx:barcelona:v1",
+  "version": "urbanx:city:barcelona:1"
+}

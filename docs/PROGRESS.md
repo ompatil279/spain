@@ -40,3 +40,19 @@ Resumed from be60615. Verified survey inputs and all 11 prior tests before chang
 |BLOCKED native acceptance|Native database deployment, hosted CI, Windows, UE5, GPU, terrain, actual player collision, streaming and frame cost remain unverified. Vertical datum, survey accuracy and S1–S5 remain open.|
 
 Next for 04 run `python -m geospatial.integrity` and `python -m unittest discover -s tests -v`. Preserve original OSM relations from the XML extract. Inspect LiDAR metadata before importing elevation. Keep free exploration independent of every recorded path.
+
+## 04 • 27 December 2026 • GIS review package
+
+User authorized publication to ompatil279/spain. Published 00–03 and 04 changes in separate commits. The GitHub connector recreated commits, so public IDs differ from prior local bundle IDs. Earlier no-push entries describe the status at their respective checkpoints.
+
+|Check|Evidence and result|
+|---|---|
+|PASS topology and projection|geospatial/osm.py, tests/test_osm.py. Full XML retains 821 relations including 35 restrictions. Nine review cells and routing bounds. Quarantined 276 incomplete relations and one self-intersection. Missing lanes stay null.|
+|PASS elevation import|PDAL 2.10.2, two verified ICGC v3.1 tiles, 4,380,685 relevant returns and 40,397 populated ground cells. Verified VLR despite missing WKT flag. Roof outlier and vegetation rejection tested.|
+|PASS GIS export|geospatial/city.py, qa.py, audit.py. 3,402 building or part records, 941 links, 1,038 mapped trees and 523 controls across the routing area. Among 422 footprints with centroids inside the nine cells, 167 have medium support, 233 low and 22 unavailable. The full buffer has 1,626 unavailable.|
+|PASS repeatability|Two crops from raw LAZ and independent imports. Both reopened feature hashes equal 421702fe7cc77389682cdf53c9f1e0d1769343cd44e006b510ea1785d67bc93c. Only GeoPackage container timestamps changed the file digest. See docs/evidence/04-manifest.json.|
+|PASS regression|27 Python tests and standalone C++ checks. GitHub Actions run 52122399342 passed Windows, Ubuntu and embedded PostGIS jobs. No UE5 performance measurement.|
+|BLOCKED absolute accuracy|2024 local versus 2025 territorial median image offset 0.25 m. P03 and P10 exceed 1 m. Seven matches uncertain. Ground residuals require independent corresponding survey coordinates. No sub-metre acceptance.|
+|BLOCKED runtime approval|Candidate origin 25.657 m orthometric from 300 local returns. Confirm post-construction vertical tie, curbs, traffic permissions and signals. No DWG used. No collision or navigation approval.|
+
+Next command is `python -m geospatial.audit ../city04` from the repository with the evidence pack. See decisions/004-gis.md. Prompt 05 can start the loader and free-exploration test scene independently. Windows UE5 build, player controls, collision and visual acceptance remain pending.

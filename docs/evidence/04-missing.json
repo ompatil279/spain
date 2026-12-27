@@ -1,0 +1,20 @@
+{
+  "caveats": [
+    "no DWG clearance or scale verification, retain OSM outlines",
+    "no lane or storey imputation, no route permissions inferred",
+    "2 m ground cells outside classified returns left empty",
+    "2021–23 LiDAR predates some green-axis changes",
+    "base from 6 m perimeter or flagged 18 m fallback, inner footprint roof median, relative heights unverified",
+    "building parts may overlap parent outlines, never sum them",
+    "controls pending survey, no traffic enabled"
+  ],
+  "clipped": 468,
+  "heights": {
+    "low": 958,
+    "medium": 818,
+    "unavailable": 1626
+  },
+  "lanes_unreported": 725,
+  "quarantine": 277,
+  "turn_relations": 35
+}

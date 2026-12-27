@@ -77,3 +77,13 @@ cl /std:c++17 /W4 /Fo:$env:TEMP\world.obj /Fe:$env:TEMP\world.exe tests\world.cp
 
 On Linux run `g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/world.cpp -o /tmp/world && /tmp/world`.
 For an isolated empty native PostGIS test database, run `psql -X -v ON_ERROR_STOP=1 -d urbanx_test -f database/001.sql -f database/check.sql`. The migration runs once and creates the schema. The check rolls back the test records. Use a separate test database, never a production connection.
+
+## Prompt 04 • Eixample GIS import
+
+![Eixample GIS quality review](docs/evidence/eixample.png)
+
+This is a survey review map. The game will support free movement within validated cells. Beige footprints need additional elevation evidence. Overlapping building parts represent separate source records. Tree points indicate mapped locations, not completed vegetation assets.
+
+[Rebuild and inspect](docs/decisions/004-gis.md) · [Package manifest](docs/evidence/04-manifest.json) · [Data gaps](docs/evidence/04-missing.json) · [All ten image checks](docs/evidence/04-residuals.json)
+
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0 and ICGC under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). URBANX cropped the pilot area, estimated heights and added review annotations.
