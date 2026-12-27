@@ -103,3 +103,15 @@ PASS • `python -m simulation.routines` exports a separate minute of plaza acti
 PASS • tests/weather.cpp checks solar seasons, transitions, drying, rewind and invalid inputs. Blender CPU captures appear in [013-atmosphere](decisions/013-atmosphere.md). Offline observation tests cover historical selection, privacy and outages using synthetic data. No live key or live observations used.
 
 BLOCKED • Windows build, in-engine shader and emitter assignment, indoor weather, performance, expanded storm presets and street-level acceptance. Use the Windows instructions in decision 006 and the offline checks in 013.
+
+## 14–17 • 28 December 2026 • Source candidate
+
+PASS • [Audio review](decisions/014-sound.md). A generated ambience master was trimmed into a 22 s loop. tests/sound.cpp and sound/export.py produced a 24 s indoor transition test and separate stems. Reviewed both iterations. Final peak 0.16718 and RMS 0.03072 full scale. Intelligible dialogue, full event layers and spatial playback remain unverified.
+
+PASS • benchmarks/guide.py proposed a 63.059 m free-walk rehearsal. Initial timing conflicted with pedestrians at two locations. Revised positions cleared the offline proximity checks. K and L are trace observers, with no pawn control. benchmarks/review.py rejects interrupted, mismatched or invalid captures. These tests use labelled fixtures only.
+
+PASS • [Paired SUMO experiment](decisions/016-intervention.md). Five matched seeds and an equal no-change control. Both arms completed 120/120 trips. Mean paired changes were +1.77 s in per-run median time and +5.0852 m in p95 queue. This is synthetic and not a forecast.
+
+PASS • Fresh Blender rebuild and FBX reimport with the revised surfaces, placements and shop details. New 08, 09 and 13 evidence supersedes the earlier render versions. Mean 10 m display change is now 13.51 levels. The 53-file runtime preflight also passed after a clean corner regeneration. 59 Python tests and six standalone C++ executables cover portable functions. GitHub run 52162010502 passed Windows and Linux portable checks plus the spatial job.
+
+BLOCKED • The host has no Windows SDK, UE editor or target GPU. Nothing was cooked, launched on a clean PC or filmed in Unreal. Shader quality, lighting, weather assets, signal conflicts, field measurements, performance and scene fidelity remain open. The [seven acceptance checks](decisions/017-release.md) govern release. Next command on a configured Windows Git checkout is `.\simulation\UrbanX\Tools\Pilot.ps1 -CreateMap -Package`. Hold 18 mass production until corner review passes.

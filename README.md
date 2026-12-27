@@ -4,6 +4,12 @@ Playable open-world Windows UE5 digital twin in preproduction. Free exploration 
 
 Read [standing instructions](AGENTS.md), [progress](docs/PROGRESS.md) and [ownership and phases](docs/decisions/001-architecture.md) before changes.
 
+## Current pilot
+
+Start with [Windows build and controls](docs/decisions/017-release.md). The 0.1 development source includes the offline GIS pilot, editable experimental corner, simulated mobility, atmosphere, audio and validation tools. Unreal compilation and visual acceptance are outstanding.
+
+[Triangle walk](docs/evidence/walk06.png) · [Blender daylight comparison](docs/evidence/daylight13.png) · [Traffic trials](docs/decisions/010-traffic.md) · [Lane restriction](docs/decisions/016-intervention.md)
+
 ## Portable setup
 
 Use Python 3.12 and Git. From the root in PowerShell or bash run

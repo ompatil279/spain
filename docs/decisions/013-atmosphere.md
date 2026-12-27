@@ -1,6 +1,6 @@
 # 013 • Atmospheric controls and their limits
 
-The [fixed-view experiment](../evidence/daylight13.png) uses the Blender placement scene and the same solar equations as the C++ simulation. From left to right the Madrid times are 07:30, 14:00 and 21:15 on 21 June 2026. The third frame uses damp materials, lower ambient intensity, brighter shop lighting and an authored selection of lit apartments. No frame is a UE screenshot. The reviewed Blender placement build predates the sidewalk reclassification.
+The [fixed-view experiment](../evidence/daylight13.png) uses the Blender placement scene and the same solar equations as the C++ simulation. From left to right the Madrid times are 07:30, 14:00 and 21:15 on 21 June 2026. The third frame uses damp materials, lower ambient intensity, brighter shop lighting and an authored selection of lit apartments. No frame is a UE screenshot. The final Blender comparison uses the rebuilt sidewalk classifications and 298 accepted placements.
 
 Use [the Blender procedure](007-corner.md) first, then run the following in bash.
 
