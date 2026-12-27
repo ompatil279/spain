@@ -95,3 +95,11 @@ PASS • tests/replay.cpp read 27,175 samples from the packaged 19 h clip with t
 PASS • Two protected trials matched 20 pedestrian events and 24 vehicle arrivals over 2,196 ticks. No sampled clipping, separation or priority violations. See [traffic reproduction and limitations](decisions/010-traffic.md).
 
 BLOCKED • No arbitrary routing approval. Incomplete turn relations, unrelated signal warnings, 5,067 shared-surface motor samples, unknown curb levels and missing street evidence. Unreal vehicle rendering, wheel contacts, ten-minute live review and pedestrian animation remain untested. Next command is `python -m unittest discover -s tests -v`.
+
+## 12 continuation and 13 • 28 December 2026
+
+PASS • `python -m simulation.routines` exports a separate minute of plaza activity for 11 synthetic walkers. Tests cover blocked paths, family separation, avoidance, destination occupancy and shelter changes. Roles describe intended activity. Visual proxies do not perform full gestures or building transitions. tests/replay.cpp checks 5,064 plaza samples after interpolation. The coupled alternative rebuilt byte-identically with 5,079 pedestrian samples and rejects green-phase crossings. Use -UrbanProtected with the grey map for that trial. Traffic-only is still the default road replay. Curb heights and foot contact remain unverified.
+
+PASS • tests/weather.cpp checks solar seasons, transitions, drying, rewind and invalid inputs. Blender CPU captures appear in [013-atmosphere](decisions/013-atmosphere.md). Offline observation tests cover historical selection, privacy and outages using synthetic data. No live key or live observations used.
+
+BLOCKED • Windows build, in-engine shader and emitter assignment, indoor weather, performance, expanded storm presets and street-level acceptance. Use the Windows instructions in decision 006 and the offline checks in 013.
