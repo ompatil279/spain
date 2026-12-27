@@ -22,6 +22,8 @@ jobs:
         run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/city.cpp -o /tmp/city && /tmp/city
       - if: runner.os == 'Linux'
         run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/clock.cpp -o /tmp/clock && /tmp/clock
+      - if: runner.os == 'Linux'
+        run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/replay.cpp -o /tmp/replay && /tmp/replay
   spatial:
     runs-on: ubuntu-latest
     steps:
