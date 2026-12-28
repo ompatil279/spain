@@ -33,7 +33,7 @@ def metrics(wanted, inserted, completed, rejected, teleports, queue, wait, spill
                 missing_ids=sorted(set(wanted)-set(completed)))
 
 
-def run(folder, root, seed, close, name, observer=None):
+def run(folder, root, seed, close, name, observer=None, *, shifted=None):
     import traci
     data=json.loads((folder/'network.json').read_bytes())
     network=folder/'eix.net.xml'
@@ -42,10 +42,20 @@ def run(folder, root, seed, close, name, observer=None):
     dest=root/name
     dest.mkdir()
     plan=ledger(19,seed)
+    extra = []
+    if shifted is not None:
+        eligible = {t['id'] for t in plan['trips'] if t['kind']=='car' and t['route']=='arago'}
+        if not set(shifted) <= eligible or len(set(shifted)) != len(shifted):
+            raise ValueError('ineligible reassignment')
+        extra = ['--tripinfo-output',str(dest/'trip.xml'),'--device.emissions.probability','1']
+        for trip in plan['trips']:
+            if trip['id'] in shifted:
+                trip.update(kind='bike',route='cycle')
+        (dest/'ledger.json').write_text(json.dumps(plan,sort_keys=True))
     for trip in plan['trips']:
         trip['depart_tick']+=WARMUP*20
     xml=dest/'input.rou.xml'
-    routes(plan,xml)
+    routes(plan,xml,car_emissions=shifted is not None)
     wanted={t['id']:t['depart_tick']/20 for t in plan['trips']}
     inserted,completed={},{}
     teleports=set()
@@ -55,7 +65,7 @@ def run(folder, root, seed, close, name, observer=None):
     traci.start(['sumo','-n',str(network),'-r',str(xml),'--seed',str(seed),'--step-length','0.05',
                  '--no-step-log','--duration-log.disable','--time-to-teleport','-1',
                  '--lanechange.duration','3','--collision.action','warn','--collision.check-junctions','true',
-                 '--log',str(dest/'sumo.log')])
+                 '--log',str(dest/'sumo.log'),*extra])
     try:
         source=LANE.rsplit('_',1)[0]
         lanes=[source+'_'+str(i) for i in range(traci.edge.getLaneNumber(source))]
@@ -105,6 +115,17 @@ def run(folder, root, seed, close, name, observer=None):
         traci.close()
     report=metrics(wanted,inserted,completed,set(),teleports,q,wait,spill)
     report.update(reroutes=sum(reroutes.values()),seed=seed,closed=close,input=digest(xml))
+    if shifted is not None:
+        from xml.etree import ElementTree as ET
+        info = ET.parse(dest/'trip.xml').findall('tripinfo')
+        if {x.get('id') for x in info} != set(completed):
+            raise ValueError('trip output mismatch')
+        modes = {t['id']:t['kind'] for t in plan['trips']}
+        report.update(journey_s=completed, modes=modes,
+                      car_co2_g=round(sum(float(x.find('emissions').get('CO2_abs'))
+                                      for x in info if modes[x.get('id')]=='car')/1000, 3),
+                      bike_km=round(sum(float(x.get('routeLength')) for x in info
+                                        if modes[x.get('id')]=='bike')/1000, 4))
     return report
 
 

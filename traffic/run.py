@@ -38,11 +38,13 @@ def ledger(hour, seed):
     return dict(hour=hour,start_utc=start,synthetic=True,seed=seed,trips=trips)
 
 
-def routes(plan, path):
+def routes(plan, path, *, car_emissions=False):
     root = ET.Element('routes')
     for key,cls in CLASSES.items():
-        ET.SubElement(root,'vType',id=key,vClass=cls,length=str(LENGTH[key]),
+        vehicle_type = ET.SubElement(root,'vType',id=key,vClass=cls,length=str(LENGTH[key]),
                       speedFactor='1',speedDev='0',sigma='0',maxSpeed='5.5' if key=='bike' else '13.88')
+        if car_emissions and key == 'car':
+            vehicle_type.set('emissionClass', 'HBEFA3/PC_G_EU4')
     for key,edges in ROUTES.items():
         ET.SubElement(root,'route',id=key,edges=' '.join(edges))
     for t in plan['trips']:

@@ -40,3 +40,28 @@ class Planning(unittest.TestCase):
                 self.assertTrue(set(plan["selected"]) <= set(plan["eligible"]))
                 self.assertFalse(set(plan["selected"]) & set(plan["unmatched"]))
         self.assertEqual(allocate(30), allocate(30))
+
+    def test_paired_evidence(self):
+        from pathlib import Path
+        import json
+        from traffic.run import ledger
+        from traffic.experiment import SEEDS
+        report = json.loads(Path("docs/evidence/26-planning.json").read_bytes())
+        ref = json.loads(Path("docs/evidence/16-pairs.json").read_bytes())
+        base = report["scenarios"][0]["key"]
+        for i, (s, n) in enumerate(zip(report["scenarios"], (0, 30, 60), strict=True)):
+            self.assertEqual(s["undo"], base)
+            self.assertEqual(s["key"], Scenario(base, [Edit("shift", "arago", n)] if n else []).key())
+            for j, (arm, seed) in enumerate(zip(s["arms"], SEEDS, strict=True)):
+                plan = allocate(n)[seed]
+                self.assertEqual(s["assignments"][str(seed)], plan)
+                self.assertEqual(arm["seed"], seed)
+                modes = {t["id"]: t["kind"] for t in ledger(19, seed)["trips"]}
+                modes.update(dict.fromkeys(plan["selected"], "bike"))
+                self.assertEqual(arm["modes"], modes)
+                self.assertEqual(set(arm["journey_s"]), set(modes))
+                self.assertEqual(arm["completed"], 24)
+                self.assertEqual(arm["teleported"], 0)
+                if not i:
+                    for field in ("median_time_s", "mean_wait_s", "queue_p95_m"):
+                        self.assertEqual(arm[field], ref["pairs"][j]["baseline"][field])
