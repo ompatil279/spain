@@ -18,3 +18,5 @@ __pycache__/
 /benchmarks/traces/
 /database/node_modules/
 /simulation/UrbanX/Content/UrbanXData/Corner/
+/dashboard/*.tsbuildinfo
+/dashboard/next-env.d.ts
