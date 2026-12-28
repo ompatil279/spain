@@ -11,6 +11,7 @@ class URBANX_API UUrbanCapture : public UActorComponent
 public:
     UUrbanCapture();
     void Start(int32 Seconds);
+    bool Recording() const { return Duration!=0; }
     virtual void TickComponent(float DeltaTime,ELevelTick TickType,FActorComponentTickFunction* Function) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 private:

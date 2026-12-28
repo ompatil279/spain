@@ -30,12 +30,36 @@ class URBANX_API AUrbanWalker : public ACharacter
     GENERATED_BODY()
 public:
     AUrbanWalker();
+    virtual void Tick(float Seconds) override;
+    virtual void CalcCamera(float Seconds, FMinimalViewInfo& Out) override;
+    bool SwitchView(uint8 Index);
+    uint8 CurrentView() const { return ViewIndex; }
+    bool bDiagnostics = false;
     virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 private:
     UPROPERTY() TObjectPtr<UInputMappingContext> Mapping;
     TWeakObjectPtr<class UEnhancedInputLocalPlayerSubsystem> InputSystem;
     void RemoveMapping();
+    uint8 ViewIndex = 0;
+    FVector Lens = FVector::ZeroVector;
+    FRotator LensRotation = FRotator::ZeroRotator;
+    FVector Travel = FVector::ZeroVector;
+    float Fov = 90;
+    float Sensitivity = 1;
+    bool bInvert = false;
+    bool bComfort = false;
+    double Stride = 0;
+    UPROPERTY() TObjectPtr<class AUrbanPedestrian> Avatar;
+    TWeakObjectPtr<AActor> VehicleTarget, PersonTarget;
+    TWeakObjectPtr<class ULevelSequencePlayer> Sequence;
+    void Move(FVector Direction);
+    void Aim(float Horizontal, float Vertical);
+    void Rise();
+    void Descend();
+    void CycleView();
+    void SwitchKey(uint8 Index) { SwitchView(Index); }
+    void NextTarget();
     void Forward();
     void Back();
     void Left();

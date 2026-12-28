@@ -1,0 +1,204 @@
+#include "UrbanGameMode.h"
+#include "UrbanCapture.h"
+#include "UrbanPedestrian.h"
+#include "UrbanTraffic.h"
+#include "UrbanWorld.h"
+#include "Camera/CameraTypes.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "LevelSequenceActor.h"
+#include "LevelSequencePlayer.h"
+#include "Exploration.hpp"
+
+namespace {
+using UrbanX::View;
+bool VisibleSubject(const AActor* Actor)
+{
+    return IsValid(Actor) && !Actor->IsHidden();
+}
+
+template<typename T>
+AActor* FindSubject(UWorld* World, const AActor* Previous, const AActor* Skip)
+{
+    AActor* First = nullptr;
+    bool bNext = Previous==nullptr;
+    for (TActorIterator<T> It(World); It; ++It)
+    {
+        if (*It==Skip || !VisibleSubject(*It)) continue;
+        if (!First) First=*It;
+        if (bNext) return *It;
+        if (*It==Previous) bNext=true;
+    }
+    return First;
+}
+}
+
+bool AUrbanWalker::SwitchView(uint8 Index)
+{
+    using UrbanX::View;
+    const View From=View(ViewIndex), To=View(Index);
+    if (From==To) return true;
+    UrbanX::Access Access;
+    Access.tracing=Capture->Recording();
+    AActor* Subject=nullptr;
+    ULevelSequencePlayer* Player=nullptr;
+    if (To==View::Sequence)
+    {
+        for (TActorIterator<ALevelSequenceActor> It(GetWorld()); It; ++It)
+            if (It->ActorHasTag(TEXT("UrbanCameraOnly")) && It->GetSequencePlayer())
+            {
+                Player=It->GetSequencePlayer();
+                break;
+            }
+        Access.sequence=Player && !Player->IsPlaying();
+    }
+    if (To==View::Traffic)
+        Subject=VisibleSubject(VehicleTarget.Get()) ? VehicleTarget.Get() :
+            FindSubject<AUrbanVehicle>(GetWorld(),nullptr,nullptr);
+    if (To==View::Person)
+        Subject=VisibleSubject(PersonTarget.Get()) ? PersonTarget.Get() :
+            FindSubject<AUrbanPedestrian>(GetWorld(),nullptr,Avatar.Get());
+    Access.target=Subject!=nullptr;
+    // The packaged pilot has no live SUMO owner. Never seize a replay vehicle.
+    if (!UrbanX::allowed(From,To,Access))
+    {
+        UE_LOG(LogUrbanX,Warning,TEXT("View %d unavailable during this session"),Index);
+        return false;
+    }
+    if (To==View::Chase && !IsValid(Avatar))
+    {
+        Avatar=GetWorld()->SpawnActor<AUrbanPedestrian>(GetActorLocation(),GetActorRotation());
+        if (!Avatar) return false;
+        Avatar->SetActorEnableCollision(false);
+    }
+    if (From==View::Sequence)
+    {
+        if (Sequence.IsValid()) Sequence->Stop();
+        Sequence.Reset();
+        if (auto* PC=Cast<APlayerController>(GetController())) PC->SetViewTarget(this);
+    }
+    if (To==View::Traffic) VehicleTarget=Subject;
+    if (To==View::Person) PersonTarget=Subject;
+    if (IsValid(Avatar)) Avatar->SetActorHiddenInGame(To!=View::Chase);
+    if (UrbanX::walking(From) && !UrbanX::walking(To))
+    {
+        GetCharacterMovement()->StopMovementImmediately();
+        Lens=GetActorLocation()+FVector(0,0,64);
+        LensRotation=GetControlRotation().GetNormalized();
+    }
+    if (UrbanX::overhead(To))
+    {
+        Lens=GetActorLocation()+FVector(0,0,To==View::Satellite ? 13500 : 4500);
+        LensRotation=FRotator(-90,0,0);
+    }
+    Travel=FVector::ZeroVector;
+    ViewIndex=Index;
+    if (Player)
+    {
+        Sequence=Player;
+        Player->Play();
+    }
+    return true;
+}
+
+void AUrbanWalker::NextTarget()
+{
+    if (ViewIndex==uint8(View::Traffic))
+        VehicleTarget=FindSubject<AUrbanVehicle>(GetWorld(),VehicleTarget.Get(),nullptr);
+    if (ViewIndex==uint8(View::Person))
+        PersonTarget=FindSubject<AUrbanPedestrian>(GetWorld(),PersonTarget.Get(),Avatar.Get());
+}
+
+void AUrbanWalker::CycleView()
+{
+    for (uint8 Step=1; Step<uint8(View::Count); ++Step)
+    {
+        const uint8 Candidate=(ViewIndex+Step)%uint8(View::Count);
+        if (Candidate!=uint8(View::Sequence) && Candidate!=uint8(View::Drive) && SwitchView(Candidate)) break;
+    }
+}
+
+void AUrbanWalker::Move(FVector Direction)
+{
+    const View Mode=View(ViewIndex);
+    if (UrbanX::walking(Mode)) AddMovementInput(GetActorRotation().RotateVector(Direction));
+    else if (UrbanX::overhead(Mode) || Mode==View::Drone || Mode==View::Photo) Travel+=Direction;
+}
+void AUrbanWalker::Rise() { if (!UrbanX::walking(View(ViewIndex))) Move(FVector::UpVector); }
+void AUrbanWalker::Descend() { if (!UrbanX::walking(View(ViewIndex))) Move(-FVector::UpVector); }
+
+void AUrbanWalker::Aim(float Horizontal,float Vertical)
+{
+    const View Mode=View(ViewIndex);
+    const float Scale=Sensitivity*(bComfort ? .55f : 1.f);
+    Horizontal*=Scale;
+    Vertical*=Scale*(bInvert ? -1 : 1);
+    if (UrbanX::walking(Mode))
+    {
+        AddControllerYawInput(Horizontal);
+        AddControllerPitchInput(-Vertical);
+    }
+    else if (!UrbanX::overhead(Mode) && Mode!=View::Sequence)
+    {
+        LensRotation.Yaw=FRotator::NormalizeAxis(LensRotation.Yaw+Horizontal);
+        LensRotation.Pitch=FMath::Clamp(LensRotation.Pitch+Vertical,-89.,89.);
+    }
+}
+
+void AUrbanWalker::Tick(float Seconds)
+{
+    Super::Tick(Seconds);
+    const View Mode=View(ViewIndex);
+    if (Mode==View::Chase && IsValid(Avatar))
+    {
+        Stride+=GetVelocity().Size2D()*Seconds;
+        Avatar->SetActorLocationAndRotation(GetActorLocation()-FVector(0,0,96),GetActorRotation());
+        Avatar->Pose(Stride,0);
+    }
+    if (Mode==View::Sequence && (!Sequence.IsValid() || !Sequence->IsPlaying())) SwitchView(0);
+    if (UrbanX::follows(Mode) && !VisibleSubject(Mode==View::Person ? PersonTarget.Get() : VehicleTarget.Get()))
+        SwitchView(0);
+    if (Travel.IsNearlyZero()) return;
+    const double Speed=UrbanX::overhead(Mode) ? 3000 : Mode==View::Photo ? 125 : 850;
+    FVector End=Lens+FRotator(0,LensRotation.Yaw,0).RotateVector(Travel.GetClampedToMaxSize(1))*
+        Speed*FMath::Min(Seconds,.1f)*(bComfort ? .5 : 1.);
+    Travel=FVector::ZeroVector;
+    End.X=FMath::Clamp(End.X,-19100.,19100.);
+    End.Y=FMath::Clamp(End.Y,-19100.,19100.);
+    End.Z=FMath::Clamp(End.Z,UrbanX::overhead(Mode) ? 3500. : -500.,20000.);
+    FHitResult Hit;
+    if (!UrbanX::overhead(Mode) && GetWorld()->SweepSingleByChannel(Hit,Lens,End,FQuat::Identity,
+        ECC_Camera,FCollisionShape::MakeSphere(12),FCollisionQueryParams(NAME_None,false,this)))
+    {
+        if (Hit.bStartPenetrating) { SwitchView(0); return; }
+        End=Hit.Location+Hit.Normal*2;
+    }
+    Lens=End;
+}
+
+void AUrbanWalker::CalcCamera(float Seconds,FMinimalViewInfo& Out)
+{
+    Super::CalcCamera(Seconds,Out);
+    const View Mode=View(ViewIndex);
+    Out.FOV=Fov;
+    if (Mode==View::Walk || Mode==View::Sequence) return;
+    if (Mode==View::Chase || UrbanX::follows(Mode))
+    {
+        AActor* Subject=Mode==View::Chase ? this : Mode==View::Person ? PersonTarget.Get() : VehicleTarget.Get();
+        if (!VisibleSubject(Subject)) return;
+        const FVector Pivot=Subject->GetActorLocation()+FVector(0,0,Mode==View::Chase ? 64 : 155);
+        if (Mode!=View::Chase) Out.Rotation=LensRotation;
+        const FVector End=Pivot-Out.Rotation.Vector()*(Mode==View::Traffic ? 750 : 300);
+        FHitResult Hit;
+        FCollisionQueryParams Params(NAME_None,false,this);
+        Params.AddIgnoredActor(Subject);
+        if (IsValid(Avatar)) Params.AddIgnoredActor(Avatar);
+        Out.Location=GetWorld()->SweepSingleByChannel(Hit,Pivot,End,FQuat::Identity,ECC_Camera,
+            FCollisionShape::MakeSphere(14),Params) ? Hit.Location : End;
+        return;
+    }
+    Out.Location=Lens;
+    Out.Rotation=LensRotation;
+}

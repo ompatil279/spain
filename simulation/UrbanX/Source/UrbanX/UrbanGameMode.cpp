@@ -14,6 +14,9 @@
 #include "InputMappingContext.h"
 #include "Kismet/GameplayStatics.h"
 #include "City.hpp"
+#include "UrbanPedestrian.h"
+#include "LevelSequencePlayer.h"
+#include "Exploration.hpp"
 
 AUrbanGameMode::AUrbanGameMode()
 {
@@ -42,6 +45,8 @@ void AUrbanWalker::RemoveMapping()
 
 void AUrbanWalker::EndPlay(const EEndPlayReason::Type Reason)
 {
+    if (Sequence.IsValid()) Sequence->Stop();
+    if (IsValid(Avatar)) Avatar->Destroy();
     RemoveMapping();
     Super::EndPlay(Reason);
 }
@@ -87,16 +92,23 @@ void AUrbanWalker::SetupPlayerInputComponent(UInputComponent* Input)
     Enhanced->BindAction(Action(EKeys::C),ETriggerEvent::Started,this,&AUrbanWalker::Credits);
     Enhanced->BindAction(Action(EKeys::G),ETriggerEvent::Started,this,&AUrbanWalker::Graphics);
     Enhanced->BindAction(Action(EKeys::M),ETriggerEvent::Started,this,&AUrbanWalker::Mute);
+    const FKey Modes[] = {EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,
+        EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine,EKeys::Zero};
+    for (uint8 I=0; I<UE_ARRAY_COUNT(Modes); ++I)
+        Enhanced->BindAction(Action(Modes[I]),ETriggerEvent::Started,this,&AUrbanWalker::SwitchKey,I);
+    Enhanced->BindAction(Action(EKeys::E),ETriggerEvent::Triggered,this,&AUrbanWalker::Rise);
+    Enhanced->BindAction(Action(EKeys::Q),ETriggerEvent::Triggered,this,&AUrbanWalker::Descend);
+    Enhanced->BindAction(Action(EKeys::Tab),ETriggerEvent::Started,this,&AUrbanWalker::NextTarget);
     InputSystem->AddMappingContext(Mapping,0);
     UE_LOG(LogUrbanX,Display,TEXT("Walker ready at %s"),*GetActorLocation().ToString());
 }
 
-void AUrbanWalker::Forward() { AddMovementInput(GetActorForwardVector()); }
-void AUrbanWalker::Back() { AddMovementInput(GetActorForwardVector(),-1); }
-void AUrbanWalker::Left() { AddMovementInput(GetActorRightVector(),-1); }
-void AUrbanWalker::Right() { AddMovementInput(GetActorRightVector()); }
-void AUrbanWalker::Turn(const FInputActionValue& Value) { AddControllerYawInput(Value.Get<float>()); }
-void AUrbanWalker::Look(const FInputActionValue& Value) { AddControllerPitchInput(-Value.Get<float>()); }
+void AUrbanWalker::Forward() { Move(FVector::ForwardVector); }
+void AUrbanWalker::Back() { Move(-FVector::ForwardVector); }
+void AUrbanWalker::Left() { Move(-FVector::RightVector); }
+void AUrbanWalker::Right() { Move(FVector::RightVector); }
+void AUrbanWalker::Turn(const FInputActionValue& Value) { Aim(Value.Get<float>(),0); }
+void AUrbanWalker::Look(const FInputActionValue& Value) { Aim(0,Value.Get<float>()); }
 void AUrbanWalker::Freeze() { GetWorld()->GetSubsystem<UUrbanWorld>()->ToggleFreeze(); }
 void AUrbanWalker::Step() { GetWorld()->GetSubsystem<UUrbanWorld>()->SingleStep(); }
 
@@ -107,8 +119,7 @@ void AUrbanWalker::Restart()
 
 void AUrbanWalker::ToggleDisplay()
 {
-    if (auto* PC = Cast<APlayerController>(GetController()))
-        if (auto* Display = PC->GetHUD()) Display->ShowHUD();
+    bDiagnostics = !bDiagnostics;
 }
 
 void AUrbanHUD::DrawHUD()
@@ -129,6 +140,8 @@ void AUrbanHUD::DrawHUD()
         DrawText(TEXT("Source and changes    github.com/ompatil279/spain"),FLinearColor::White,32,172);
         return;
     }
+    const auto* Walker = Cast<AUrbanWalker>(Pawn);
+    if (!Walker || !Walker->bDiagnostics) return;
     const FVector P = Pawn->GetActorLocation();
     DrawRect(FLinearColor(0,0,0,.78f),16,16,630,192);
     DrawText(FString::Printf(TEXT("URBANX  |  %s  |  tick %lld  %s"),
@@ -164,8 +177,8 @@ void AUrbanWalker::CycleWeather()
     City->DesiredWeather = (City->DesiredWeather+1)%5;
 }
 
-void AUrbanWalker::Take() { Capture->Start(60); }
-void AUrbanWalker::Profile() { Capture->Start(90); }
+void AUrbanWalker::Take() { if (ViewIndex==0) Capture->Start(60); }
+void AUrbanWalker::Profile() { if (ViewIndex==0) Capture->Start(90); }
 
 void AUrbanWalker::Credits()
 {

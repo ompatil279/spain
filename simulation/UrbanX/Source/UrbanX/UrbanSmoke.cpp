@@ -27,6 +27,17 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
         TestTrue(TEXT("Paused"),City->IsFrozen() && City->SimulationTick()==0);
         City->SingleStep();
         TestTrue(TEXT("Step"),City->IsFrozen() && City->SimulationTick()==1);
+        const FVector Anchor=Walker->GetActorLocation();
+        TestFalse(TEXT("No diagnostics at spawn"),Walker->bDiagnostics);
+        TestFalse(TEXT("Replay has no driver"),Walker->SwitchView(2));
+        TestFalse(TEXT("Unknown view"),Walker->SwitchView(200));
+        for (uint8 I : {1,3,5,6,9,0})
+        {
+            TestTrue(TEXT("Switch accepted"),Walker->SwitchView(I));
+            TestTrue(TEXT("Mode updated"),Walker->CurrentView()==I);
+            TestTrue(TEXT("Pawn unchanged"),Anchor.Equals(Walker->GetActorLocation(),.01));
+            TestTrue(TEXT("Clock unchanged"),City->IsFrozen() && City->SimulationTick()==1);
+        }
         City->ResetClock();
         TestTrue(TEXT("Reset"),!City->IsFrozen() && City->SimulationTick()==0);
         return true;
