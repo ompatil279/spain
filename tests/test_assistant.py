@@ -104,3 +104,20 @@ class Adapter(unittest.TestCase):
             self.assertRaises(ValueError, parse, "execute", translate)
             response.status = 503
             self.assertRaisesRegex(ValueError, "offline", parse, "execute", translate)
+
+
+class NetworkRevision(unittest.TestCase):
+    def test_only_comments_can_change(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from hashlib import sha256
+        from assistant.export import revision
+        with TemporaryDirectory() as folder:
+            path = Path(folder)/"net.xml"
+            original = b'<net><lane speed="5"></lane></net>'
+            with patch("assistant.export.CANONICAL", sha256(original).hexdigest()):
+                path.write_bytes(b"<!--new date-->" + original)
+                self.assertEqual(revision(path, "old"), sha256(path.read_bytes()).hexdigest())
+                path.write_bytes(original.replace(b"5", b"9"))
+                self.assertRaises(ValueError, revision, path, "old")

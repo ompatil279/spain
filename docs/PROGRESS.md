@@ -167,3 +167,9 @@ FAIL • PPO breached the 100-second motor wait limit in nine trials and was rej
 PASS • [Methods and commands](decisions/026-planning.md), [screenshot](evidence/URBANX-Step-26.png), [paired results](evidence/26-planning.json). All 101 portable tests passed. The browser applied, exported and undid eleven edit types. Preflight rejected a disconnected bike link. Sixteen SUMO runs including the repeated control completed. Three of nine eligible car journeys switched at the 30% target. The 60% arm ranked first on average stopped time.
 
 OPEN • Two modelled edit types, nine preview-only types. No walking or transit demand estimates. Synthetic corridor results only. The Step 18 visual hold remains in place. Next command after network setup is `python -m traffic.mode_trial ../traffic10 ../trial26`. Step 27 starts with a typed command registry and source-linked responses.
+
+## 27 • 29 December 2026 • City assistant
+
+PASS • [Setup, evidence and checks](decisions/027-assistant.md) and [browser capture](evidence/URBANX-Step-27.png). 109 portable tests passed. Verified desktop and mobile layout, all requested examples, local inference fallback, confirmation, durable undo, cited pilot results and limited coverage. On two SUMO builds all 34 trips completed and Aragó lane 0 reopened after the timed closure. Launch with `python -m assistant.server ../assistant.sqlite`.
+
+OPEN • Local inference protocol tested with mocks and an unavailable endpoint only. Weather, tour and pedestrian proposals have no live UE integration. No Barceloneta coverage. Preserve the Step 18 visual hold. Step 28 requires a measured Unreal Insights baseline before quality changes. Begin on a UE 5.6 Windows host with `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package`.
