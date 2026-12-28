@@ -5,7 +5,8 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, WebSocket, WebSocketDisconnect
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
+from backend.report import sheet
 from fastapi.exceptions import RequestValidationError
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import Error
@@ -168,6 +169,32 @@ def history(rid: UUID):
     with connect() as db:
         return db.execute("""SELECT serial,at,principal,action,revision FROM control.audit
                            WHERE resource_id=%s ORDER BY serial DESC LIMIT 100""", (rid,)).fetchall()
+
+
+@app.get('/v1/reports/{dataset}', dependencies=read, response_class=HTMLResponse)
+def report(dataset: UUID):
+    with connect() as db:
+        get(db, 'datasets', dataset)
+        runs = db.execute("""SELECT body FROM control.resource WHERE state='completed'
+            AND body->'settings'->>'dataset'=%s ORDER BY created LIMIT 11""",(str(dataset),)).fetchall()
+    groups = {}
+    for row in runs:
+        body = row['body']
+        settings = body['settings']
+        key = (settings['seed'],settings['weather'])
+        arms = groups.setdefault(key,{})
+        if settings['closed'] in arms:
+            raise HTTPException(409, 'ambiguous pair')
+        arms[settings['closed']] = body['result']
+    if not groups or any(len(v)!=2 for v in groups.values()):
+        raise HTTPException(409, 'incomplete pairs')
+    pairs = []
+    for key in sorted(groups):
+        a,b = groups[key][False],groups[key][True]
+        if a['input'] != b['input'] or None in (a['median_time_s'], b['median_time_s']):
+            raise HTTPException(409, 'incomparable arms')
+        pairs.append((a,b,delta(a,b)))
+    return sheet(dataset,pairs)
 
 
 @app.get('/v1/{kind}', dependencies=read)
