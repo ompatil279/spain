@@ -79,3 +79,28 @@ class Journal(unittest.TestCase):
         preview = self.ask("b", "Create a sunset tour")
         state = self.ask("c", action="apply", token=preview["token"])["state"]
         self.assertEqual(len(state["tour"]["markers"]), 10)
+
+
+class Adapter(unittest.TestCase):
+    def test_wire_format_and_isolation(self):
+        from assistant.server import local_translation
+        from unittest.mock import patch
+        import json
+        with patch("assistant.server.HTTPConnection") as http:
+            conn = http.return_value
+            response = conn.getresponse.return_value
+            response.status = 200
+            def reply(payload):
+                response.read.return_value = json.dumps(dict(choices=[
+                    dict(message=dict(content=json.dumps(payload)))])).encode()
+            reply(dict(intent="demand", value="40"))
+            translate = local_translation(8080)
+            self.assertEqual(parse("more cars please", translate), parse("Increase demand by 40%"))
+            http.assert_called_once_with("127.0.0.1", 8080, timeout=5)
+            body = json.loads(conn.request.call_args.args[2])
+            self.assertEqual(body["messages"][1], dict(role="user", content="more cars please"))
+            self.assertNotIn("26-planning.json", str(body))
+            reply(dict(intent="apply", value=""))
+            self.assertRaises(ValueError, parse, "execute", translate)
+            response.status = 503
+            self.assertRaisesRegex(ValueError, "offline", parse, "execute", translate)

@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1240px;background:#f4f5ee;color:#123b3b;font:17px/1.5 Arial;padding:0 32px}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{font:bold 15px monospace;letter-spacing:2px;border-bottom:1px solid #b6c8c2;padding:24px 0}
+mark{background:#ffddac;color:#743e12;padding:8px}
+h1{font-size:42px;letter-spacing:-1.5px;margin:22px 0 0}
+p{margin:4px 0 18px}
+.layout{display:grid;grid-template-columns:2.15fr 1fr;gap:26px;align-items:start}
+form,aside,article{background:white;padding:22px;border:1px solid #d1dfd6;border-radius:12px}
+h2{font-size:19px;margin:0}
+label{font-weight:bold;font-size:15px}
+input,button,select{font:inherit;border:1px solid #b3c9c3;border-radius:7px;color:inherit;padding:9px 12px;background:white;min-width:0}
+input,select{width:100%}
+form .line{margin:8px 0 12px}
+select{margin:5px 0 18px}
+button{cursor:pointer;font-weight:bold;background:#126456;color:white}
+button:hover{background:#184941;color:white}
+button:disabled{opacity:.55;cursor:default}
+#examples{display:flex;flex-wrap:wrap;gap:6px}
+#examples button,#undo{padding:5px 10px;font-size:14px;font-weight:normal;color:#14554e;background:#edf5ef;border:1px solid #c7ded1}
+#examples button:hover,#undo:hover{background:#cce8dc}
+article{margin-top:14px;border-left:5px solid #238469;padding:16px 21px}
+article.preview{border-left-color:#df912e}
+article.rejected{border-left-color:#ae4232}
+article p{margin:6px 0}
+a,small,summary,#history{font-size:14px;color:#406561}
+a{display:inline-block;margin-right:12px;overflow-wrap:anywhere}
+article button{padding:6px 12px;font-size:15px;margin:8px 10px 0 0}
+#changes{margin:12px 0;padding:13px;background:#edf5ef;border-radius:8px;font-size:15px}
+details{padding:10px 0;border-top:1px solid #d2e1db;margin-top:20px}
+summary{cursor:pointer}
+@media(max-width:760px){.layout{display:flex;flex-direction:column}body{padding:0 12px}section,aside{width:100%}header{font-size:11px}h1{font-size:32px}form,aside{padding:14px}}

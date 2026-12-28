@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URBANX · City assistant</title><link rel="stylesheet" href="/style.css">
+<header>URBANX &nbsp; / &nbsp; BARCELONA <mark>27 · LOCAL SIMULATION</mark></header>
+<main><h1>City assistant</h1>
+<p>Explore the Eixample pilot and preview changes to your local scenario.</p>
+<div class="layout">
+<section>
+<form><label for="query">Ask about the pilot</label>
+<div class="line"><input id="query" maxlength="300" required placeholder="Compare fixed and AI signals"><button>Ask</button></div>
+<div id="examples"></div></form>
+<div id="answers" aria-live="polite"></div>
+</section>
+<aside>
+<h2>Scenario context</h2>
+<p id="clock"></p>
+<label for="street">Street</label>
+<select id="street"><option value="">Choose a street</option><option>Carrer d'Aragó</option><option>Carrer de Girona</option><option>Carrer del Bruc</option><option>Carrer del Consell de Cent</option></select>
+<label for="lane">Lane</label>
+<select id="lane"><option value="">Choose a lane</option></select>
+<div class="line"><h2>Applied changes</h2><button id="undo">Undo</button></div>
+<div id="changes"></div>
+<details><summary>Recent activity</summary><ol id="history"></ol></details>
+<small>Changes stay in this local journal. No connection to street signals or live UE5 gameplay.</small>
+</aside></div></main><script src="/app.js"></script></html>
