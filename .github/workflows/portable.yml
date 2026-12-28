@@ -41,6 +41,10 @@ jobs:
         run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/sound.cpp -o /tmp/sound && /tmp/sound
       - if: runner.os == 'Linux'
         run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/exploration.cpp -o /tmp/exploration && /tmp/exploration
+      - if: runner.os == 'Linux'
+        run: |
+          python -m pip install -r traffic/requirements.txt
+          python -m traffic.driver_trial
   spatial:
     runs-on: ubuntu-latest
     steps:
