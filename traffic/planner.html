@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>URBANX · Planning laboratory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#153b3d;font:16px Arial}
+header,main{max-width:1240px;margin:auto;padding:0 30px}header,nav,section{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{padding-block:22px;border-bottom:1px solid #bbc9c1;font:bold 15px monospace;letter-spacing:2px}
+mark{background:#ffdeb0;padding:7px;color:#784314}h1{font-size:36px;letter-spacing:-1.4px;margin:23px 0 17px}
+article{display:grid;grid-template-columns:1.65fr 1fr;gap:20px}aside{background:white;border:1px solid #d4ddd6;padding:20px;border-radius:10px}
+figure{margin:0;position:relative;overflow:hidden;border-radius:10px;background:#e0e6de}
+svg{width:100%;height:100%;display:block;cursor:crosshair}
+figcaption,footer{position:absolute;background:#fffefaeb;left:14px;right:14px;padding:10px 14px;border-radius:6px;font-size:14px}
+figcaption{top:14px;display:flex;justify-content:space-between}footer{bottom:14px}
+h2{font-size:21px;margin:0}select,input,button{font:inherit;border:1px solid #b4c7bd;background:white;padding:9px;border-radius:6px;color:inherit}
+button{cursor:pointer;font-weight:bold}button:disabled{opacity:.5;cursor:default}select{width:100%;margin:12px 0}input{width:85px}
+button.primary{background:#126358;color:white}p{line-height:1.45;margin:12px 0}small{line-height:1.5;color:#45615f}
+#note{min-height:46px}#state{background:#eaf3ed;padding:12px;border-radius:6px;font-size:15px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:10px 0}td,th{text-align:right;padding:12px;border-bottom:1px solid #ccd6cd}
+th{background:#143d3e;color:white;font-size:14px}td:first-child,th:first-child{text-align:left}
+.active{background:#d9ede3;font-weight:bold}main>section{margin-top:24px}
+@media(max-width:850px){article{display:block}figure{height:380px}main{overflow:auto}table{font-size:14px}td,th{padding:6px}}
+</style>
+<header>URBANX &nbsp; / &nbsp; BARCELONA <mark>26 · SYNTHETIC SUMO TRIALS</mark></header>
+<main><h1>Planning laboratory</h1>
+<article><figure><svg id="map" viewBox="0 0 620 400" aria-label="Local SUMO network, north up"></svg>
+<figcaption><strong>Eixample · North ↑</strong><span>SUMO · Local metres</span></figcaption>
+<footer><b style="color:#1d5564">━ Aragó</b> &nbsp; <b style="color:#008259">━ Cycle route</b> &nbsp; <b style="color:#aa501a">━ Bruc</b> &nbsp; © OpenStreetMap contributors</footer></figure>
+<aside><section><h2>Scenario editor</h2><button id="undo">Undo</button></section>
+<select aria-label="Change type" id="kind"></select>
+<section><label id="unit" for="amount"></label><input id="amount" type="number" min="1" value="30"><button id="add" class="primary">Apply</button></section>
+<p id="note" role="status"></p><div id="state"></div>
+<p><small id="effect"></small></p>
+<nav><button id="reset">Reset</button><button id="save">Export patch</button></nav></aside></article>
+<section><h2>Five paired seeds · 120 journeys per alternative</h2><small>Ranked by stopped time, then queue length</small></section>
+<table><thead><tr><th>Target</th><th>Shifted</th><th>Bikes</th><th>Trip median</th><th>Stopped</th><th>Queue p95</th><th>Car CO₂</th><th>Rank</th></tr></thead><tbody></tbody></table>
+<small>Times, queue lengths and HBEFA3 car emissions are averages across five runs. Bike and shift counts are totals.<br>
+Eligibility requires a parallel route within 20 m at both ends. Walking delay and transit demand are unmeasured.</small>
+</main>
+<script>
+const [data,effects,roads]=/*DATA*/;
+const $=id=>document.getElementById(id), svg=$('map'), kind=$('kind'), amount=$('amount');
+const names={shift:'Car trips to bikes',close_lane:'Close Aragó lane 0',pedestrianize:'Pedestrian street',cycle_lane:'Cycle lane',signal:'Signal plan',bus:'Bus frequency',parking:'Parking',road:'New road',housing:'Housing',planting:'Planting',ev:'EV charging'};
+const base=data.scenarios[0].key, stack=[], pending=[];
+for(const [k,v] of Object.entries(names))kind.add(new Option(v,k));
+const xy=([x,y])=>[310+(x-2000),200-(y-1340)];
+function draw(tag,attrs){
+ const el=document.createElementNS(svg.namespaceURI,tag);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ svg.append(el);return el;
+}
+function line(points,color,width){
+ draw('polyline',{points:points.map(xy).join(' '),stroke:color,'stroke-width':width,fill:'none','stroke-linecap':'round'});
+}
+function update(){
+ const k=kind.value, spec=effects[k], visual=spec[1]==='visual only';
+ $('unit').textContent=spec[3].replaceAll('_',' ');
+ $('effect').textContent=spec.join(' · ').replaceAll('_',' ');
+ $('note').textContent=visual?'Visual only. Click '+(['road','cycle_lane','pedestrianize'].includes(k)?'two points':'one point')+' on the map, then apply.':'Modelled edit. Export to run a new SUMO comparison.';
+ amount.max=k==='shift'?100:k==='close_lane'?1:10000;
+ amount.value=k==='shift'?30:1;
+ pending.length=0;refresh();
+}
+function refresh(){
+ svg.replaceChildren();
+ roads.forEach(p=>line(p,'#fafaf5',5));
+ for(const [key,color] of Object.entries({arago:'#1d5564',cycle:'#008259',bruc:'#aa501a'}))line(data.shapes[key],color,5);
+ for(const e of stack){
+  if(e.kind==='shift')line(data.shapes.cycle,'#00a66f',7);
+  if(e.kind==='close_lane')line(data.shapes.arago.slice(0,2),'#be392c',5);
+  if(e.points?.length){
+   line(e.points,'#983874',5);
+   const [x,y]=xy(e.points[0]);
+   draw('circle',{cx:x,cy:y,r:6,fill:'#983874'});
+   draw('text',{x:x+9,y:y-5,'font-size':13,fill:'#501536'}).textContent=names[e.kind]+' × '+e.value;
+  }
+ }
+ pending.forEach(p=>{const [cx,cy]=xy(p);draw('circle',{cx,cy,r:6,fill:'#983874'})});
+ $('undo').disabled=!stack.length&&!pending.length;
+ $('save').disabled=!stack.length;
+ $('state').textContent=stack.length?stack.map(e=>names[e.kind]+' · '+e.value+' '+effects[e.kind][3].replaceAll('_',' ')).join(' / '):'Baseline restored · '+base.slice(0,12);
+ const target=stack.length===0?0:stack.length===1&&stack[0].kind==='shift'?stack[0].value:-1;
+ document.querySelectorAll('tbody tr').forEach(tr=>tr.classList.toggle('active',Number(tr.dataset.n)===target));
+}
+svg.onclick=ev=>{
+ if(effects[kind.value][1]!=='visual only')return;
+ const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ pending.push([Math.round(1690+p.x),Math.round(1540-p.y)]);
+ if(pending.length>2)pending.shift();
+ refresh();
+};
+$('add').onclick=()=>{
+ const k=kind.value, visual=effects[k][1]==='visual only', line=['road','cycle_lane','pedestrianize'].includes(k);
+ if(!amount.checkValidity()||!amount.value)return $('note').textContent='Check the quantity.';
+ if(visual&&(pending.length!==(line?2:1)||line&&String(pending[0])===String(pending[1])))return $('note').textContent='Check the number of distinct map points.';
+ if(!visual&&stack.some(e=>e.kind===k))return $('note').textContent='Undo the existing change first.';
+ stack.push({kind:k,value:Number(amount.value),target:visual?'site-'+stack.length:k==='shift'?'arago':'1408524841#1_0',points:pending.slice()});
+ update();
+};
+$('undo').onclick=()=>{if(pending.length)pending.pop();else stack.pop();refresh()};
+$('reset').onclick=()=>{stack.length=0;update()};
+$('save').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({network:base,edits:stack})],{type:'application/json'}));
+ a.download='scenario.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+data.scenarios.forEach((s,i)=>{
+ const a=s.averages,n=s.edits[0]?.value||0,tr=document.querySelector('tbody').insertRow();
+ tr.dataset.n=n;
+ const sum=k=>Object.values(s.assignments).reduce((v,x)=>v+x[k].length,0);
+ for(const v of [n?n+'%':'Baseline',sum('selected')+' / '+sum('eligible'),s.arms.reduce((v,r)=>v+r.bike_trips,0),a.median_time_s.toFixed(2)+' s',a.mean_wait_s.toFixed(2)+' s',a.queue_p95_m.toFixed(2)+' m',a.car_co2_g.toFixed(1)+' g',data.ranking.indexOf(i)+1])tr.insertCell().textContent=v;
+});
+update();
+</script></html>
