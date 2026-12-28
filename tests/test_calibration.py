@@ -56,3 +56,20 @@ class Calibration(TestCase):
         self.assertEqual(a['model']['confusion'][3][4],1)
         self.assertEqual(a['errors'][8]['model_errors'],1)
         self.assertEqual(evaluate(rows[:2],split)['status'],'insufficient')
+
+    def test_sumo_interval_contract(self):
+        from traffic.edge_speeds import convert
+        from geospatial.integrity import digest
+        with tempfile.TemporaryDirectory() as folder:
+            network, data, out = [Path(folder)/x for x in ('network','data','out')]
+            network.write_text('<net><edge id="a"><lane speed="10"/></edge>'
+                               '<edge id="b"><lane speed="15"/></edge></net>')
+            data.write_text('<meandata><interval begin="0" end="300">'
+                            '<edge id="a" speed="4" sampledSeconds="20"/>'
+                            '<edge id="b" speed="15" sampledSeconds="0"/></interval></meandata>')
+            epoch = datetime(2026,1,1,tzinfo=timezone.utc)
+            self.assertEqual(convert(network,data,epoch,out),1)
+            self.assertEqual(speeds(out,digest(network)),{(epoch,'a'):.4})
+            data.write_text('<meandata><interval begin="0" end="240"/></meandata>')
+            with self.assertRaises(ValueError):
+                convert(network,data,epoch,Path(folder)/'short')
