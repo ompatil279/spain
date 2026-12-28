@@ -215,6 +215,8 @@ def fetch(kind: Kind, rid: UUID) -> Record:
 def batch(db, rid, after):
     """Bounded replay. Rebase when the client has fallen outside the retained window."""
     with db.transaction():
+        expire(db)
+    with db.transaction():
         db.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
         row = db.execute("SELECT seq,snapshot,state,revision FROM control.resource WHERE id=%s AND kind='runs'",
                          (rid,)).fetchone()
@@ -222,7 +224,7 @@ def batch(db, rid, after):
             return [], None
         seq = row['seq']
         meta = dict(version=1, run=str(rid), state=row['state'], revision=row['revision'])
-        if after is None or after > seq or after < max(1, seq-63):
+        if after is None or after > seq or after < max(0, seq-63) or (after==0 and seq>0):
             return [dict(meta, type='snapshot', seq=seq, **row['snapshot'])], row
         if after == seq:
             return [], row
@@ -232,12 +234,11 @@ def batch(db, rid, after):
             return [dict(meta, type='snapshot', seq=seq, **row['snapshot'])], row
         out = []
         for prev, curr in zip(events, events[1:]):
-            frame = curr['frame']
+            frame = curr['frame'].copy()
             old, new = prev['frame']['actors'], frame.pop('actors')
             out.append(dict(meta, type='delta', seq=curr['seq'], **frame,
                             changed={k:v for k,v in new.items() if old.get(k)!=v},
                             removed=sorted(old.keys()-new.keys())))
-            frame['actors'] = new
         return out, row
 
 
@@ -248,7 +249,11 @@ async def stream(ws: WebSocket, rid: UUID, after: int | None = Query(None, ge=0)
         await ws.close(code=1008)
         return
     await ws.accept()
-    db = await asyncio.to_thread(connect)
+    try:
+        db = await asyncio.to_thread(connect)
+    except Error:
+        await ws.close(code=1013)
+        return
     try:
         while True:
             messages, row = await asyncio.to_thread(batch, db, rid, after)

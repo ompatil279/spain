@@ -64,6 +64,9 @@ class Control(TestCase):
         job = claim()
         with connect() as db:
             db.execute("UPDATE control.resource SET deadline=now()-interval '1 second' WHERE id=%s",(rid,))
+        with self.reader.websocket_connect('/v1/runs/'+rid+'/stream') as ws:
+            self.assertEqual(ws.receive_json()['state'],'failed')
+            self.assertEqual(ws.receive_json()['type'],'end')
         self.assertEqual(self.reader.get('/v1/runs/'+rid).json()['state'],'failed')
         with self.assertRaises(LostLease):
             finish(job, {'completed':24})
