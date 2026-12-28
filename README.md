@@ -6,6 +6,8 @@ Read [standing instructions](AGENTS.md), [progress](docs/PROGRESS.md) and [owner
 
 ## Current pilot
 
+See the [optional control service](docs/decisions/021-control.md) for API usage and the paired traffic report.
+
 Start with [Windows build and controls](docs/decisions/017-release.md) and [exploration controls and driving status](docs/decisions/020-exploration.md). The 0.1 development source includes the offline GIS pilot, editable experimental corner, simulated mobility, atmosphere, audio and validation tools. Unreal compilation and visual acceptance are outstanding.
 
 [Triangle walk](docs/evidence/walk06.png) · [Blender daylight comparison](docs/evidence/daylight13.png) · [Traffic trials](docs/decisions/010-traffic.md) · [Lane restriction](docs/decisions/016-intervention.md)
