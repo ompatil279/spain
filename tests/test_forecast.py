@@ -44,3 +44,45 @@ class Forecast(unittest.TestCase):
         self.assertEqual(result["results"][-3]["slices"]["wet"]["n"], 1)
         self.assertEqual(len(result["results"]), 9)
         self.assertTrue(all(r["origin"] < r["target"] for r in result["predictions"]))
+
+
+class InputTests(unittest.TestCase):
+    def test_review_fields(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from traffic.forecast_trial import annotations
+        with TemporaryDirectory() as folder:
+            csv = Path(folder)/"tags.csv"
+            row = "slot,segment,rain,anomaly,reviewer\n2026-01-01T01:00:00+01:00,1,,0,"
+            csv.write_text(row)
+            with self.assertRaises(ValueError):
+                annotations(csv, 1)
+            csv.write_text(row+"reviewer")
+            rain, labels = annotations(csv, 1)
+            self.assertEqual(rain, {})
+            self.assertEqual(labels, {datetime(2026, 1, 1, tzinfo=timezone.utc): False})
+
+    def test_audit_gate(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import json
+        from traffic.forecast_trial import observed, digest
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root/"snapshot"
+            path.write_text("1#20260612120000#2#5\n")
+            meta = dict(states=[digest(path)], start="2026-06-01T00:00:00Z",
+                        end="2026-06-14T00:00:00Z", review="source", revisions={})
+            (root/"summary.json").write_text(json.dumps(dict(manifest=meta)))
+            decision = dict(edges=["a"], reason="fixture")
+            (root/"review.json").write_text(json.dumps(dict(decisions={"1": decision}, revisions={})))
+            args = root, [path], 1, datetime(2026, 6, 12, tzinfo=timezone.utc), None
+            for state in ("candidate", "reviewed"):
+                row = dict(state=state, edges=["a"], review=decision)
+                (root/"links.json").write_text(json.dumps({"1": row}))
+                if state == "candidate":
+                    self.assertRaisesRegex(ValueError, "approved", observed, *args)
+                else:
+                    self.assertEqual(list(observed(*args)[0].values()), [2])
+            path.write_text("")
+            self.assertRaisesRegex(ValueError, "differ", observed, *args)
