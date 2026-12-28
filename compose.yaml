@@ -12,6 +12,7 @@ services:
       - ./database/001.sql:/docker-entrypoint-initdb.d/20-city.sql:ro
       - ./database/002.sql:/docker-entrypoint-initdb.d/21-control.sql:ro
       - ./database/003.sql:/docker-entrypoint-initdb.d/22-camera.sql:ro
+      - ./database/004.sql:/docker-entrypoint-initdb.d/23-pairs.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "psql -U urbanx -d urbanx -c 'select id from control.camera limit 0' >/dev/null"]
       interval: 5s

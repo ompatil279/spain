@@ -60,6 +60,10 @@ def publish(db, job, frame):
         if not row:
             raise LostLease()
         seq = row['seq']
+        if frame["tick"] % 20 == 0:
+            db.execute("""INSERT INTO control.review_frame SELECT %s,%s,%s WHERE EXISTS
+                       (SELECT 1 FROM control.pair WHERE baseline=%s OR closure=%s)""",
+                       (job["id"], frame["tick"]//20, Jsonb(frame), job["id"], job["id"]))
         db.execute("INSERT INTO control.event VALUES (%s,%s,%s)", (job['id'], seq, Jsonb(frame)))
         db.execute("DELETE FROM control.event WHERE run_id=%s AND seq<=%s", (job['id'], seq-64))
 

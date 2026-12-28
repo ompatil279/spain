@@ -113,3 +113,18 @@ class Control(TestCase):
                 send(70)
             with self.reader.websocket_connect(url+'?after=69') as c:
                 self.assertEqual(c.receive_json()['state'],'cancelled')
+
+    def test_atomic_pair(self):
+        settings = dict(dataset=self.dataset,seed=279)
+        key = headers()
+        url = '/v1/pairs'
+        self.assertEqual(self.reader.post(url,json=settings,headers=key).status_code,403)
+        first = self.op.post(url,json=settings,headers=key).json()
+        self.assertEqual(first,self.op.post(url,json=settings,headers=key).json())
+        self.assertEqual(self.op.post(url,json=dict(settings,seed=280),headers=key).status_code,409)
+        pair = self.reader.get(url+'/'+first['id']).json()
+        for arm in ('baseline','closure'):
+            run = pair[arm]
+            self.assertEqual(run['body']['settings']['closed'],arm=='closure')
+            self.assertEqual(run['frames'],[])
+            self.assertEqual(self.op.post('/v1/runs/'+run['id']+'/cancel',headers=headers(1)).status_code,200)

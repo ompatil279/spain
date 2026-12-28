@@ -7,6 +7,8 @@ from uuid import UUID, uuid4
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse
 from backend.report import sheet
+from backend.pairs import launch
+from backend.contracts import Pair, PairRequest
 from fastapi.exceptions import RequestValidationError
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import Error
@@ -195,6 +197,35 @@ def report(dataset: UUID):
             raise HTTPException(409, 'incomparable arms')
         pairs.append((a,b,delta(a,b)))
     return sheet(dataset,pairs)
+
+
+@app.post('/v1/pairs', dependencies=write)
+def create_pair(item: PairRequest, key: Key) -> Pair:
+    return launch(item, key)
+
+
+@app.get('/v1/pairs', dependencies=read)
+def pairs():
+    with connect() as db:
+        expire(db)
+        return db.execute("""SELECT p.*, a.state AS base_state,b.state AS closure_state
+                           FROM control.pair p JOIN control.resource a ON a.id=p.baseline
+                           JOIN control.resource b ON b.id=p.closure ORDER BY p.created DESC LIMIT 50""").fetchall()
+
+
+@app.get('/v1/pairs/{key}', dependencies=read)
+def review_pair(key: UUID):
+    with connect() as db:
+        expire(db)
+        pair = db.execute("SELECT * FROM control.pair WHERE id=%s",(key,)).fetchone()
+        if not pair:
+            raise HTTPException(404)
+        for arm in ('baseline','closure'):
+            run = get(db,'runs',pair[arm])
+            run['frames'] = [r['frame'] for r in db.execute(
+                'SELECT frame FROM control.review_frame WHERE run_id=%s ORDER BY second',(pair[arm],))]
+            pair[arm] = run
+        return pair
 
 
 @app.get('/v1/{kind}', dependencies=read)

@@ -54,3 +54,16 @@ class Comparison(Model):
     mean_wait_s: float | None
     boundary_spill_samples: int
     survivor_bias: bool
+
+
+class PairRequest(Model):
+    dataset: UUID
+    seed: int = Field(strict=True, ge=279, le=283)
+    weather: Literal['clear', 'wet'] = 'clear'
+
+
+class Pair(Model):
+    id: UUID
+    baseline: UUID
+    closure: UUID
+    settings: PairRequest
