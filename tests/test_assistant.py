@@ -37,3 +37,45 @@ class Commands(unittest.TestCase):
         self.assertRaisesRegex(ValueError, "Which", refs.road, "Diagonal")
         self.assertRaisesRegex(ValueError, "No such", refs.road, "fictional")
         self.assertRaises(ValueError, refs.read, "README.md")
+
+
+class Journal(unittest.TestCase):
+    def setUp(self):
+        from assistant.session import Session
+        self.session = Session(":memory:")
+        self.ask = self.session.request
+        self.addCleanup(self.session.db.close)
+
+    def test_repeat_and_undo(self):
+        first = self.ask("one", "increase demand by 40%")
+        self.assertEqual(first["state"], {})
+        self.assertEqual(first, self.ask("one", "increase demand by 40%"))
+        self.assertRaises(ValueError, self.ask, "one", "something else")
+        change = self.ask("two", action="apply", token=first["token"])
+        self.assertEqual(change["state"]["demand"]["added"], 10)
+        self.assertEqual(change, self.ask("two", action="apply", token=first["token"]))
+        self.assertEqual(self.ask("three", "increase demand by 40%")["status"], "unchanged")
+        self.assertEqual(self.ask("four", action="undo")["state"], {})
+        self.assertEqual(len(self.session.history()), 4)
+
+    def test_context(self):
+        from traffic.experiment import LANE
+        close = "Close this lane for two hours"
+        self.assertIn("Which lane", self.ask("a", close)["message"])
+        self.assertEqual(self.ask("b", close, lane="99")["status"], "rejected")
+        pending = self.ask("c", close, lane=LANE)
+        self.assertEqual(pending["status"], "preview")
+        self.assertIn("Which street", self.ask("d", "Pedestrianize this street")["message"])
+        self.assertEqual(self.ask("e", action="apply", token=pending["token"])["status"], "rejected")
+        self.assertIn("Girona", self.ask("f", "Pedestrianize this street", street="Girona")["message"])
+        self.assertIn("outside", self.ask("g", "Follow a tourist to Barceloneta")["message"])
+
+    def test_timezone_and_tour(self):
+        from datetime import date
+        self.assertIn("16:30 UTC", self.ask("a", "Show heavy rain at 18:30")["message"])
+        for i, d in enumerate((date(2026, 3, 29), date(2026, 10, 25))):
+            self.session.day = d
+            self.assertEqual(self.ask(str(i), "Show heavy rain at 02:30")["status"], "rejected")
+        preview = self.ask("b", "Create a sunset tour")
+        state = self.ask("c", action="apply", token=preview["token"])["state"]
+        self.assertEqual(len(state["tour"]["markers"]), 10)
