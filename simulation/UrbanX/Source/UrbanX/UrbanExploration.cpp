@@ -120,6 +120,13 @@ bool AUrbanWalker::SwitchView(uint8 Index)
     return true;
 }
 
+void AUrbanWalker::ValidateSubject()
+{
+    const View Mode=View(ViewIndex);
+    if (UrbanX::follows(Mode) && !VisibleSubject(Mode==View::Person ? PersonTarget.Get() : VehicleTarget.Get()))
+        SwitchView(0);
+}
+
 void AUrbanWalker::NextTarget()
 {
     if (ViewIndex==uint8(View::Traffic))
@@ -168,9 +175,7 @@ void AUrbanWalker::Tick(float Seconds)
 {
     Super::Tick(Seconds);
     if ((!bHasSafeGround || FVector::DistSquared(LastSafe,GetActorLocation())>2500.) &&
-        GetCharacterMovement()->IsMovingOnGround() && !GetWorld()->OverlapBlockingTestByChannel(
-        GetActorLocation(),FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(GetCapsuleComponent()->GetScaledCapsuleRadius(),GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),
-        FCollisionQueryParams(NAME_None,false,this)))
+        GetCharacterMovement()->IsMovingOnGround() && CanStand(GetActorLocation()))
     {
         LastSafe=GetActorLocation();
         bHasSafeGround=true;
@@ -183,8 +188,7 @@ void AUrbanWalker::Tick(float Seconds)
         Avatar->Pose(Stride,0);
     }
     if (Mode==View::Sequence && (!Sequence.IsValid() || !Sequence->IsPlaying())) SwitchView(0);
-    if (UrbanX::follows(Mode) && !VisibleSubject(Mode==View::Person ? PersonTarget.Get() : VehicleTarget.Get()))
-        SwitchView(0);
+    ValidateSubject();
     if (Travel.IsNearlyZero()) return;
     const double Speed=UrbanX::overhead(Mode) ? 3000 : Mode==View::Photo ? 125 : 850;
     FVector End=Lens+FRotator(0,LensRotation.Yaw,0).RotateVector(Travel.GetClampedToMaxSize(1))*
@@ -254,6 +258,9 @@ void AUrbanWalker::RestorePhoto()
     if (!GConfig->GetString(TEXT("UrbanX.Photo"),TEXT("Pilot"),Data,GGameUserSettingsIni)
         || !UrbanX::loadShot(TCHAR_TO_UTF8(*Data),Shot)) return;
     const FVector Position(Shot.north,Shot.east,Shot.up);
+    FHitResult Support;
+    if (!GetWorld()->LineTraceSingleByChannel(Support,Position,FVector(Position.X,Position.Y,-1200),
+        ECC_Visibility,FCollisionQueryParams(NAME_None,false,this))) return;
     if (GetWorld()->OverlapBlockingTestByChannel(Position,FQuat::Identity,ECC_Camera,
         FCollisionShape::MakeSphere(12),FCollisionQueryParams(NAME_None,false,this))) return;
     if (!SwitchView(uint8(View::Photo))) return;
@@ -262,17 +269,36 @@ void AUrbanWalker::RestorePhoto()
     PhotoFov=static_cast<float>(Shot.fov);
 }
 
+bool AUrbanWalker::CanStand(const FVector& Position) const
+{
+    if (Position.ContainsNaN() || FMath::Abs(Position.X)>19100 || FMath::Abs(Position.Y)>19100 ||
+        Position.Z < -1000 || Position.Z > 3000) return false;
+    const FCollisionQueryParams Params(NAME_None,false,this);
+    const auto* Capsule=GetCapsuleComponent();
+    const float Height=Capsule->GetScaledCapsuleHalfHeight();
+    const FCollisionShape Shape=FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius(),Height);
+    FHitResult Floor;
+    return !GetWorld()->OverlapBlockingTestByChannel(Position,FQuat::Identity,ECC_Pawn,Shape,Params)
+        && GetWorld()->LineTraceSingleByChannel(Floor,Position,Position-FVector(0,0,Height+10),ECC_Pawn,Params)
+        && GetCharacterMovement()->IsWalkable(Floor);
+}
+
 void AUrbanWalker::Recover()
 {
-    if (Capture->Recording() || !bHasSafeGround || !SwitchView(0)) return;
-    const FCollisionQueryParams Params(NAME_None,false,this);
-    FHitResult Floor;
-    if (GetWorld()->OverlapBlockingTestByChannel(LastSafe,FQuat::Identity,ECC_Pawn,
-        FCollisionShape::MakeCapsule(GetCapsuleComponent()->GetScaledCapsuleRadius(),GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),Params) ||
-        !GetWorld()->LineTraceSingleByChannel(Floor,LastSafe,LastSafe-FVector(0,0,110),ECC_Pawn,Params)
-        || !GetCharacterMovement()->IsWalkable(Floor)) return;
-    if (TeleportTo(LastSafe,GetActorRotation(),false,false))
-        GetCharacterMovement()->StopMovementImmediately();
+    if (Capture->Recording() || !SwitchView(0)) return;
+    // Check both authored ground level and the last supported point against live geometry.
+    const FVector Candidates[]={LastSafe,FVector(-350,-250,100)};
+    for (int32 I=bHasSafeGround ? 0 : 1; I<UE_ARRAY_COUNT(Candidates); ++I)
+    {
+        if (!CanStand(Candidates[I])) continue;
+        if (TeleportTo(Candidates[I],GetActorRotation(),false,false))
+        {
+            GetCharacterMovement()->StopMovementImmediately();
+            return;
+        }
+    }
+    Notice=TEXT("No clear loaded floor. R reloads the pilot.");
+    NoticeUntil=GetWorld()->GetTimeSeconds()+3.;
 }
 
 FString AUrbanWalker::ViewNotice() const

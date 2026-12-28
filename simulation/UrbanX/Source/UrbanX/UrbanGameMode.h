@@ -68,9 +68,12 @@ private:
     void CycleView();
     void SwitchKey(uint8 Index) { SwitchView(Index); }
     void NextTarget();
+    void ValidateSubject();
     void StickInput(const FInputActionValue& Value,uint8 Axis);
     void SavePhoto();
     void RestorePhoto();
+    friend class FUrbanPilotTest;
+    bool CanStand(const FVector& Position) const;
     void Recover();
     FVector LastSafe = FVector::ZeroVector;
     bool bHasSafeGround = false;

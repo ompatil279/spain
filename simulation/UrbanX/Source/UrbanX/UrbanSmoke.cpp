@@ -1,6 +1,7 @@
 #include "UrbanGameMode.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "UrbanWorld.h"
+#include "UrbanPedestrian.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
@@ -43,6 +44,20 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
             TestTrue(TEXT("Pawn unchanged"),Anchor.Equals(Walker->GetActorLocation(),.01));
             TestTrue(TEXT("Clock unchanged"),City->IsFrozen() && City->SimulationTick()==1);
         }
+        TestFalse(TEXT("Out of pilot spawn rejected"),Walker->CanStand(FVector(50000,0,96)));
+        TestFalse(TEXT("Airborne spawn rejected"),Walker->CanStand(Anchor+FVector(0,0,18000)));
+        auto* Subject=World->SpawnActor<AUrbanPedestrian>(Anchor,FRotator::ZeroRotator);
+        if (!TestNotNull(TEXT("Observer fixture"),Subject)) return false;
+        Walker->PersonTarget=Subject;
+        TestTrue(TEXT("Follow pedestrian"),Walker->SwitchView(8));
+        Walker->SwitchView(3);
+        Walker->SwitchView(8);
+        TestTrue(TEXT("Selection retained"),Walker->PersonTarget.Get()==Subject);
+        Subject->SetActorHiddenInGame(true);
+        Walker->ValidateSubject();
+        TestEqual(TEXT("Hidden target releases observer"),int32(Walker->CurrentView()),0);
+        Subject->Destroy();
+        TestFalse(TEXT("Destroyed target invalidated"),Walker->PersonTarget.IsValid());
         City->ResetClock();
         TestTrue(TEXT("Reset"),!City->IsFrozen() && City->SimulationTick()==0);
         return true;
