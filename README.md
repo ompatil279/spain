@@ -6,6 +6,8 @@ Read [standing instructions](AGENTS.md), [progress](docs/PROGRESS.md) and [owner
 
 ## Current pilot
 
+[Open the operations console guide](docs/decisions/022-console.md) · [Desktop](docs/evidence/URBANX-Step-22.png) · [Mobile](docs/evidence/URBANX-Step-22-Mobile.png)
+
 See the [optional control service](docs/decisions/021-control.md) for API usage and the paired traffic report.
 
 Start with [Windows build and controls](docs/decisions/017-release.md) and [exploration controls and driving status](docs/decisions/020-exploration.md). The 0.1 development source includes the offline GIS pilot, editable experimental corner, simulated mobility, atmosphere, audio and validation tools. Unreal compilation and visual acceptance are outstanding.
