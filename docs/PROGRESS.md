@@ -161,3 +161,9 @@ BLOCKED • Two municipal snapshots, zero approved mappings, no independently re
 PASS • [Reproduction and decision](decisions/025-signals.md), [screenshot](evidence/URBANX-Step-25.png), [results](evidence/25-results.json). Verified the mapped Aragó signal and crossing against the source and SUMO topology. Ran 97 portable tests, the SB3 environment checker and two identical 90-trial offline queue comparisons including sensor loss. Fixed and responsive passed the fixture.
 
 FAIL • PPO breached the 100-second motor wait limit in nine trials and was rejected. No live or UE connection. Real timings, linked junctions, microscopic validation and the Step 18 visual gate remain open. Reproduce with `python -m traffic.signal_trial ../core.osm ../traffic10 ../trial25` after setup. Step 26 begins with immutable network baselines and reversible scenario edits.
+
+## 26 • 28 December 2026 • Reversible planning scenarios
+
+PASS • [Methods and commands](decisions/026-planning.md), [screenshot](evidence/URBANX-Step-26.png), [paired results](evidence/26-planning.json). All 101 portable tests passed. The browser applied, exported and undid eleven edit types. Preflight rejected a disconnected bike link. Sixteen SUMO runs including the repeated control completed. Three of nine eligible car journeys switched at the 30% target. The 60% arm ranked first on average stopped time.
+
+OPEN • Two modelled edit types, nine preview-only types. No walking or transit demand estimates. Synthetic corridor results only. The Step 18 visual hold remains in place. Next command after network setup is `python -m traffic.mode_trial ../traffic10 ../trial26`. Step 27 starts with a typed command registry and source-linked responses.
