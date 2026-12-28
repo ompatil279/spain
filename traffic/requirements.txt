@@ -1,3 +1,4 @@
 eclipse-sumo==1.26.0
 sumolib==1.26.0
 traci==1.26.0
+xlrd==2.0.2
