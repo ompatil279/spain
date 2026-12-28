@@ -36,6 +36,7 @@ def trial():
             reject(driver.acquire, 'missing', 1)
             reject(driver.acquire, 'ego', 3)
             start = driver.acquire('ego', 1)
+            reject(Driver(traci, offset, interactive=True).acquire, 'ego', 1)
             reject(driver.acquire, 'ego', 1)
             x, y = driver.position
             reject(driver.advance, start+2, 0, 0, 90, 0)

@@ -69,3 +69,12 @@ class DriverChecks(TestCase):
         self.assertTrue(self.driver.failed)
         with self.assertRaises(ValueError):
             self.driver.release(True)
+
+    def test_two_owners_one_connection(self):
+        other = Driver(self.api, self.offset, interactive=True)
+        self.driver.acquire('test', 1)
+        with self.assertRaises(ValueError):
+            other.acquire('test', 1)
+        self.driver.release(True)
+        self.assertEqual(other.acquire('test', 1), 1)
+        other.release(True)
