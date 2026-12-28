@@ -123,3 +123,11 @@ BLOCKED • No nine-block expansion before the corner passes the manual review. 
 PASS • [Offline transit](decisions/019-transit.md). The seven new tests cover the fixed-trip GTFS reader, exceptions and expiry, after-midnight and DST clocks, schedule-to-passenger replay, capacity, missed transfers, unload ordering and late boarding during a hold. All 66 Python tests passed locally. Reproduce the [four-passenger evidence](evidence/transit19.json) with `python -m traffic.transit`.
 
 BLOCKED • Real service mapping, passenger animation and live validation await a permitted timetable, reviewed route and working engine. The next on-device acceptance command remains `.\simulation\UrbanX\Tools\Pilot.ps1 -CreateMap -Package`.
+
+## 20 • 28 December 2026 • Free exploration and driver handoff
+
+PARTIAL • [Controls and acceptance procedure](decisions/020-exploration.md). UrbanExploration.cpp and UrbanGameMode add anchored camera changes, third-person proxy, drone, overview, planning measurements, subject selection, photo poses, recovery, controller input and configurable movement. The diagnostics overlay is opt-in. Sequencer requires a reviewed camera track. The packaged pilot deliberately refuses driving requests in read-only replay.
+
+PASS • 73 Python tests. Seven portable C++ executables compiled with warnings as errors and undefined-behaviour checks. All passed. The policy matrix covers all 100 ordered view pairs under three prerequisite sets. All 53 data files verified. The two 80-step synthetic SUMO trials matched and the vehicle resumed at 2.304765 m/s after one second. Run `python -m traffic.driver_trial` after installing traffic/requirements.txt. GitHub run 52222662814 passed spatial, Windows portable and Linux portable checks.
+
+BLOCKED • No UE installation, Windows SDK, interactive Chaos vehicle, live game bridge or suitable GPU on this host. Camera and driving acceptance, hardware controls, in-engine photo reload, visual evidence and profiling remain open. Next command on a configured UE 5.6 Windows host is `.\simulation\UrbanX\Tools\Pilot.ps1 -CreateMap -Package`. Run the expanded UrbanX.Pilot smoke test before recording the free detour. Keep the 18 expansion hold.
