@@ -45,3 +45,16 @@ class SignalTests(unittest.TestCase):
         r = run([(5, 3, 4)]*600, lambda obs: baseline("responsive", obs)).result()
         self.assertIn("motor_wait", r["violations"])
         self.assertEqual(sum(r["completed"])+sum(r["unfinished"]), 7200)
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_paired_results(self):
+        from pathlib import Path
+        import json
+        from traffic.signal_report import summary, render
+        data = json.loads((Path(__file__).resolve().parents[1]/"docs/evidence/25-results.json").read_bytes())
+        rows = summary(data)
+        self.assertEqual([r["failed"] for r in rows], [0, 0, 5, 0, 0, 4])
+        self.assertIn("PPO rejected", render(rows))
+        data["rows"][1]["demand_sha"] = "changed"
+        self.assertRaisesRegex(ValueError, "unpaired", summary, data)

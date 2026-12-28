@@ -155,3 +155,9 @@ BLOCKED • One unique five-minute state bin, a 2016 inventory archive, no indep
 PASS • [Model card and commands](decisions/024-forecast.md), [browser capture](evidence/URBANX-Step-24.png). All 91 portable tests passed. The 15, 30 and 60 minute synthetic comparisons used two rolling periods and a fixed final day. Weekly forecasts beat boosting at every horizon. Isolation Forest produced 292 false alerts. Both models remain experimental. No change to player controls or UE rendering.
 
 BLOCKED • Two municipal snapshots, zero approved mappings, no independently reviewed alerts. The observed section 274 trial refused the unapproved link. Continue collection with `python -m traffic.collect_states ../states23`. Preserve the Step 18 visual hold. Step 25 starts with verifying a signalized junction and its pedestrian movements before policy experiments in isolation.
+
+## 25 • 28 December 2026 • Isolated signal policy trials
+
+PASS • [Reproduction and decision](decisions/025-signals.md), [screenshot](evidence/URBANX-Step-25.png), [results](evidence/25-results.json). Verified the mapped Aragó signal and crossing against the source and SUMO topology. Ran 97 portable tests, the SB3 environment checker and two identical 90-trial offline queue comparisons including sensor loss. Fixed and responsive passed the fixture.
+
+FAIL • PPO breached the 100-second motor wait limit in nine trials and was rejected. No live or UE connection. Real timings, linked junctions, microscopic validation and the Step 18 visual gate remain open. Reproduce with `python -m traffic.signal_trial ../core.osm ../traffic10 ../trial25` after setup. Step 26 begins with immutable network baselines and reversible scenario edits.
