@@ -35,6 +35,9 @@ public:
     bool SwitchView(uint8 Index);
     uint8 CurrentView() const { return ViewIndex; }
     bool bDiagnostics = false;
+    FString ViewNotice() const;
+    FString PlanningReadout() const;
+    void PlacePin();
     virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 private:
@@ -42,6 +45,10 @@ private:
     TWeakObjectPtr<class UEnhancedInputLocalPlayerSubsystem> InputSystem;
     void RemoveMapping();
     uint8 ViewIndex = 0;
+    FString Notice;
+    double NoticeUntil = 0;
+    bool bPinned = false;
+    FVector Pin = FVector::ZeroVector;
     FVector Lens = FVector::ZeroVector;
     FRotator LensRotation = FRotator::ZeroRotator;
     FVector Travel = FVector::ZeroVector;

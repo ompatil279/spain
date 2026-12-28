@@ -140,6 +140,8 @@ void AUrbanWalker::SetupPlayerInputComponent(UInputComponent* Input)
     for (uint8 I=0; I<UE_ARRAY_COUNT(Modes); ++I)
         Enhanced->BindAction(Action(Modes[I]),ETriggerEvent::Started,this,&AUrbanWalker::SwitchKey,I);
     Enhanced->BindAction(Action(EKeys::Tab),ETriggerEvent::Started,this,&AUrbanWalker::NextTarget);
+    Enhanced->BindAction(Action(EKeys::Enter),ETriggerEvent::Started,this,&AUrbanWalker::PlacePin);
+    Enhanced->BindAction(Action(EKeys::Gamepad_FaceButton_Bottom),ETriggerEvent::Started,this,&AUrbanWalker::PlacePin);
     InputSystem->AddMappingContext(Mapping,0);
     UE_LOG(LogUrbanX,Display,TEXT("Walker ready at %s"),*GetActorLocation().ToString());
 }
@@ -182,7 +184,23 @@ void AUrbanHUD::DrawHUD()
         return;
     }
     const auto* Walker = Cast<AUrbanWalker>(Pawn);
-    if (!Walker || !Walker->bDiagnostics) return;
+    if (!Walker) return;
+    const FString Message=Walker->ViewNotice();
+    if (!Message.IsEmpty())
+    {
+        DrawRect(FLinearColor(0,0,0,.8f),16,220,500,35);
+        DrawText(Message,FLinearColor::White,28,230);
+    }
+    if (Walker->CurrentView()==uint8(UrbanX::View::Planner))
+    {
+        int32 W=0,Height=0;
+        if (auto* PC=GetOwningPlayerController()) PC->GetViewportSize(W,Height);
+        DrawRect(FLinearColor::Yellow,W*.5f-7,Height*.5f-1,14,2);
+        DrawRect(FLinearColor::Yellow,W*.5f-1,Height*.5f-7,2,14);
+        DrawRect(FLinearColor(0,0,0,.82f),16,265,640,38);
+        DrawText(Walker->PlanningReadout(),FLinearColor::White,28,275);
+    }
+    if (!Walker->bDiagnostics) return;
     const FVector P = Pawn->GetActorLocation();
     DrawRect(FLinearColor(0,0,0,.78f),16,16,630,192);
     DrawText(FString::Printf(TEXT("URBANX  |  %s  |  tick %lld  %s"),

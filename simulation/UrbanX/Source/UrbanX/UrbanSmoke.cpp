@@ -35,6 +35,11 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
         {
             TestTrue(TEXT("Switch accepted"),Walker->SwitchView(I));
             TestTrue(TEXT("Mode updated"),Walker->CurrentView()==I);
+            if (I==6)
+            {
+                Walker->PlacePin();
+                TestTrue(TEXT("Pin at centre"),Walker->PlanningReadout().Contains(TEXT("0.00 m")));
+            }
             TestTrue(TEXT("Pawn unchanged"),Anchor.Equals(Walker->GetActorLocation(),.01));
             TestTrue(TEXT("Clock unchanged"),City->IsFrozen() && City->SimulationTick()==1);
         }

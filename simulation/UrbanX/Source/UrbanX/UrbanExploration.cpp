@@ -1,5 +1,6 @@
 #include "UrbanGameMode.h"
 #include "ShotFile.hpp"
+#include "City.hpp"
 #include "InputActionValue.h"
 #include "Components/CapsuleComponent.h"
 #include "Misc/ConfigCacheIni.h"
@@ -68,6 +69,10 @@ bool AUrbanWalker::SwitchView(uint8 Index)
     // The packaged pilot has no live SUMO owner. Never seize a replay vehicle.
     if (!UrbanX::allowed(From,To,Access))
     {
+        NoticeUntil=GetWorld()->GetTimeSeconds()+2.5;
+        Notice=Access.tracing ? TEXT("Finish the walking trace before changing views") :
+            To==View::Drive ? TEXT("Driving requires a live session. Replay is read-only.") :
+            To==View::Sequence ? TEXT("No available camera sequence") : TEXT("No available subject");
         UE_LOG(LogUrbanX,Warning,TEXT("View %d unavailable during this session"),Index);
         return false;
     }
@@ -98,6 +103,14 @@ bool AUrbanWalker::SwitchView(uint8 Index)
         LensRotation=FRotator(-90,0,0);
     }
     Travel=FVector::ZeroVector;
+    static const TCHAR* Labels[]={TEXT("First person"),TEXT("Third person"),TEXT("Driver"),
+        TEXT("Drone   |   Q / E descend and rise"),TEXT("Sequence   |   1 return"),
+        TEXT("Overview   |   Q / E change altitude"),TEXT("Planning   |   Enter sets a reference"),
+        TEXT("Traffic   |   Tab next vehicle"),TEXT("People   |   Tab next pedestrian"),
+        TEXT("Photo   |   F6 save pose    F7 restore")};
+    static_assert(UE_ARRAY_COUNT(Labels)==uint8(View::Count));
+    Notice=Labels[Index];
+    NoticeUntil=GetWorld()->GetTimeSeconds()+2.;
     ViewIndex=Index;
     if (Player)
     {
@@ -154,7 +167,8 @@ void AUrbanWalker::Aim(float Horizontal,float Vertical)
 void AUrbanWalker::Tick(float Seconds)
 {
     Super::Tick(Seconds);
-    if (GetCharacterMovement()->IsMovingOnGround() && !GetWorld()->OverlapBlockingTestByChannel(
+    if ((!bHasSafeGround || FVector::DistSquared(LastSafe,GetActorLocation())>2500.) &&
+        GetCharacterMovement()->IsMovingOnGround() && !GetWorld()->OverlapBlockingTestByChannel(
         GetActorLocation(),FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(GetCapsuleComponent()->GetScaledCapsuleRadius(),GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),
         FCollisionQueryParams(NAME_None,false,this)))
     {
@@ -259,4 +273,25 @@ void AUrbanWalker::Recover()
         || !GetCharacterMovement()->IsWalkable(Floor)) return;
     if (TeleportTo(LastSafe,GetActorRotation(),false,false))
         GetCharacterMovement()->StopMovementImmediately();
+}
+
+FString AUrbanWalker::ViewNotice() const
+{
+    return GetWorld()->GetTimeSeconds()<NoticeUntil ? Notice : FString();
+}
+
+void AUrbanWalker::PlacePin()
+{
+    if (ViewIndex!=uint8(View::Planner)) return;
+    Pin=Lens;
+    bPinned=true;
+}
+
+FString AUrbanWalker::PlanningReadout() const
+{
+    const FString Measure=bPinned ?
+        FString::Printf(TEXT("Plan distance %.2f m"),FVector::Dist2D(Pin,Lens)/100.) :
+        FString(TEXT("Enter to measure"));
+    return FString::Printf(TEXT("Grid north up   |   EPSG:25831   E %.2f   N %.2f   |   %s"),
+        UrbanX::OriginEast+Lens.Y/100.,UrbanX::OriginNorth+Lens.X/100.,*Measure);
 }
