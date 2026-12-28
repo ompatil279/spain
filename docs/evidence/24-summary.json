@@ -1,0 +1,443 @@
+{
+  "meta": {
+    "source": "synthetic-v1",
+    "seed": 24,
+    "lock": "2026-06-16T00:00:00+00:00",
+    "sklearn": "1.8.0",
+    "slots": 3444,
+    "code": "08c74fa7735589647e79b856625e9319d3738de132b20892b4f02867be187a80",
+    "runner": "4910e2016b1b8a6aee9962c86cc82e9631d4b410f79a077592fa9c582c54f916"
+  },
+  "results": [
+    {
+      "period": "rolling1",
+      "start": "2026-06-14T00:00:00+00:00",
+      "end": "2026-06-15T00:00:00+00:00",
+      "minutes": 15,
+      "train": 2523,
+      "eligible": 283,
+      "status": "experimental",
+      "overall": {
+        "n": 283,
+        "persistence": 0.5157,
+        "seasonal": 0.3675,
+        "candidate": 0.4786
+      },
+      "fallback": 4,
+      "latency_ms_p50_p95": [
+        0.339143,
+        0.407488
+      ],
+      "slices": {
+        "peak": {
+          "n": 0
+        },
+        "other": {
+          "n": 283,
+          "persistence": 0.5157,
+          "seasonal": 0.3675,
+          "candidate": 0.4786
+        },
+        "wet": {
+          "n": 64,
+          "persistence": 0.3663,
+          "seasonal": 0.1589,
+          "candidate": 0.2348
+        },
+        "dry": {
+          "n": 219,
+          "persistence": 0.4313,
+          "seasonal": 0.4303,
+          "candidate": 0.4549
+        },
+        "unknown": {
+          "n": 0
+        }
+      }
+    },
+    {
+      "period": "rolling1",
+      "start": "2026-06-14T00:00:00+00:00",
+      "end": "2026-06-15T00:00:00+00:00",
+      "minutes": 30,
+      "train": 2520,
+      "eligible": 280,
+      "status": "experimental",
+      "overall": {
+        "n": 280,
+        "persistence": 0.4071,
+        "seasonal": 0.3646,
+        "candidate": 0.4591
+      },
+      "fallback": 4,
+      "latency_ms_p50_p95": [
+        0.3233045,
+        0.37774
+      ],
+      "slices": {
+        "peak": {
+          "n": 0
+        },
+        "other": {
+          "n": 280,
+          "persistence": 0.4071,
+          "seasonal": 0.3646,
+          "candidate": 0.4591
+        },
+        "wet": {
+          "n": 64,
+          "persistence": 0.2514,
+          "seasonal": 0.1589,
+          "candidate": 0.1623
+        },
+        "dry": {
+          "n": 216,
+          "persistence": 0.3297,
+          "seasonal": 0.4228,
+          "candidate": 0.5118
+        },
+        "unknown": {
+          "n": 0
+        }
+      }
+    },
+    {
+      "period": "rolling1",
+      "start": "2026-06-14T00:00:00+00:00",
+      "end": "2026-06-15T00:00:00+00:00",
+      "minutes": 60,
+      "train": 2514,
+      "eligible": 274,
+      "status": "experimental",
+      "overall": {
+        "n": 274,
+        "persistence": 0.3708,
+        "seasonal": 0.3607,
+        "candidate": 0.4167
+      },
+      "fallback": 4,
+      "latency_ms_p50_p95": [
+        0.328612,
+        0.39131335
+      ],
+      "slices": {
+        "peak": {
+          "n": 0
+        },
+        "other": {
+          "n": 274,
+          "persistence": 0.3708,
+          "seasonal": 0.3607,
+          "candidate": 0.4167
+        },
+        "wet": {
+          "n": 64,
+          "persistence": 0.272,
+          "seasonal": 0.1589,
+          "candidate": 0.05
+        },
+        "dry": {
+          "n": 210,
+          "persistence": 0.2983,
+          "seasonal": 0.4198,
+          "candidate": 0.6396
+        },
+        "unknown": {
+          "n": 0
+        }
+      }
+    },
+    {
+      "period": "rolling2",
+      "start": "2026-06-15T00:00:00+00:00",
+      "end": "2026-06-16T00:00:00+00:00",
+      "minutes": 15,
+      "train": 2805,
+      "eligible": 283,
+      "status": "experimental",
+      "overall": {
+        "n": 283,
+        "persistence": 0.4106,
+        "seasonal": 0.5394,
+        "candidate": 0.4666
+      },
+      "fallback": 4,
+      "latency_ms_p50_p95": [
+        0.319784,
+        0.36515390000000003
+      ],
+      "slices": {
+        "peak": {
+          "n": 70,
+          "persistence": 0.1685,
+          "seasonal": 0.2132,
+          "candidate": 0.1796
+        },
+        "other": {
+          "n": 213,
+          "persistence": 0.2521,
+          "seasonal": 0.3822,
+          "candidate": 0.2962
+        },
+        "wet": {
+          "n": 0
+        },
+        "dry": {
+          "n": 283,
+          "persistence": 0.4106,
+          "seasonal": 0.5394,
+          "candidate": 0.4666
+        },
+        "unknown": {
+          "n": 0
+        }
+      }
+    },
+    {
+      "period": "rolling2",
+      "start": "2026-06-15T00:00:00+00:00",
+      "end": "2026-06-16T00:00:00+00:00",
+      "minutes": 30,
+      "train": 2802,
+      "eligible": 280,
+      "status": "experimental",
+      "overall": {
+        "n": 280,
+        "persistence": 0.3451,
+        "seasonal": 0.5401,
+        "candidate": 0.5186
+      },
+      "fallback": 4,
+      "latency_ms_p50_p95": [
+        0.31992,
+        0.3635571
+      ],
+      "slices": {
+        "peak": {
+          "n": 71,
+          "persistence": 0.1764,
+          "seasonal": 0.2144,
+          "candidate": 0.1586
+        },
+        "other": {
+          "n": 209,
+          "persistence": 0.1881,
+          "seasonal": 0.3814,
+          "candidate": 0.3776
+        },
+        "wet": {
+          "n": 0
+        },
+        "dry": {
+          "n": 280,
+          "persistence": 0.3451,
+          "seasonal": 0.5401,
+          "candidate": 0.5186
+        },
+        "unknown": {
+          "n": 0
+        }
+      }
+    },
+    {
+      "period": "rolling2",
+      "start": "2026-06-15T00:00:00+00:00",
+      "end": "2026-06-16T00:00:00+00:00",
+      "minutes": 60,
+      "train": 2796,
+      "eligible": 274,
+      "status": "experimental",
+      "overall": {
+        "n": 274,
+        "persistence": 0.3203,
+        "seasonal": 0.5381,
+        "candidate": 0.5394
+      },
+      "fallback": 4,
+      "latency_ms_p50_p95": [
+        0.34698,
+        0.5054309499999998
+      ],
+      "slices": {
+        "peak": {
+          "n": 71,
+          "persistence": 0.1783,
+          "seasonal": 0.2144,
+          "candidate": 0.1672
+        },
+        "other": {
+          "n": 203,
+          "persistence": 0.1816,
+          "seasonal": 0.3794,
+          "candidate": 0.3736
+        },
+        "wet": {
+          "n": 0
+        },
+        "dry": {
+          "n": 274,
+          "persistence": 0.3203,
+          "seasonal": 0.5381,
+          "candidate": 0.5394
+        },
+        "unknown": {
+          "n": 0
+        }
+      }
+    },
+    {
+      "period": "locked",
+      "start": "2026-06-16T00:00:00+00:00",
+      "end": "2026-06-17T00:00:00+00:00",
+      "minutes": 15,
+      "train": 3087,
+      "eligible": 283,
+      "status": "experimental",
+      "overall": {
+        "n": 283,
+        "persistence": 0.5231,
+        "seasonal": 0.5781,
+        "candidate": 0.428
+      },
+      "fallback": 4,
+      "latency_ms_p50_p95": [
+        0.329118,
+        0.4256907
+      ],
+      "slices": {
+        "peak": {
+          "n": 70,
+          "persistence": 0.239,
+          "seasonal": 0.2532,
+          "candidate": 0.1636
+        },
+        "other": {
+          "n": 213,
+          "persistence": 0.3774,
+          "seasonal": 0.3636,
+          "candidate": 0.3691
+        },
+        "wet": {
+          "n": 61,
+          "persistence": 0.1959,
+          "seasonal": 0.229,
+          "candidate": 0.1563
+        },
+        "dry": {
+          "n": 222,
+          "persistence": 0.5194,
+          "seasonal": 0.6189,
+          "candidate": 0.4149
+        },
+        "unknown": {
+          "n": 0
+        }
+      }
+    },
+    {
+      "period": "locked",
+      "start": "2026-06-16T00:00:00+00:00",
+      "end": "2026-06-17T00:00:00+00:00",
+      "minutes": 30,
+      "train": 3084,
+      "eligible": 280,
+      "status": "experimental",
+      "overall": {
+        "n": 280,
+        "persistence": 0.3747,
+        "seasonal": 0.5733,
+        "candidate": 0.5275
+      },
+      "fallback": 4,
+      "latency_ms_p50_p95": [
+        0.340075,
+        0.43792005
+      ],
+      "slices": {
+        "peak": {
+          "n": 71,
+          "persistence": 0.1842,
+          "seasonal": 0.2492,
+          "candidate": 0.1664
+        },
+        "other": {
+          "n": 209,
+          "persistence": 0.2684,
+          "seasonal": 0.3624,
+          "candidate": 0.4611
+        },
+        "wet": {
+          "n": 58,
+          "persistence": 0.1997,
+          "seasonal": 0.2267,
+          "candidate": 0.1537
+        },
+        "dry": {
+          "n": 222,
+          "persistence": 0.3402,
+          "seasonal": 0.6141,
+          "candidate": 0.5378
+        },
+        "unknown": {
+          "n": 0
+        }
+      }
+    },
+    {
+      "period": "locked",
+      "start": "2026-06-16T00:00:00+00:00",
+      "end": "2026-06-17T00:00:00+00:00",
+      "minutes": 60,
+      "train": 3078,
+      "eligible": 274,
+      "status": "experimental",
+      "overall": {
+        "n": 274,
+        "persistence": 0.3833,
+        "seasonal": 0.5751,
+        "candidate": 0.496
+      },
+      "fallback": 4,
+      "latency_ms_p50_p95": [
+        0.3318775,
+        0.4226877
+      ],
+      "slices": {
+        "peak": {
+          "n": 71,
+          "persistence": 0.2029,
+          "seasonal": 0.2492,
+          "candidate": 0.1915
+        },
+        "other": {
+          "n": 203,
+          "persistence": 0.2523,
+          "seasonal": 0.3642,
+          "candidate": 0.3639
+        },
+        "wet": {
+          "n": 52,
+          "persistence": 0.1666,
+          "seasonal": 0.2281,
+          "candidate": 0.0174
+        },
+        "dry": {
+          "n": 222,
+          "persistence": 0.367,
+          "seasonal": 0.6141,
+          "candidate": 0.568
+        },
+        "unknown": {
+          "n": 0
+        }
+      }
+    }
+  ],
+  "review": {
+    "n": 849,
+    "tp": 15,
+    "fp": 292,
+    "fn": 0,
+    "tn": 542
+  }
+}

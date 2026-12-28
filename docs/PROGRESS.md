@@ -149,3 +149,9 @@ OPEN • The worker experiment remains synthetic. No independent street calibrat
 PASS • [Method, sources and commands](decisions/023-calibration.md), [browser screenshot](evidence/URBANX-Step-23.png), [audit summary](evidence/23-summary.json). Ingested 534 municipal state records, checked the archived section and itinerary definitions and found 20 candidate sections across 131 directed network edges. Tested review revisions, gaps, missing values, direction, overlap, forecast exclusion, chronological separation, paired scoring and error export. All 84 portable Python tests passed. A separate 300-second synthetic SUMO speed probe returned seven sampled edges.
 
 BLOCKED • One unique five-minute state bin, a 2016 inventory archive, no independently approved links and no aligned holdout. Accuracy, recall and baseline improvement are unscored. Simulation remains synthetic. Keep 18 on hold. Next capture command is `python -m traffic.collect_states ../states23`. For 24, build only independent forecast tooling until dated observations and review evidence are available.
+
+## 24 • 28 December 2026 • Traffic forecasts and anomaly detection
+
+PASS • [Model card and commands](decisions/024-forecast.md), [browser capture](evidence/URBANX-Step-24.png). All 91 portable tests passed. The 15, 30 and 60 minute synthetic comparisons used two rolling periods and a fixed final day. Weekly forecasts beat boosting at every horizon. Isolation Forest produced 292 false alerts. Both models remain experimental. No change to player controls or UE rendering.
+
+BLOCKED • Two municipal snapshots, zero approved mappings, no independently reviewed alerts. The observed section 274 trial refused the unapproved link. Continue collection with `python -m traffic.collect_states ../states23`. Preserve the Step 18 visual hold. Step 25 starts with verifying a signalized junction and its pedestrian movements before policy experiments in isolation.
