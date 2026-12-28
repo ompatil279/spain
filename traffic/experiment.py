@@ -33,7 +33,7 @@ def metrics(wanted, inserted, completed, rejected, teleports, queue, wait, spill
                 missing_ids=sorted(set(wanted)-set(completed)))
 
 
-def run(folder, root, seed, close, name):
+def run(folder, root, seed, close, name, observer=None):
     import traci
     data=json.loads((folder/'network.json').read_bytes())
     network=folder/'eix.net.xml'
@@ -96,7 +96,10 @@ def run(folder, root, seed, close, name):
                 spill+=int(back>=min(lengths.values())-1)
             if tick%10==0:
                 wait+=.5*sum(traci.vehicle.getSpeed(actor)<.1 for actor in traci.vehicle.getIDList())
-            if now>WARMUP+MEASURE and simulation.getMinExpectedNumber()==0:
+            ending = now>WARMUP+MEASURE and simulation.getMinExpectedNumber()==0
+            if observer and (tick%10==0 or ending):
+                observer(tick, traci, data, len(completed), q[-1] if q and now<=WARMUP+MEASURE else None)
+            if ending:
                 break
     finally:
         traci.close()
