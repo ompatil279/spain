@@ -6,6 +6,8 @@ Read [standing instructions](AGENTS.md), [progress](docs/PROGRESS.md) and [owner
 
 ## Current pilot
 
+[Traffic calibration audit](docs/decisions/023-calibration.md) · [Coverage screenshot](docs/evidence/URBANX-Step-23.png)
+
 [Open the operations console guide](docs/decisions/022-console.md) · [Desktop](docs/evidence/URBANX-Step-22.png) · [Mobile](docs/evidence/URBANX-Step-22-Mobile.png)
 
 See the [optional control service](docs/decisions/021-control.md) for API usage and the paired traffic report.

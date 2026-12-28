@@ -1,0 +1,182 @@
+{
+  "status": "synthetic simulation",
+  "manifest": {
+    "revisions": {
+      "TRANSIT_RELACIO_TRAMS.xls": "7550fe67290b579766f8c26ac42724832ec8c95f4954bfefeb2c976b480bf669",
+      "TRANSIT_RELACIO_TRAM_PER_ITINERARI.xls": "7b983beed9d4b79eb4fddffe0c8d79a567f04fadadbac2b862cc4e5dfc88f6dc",
+      "eix.net.xml": "b3dd8bcb188e8b1a7b99835d7f773d8ac9c16c9a8ff18abdf57d31d18b475074",
+      "network.json": "93be96e2bad176a80bca51670f9d8f79c22210a437acee62b2c3ad020458598c"
+    },
+    "states": [
+      "5c1ffa2a84daa8d9151ee865ffeda554c5e9df5a35b723ded947aa959575e765"
+    ],
+    "speed_source": null,
+    "review": null,
+    "archive_date": "2016-04-07",
+    "first_day": "2026-12-28",
+    "last_day": "2026-12-28",
+    "archive_age_days": 3917,
+    "start": "2026-12-28T11:10:00+00:00",
+    "end": "2026-12-28T11:15:00+00:00",
+    "holdout": "2026-12-28"
+  },
+  "counts": {
+    "inventory": 491,
+    "unresolved_membership": [],
+    "window_sections": 28,
+    "states": {
+      "candidate": 20,
+      "unmatched": 7,
+      "low_confidence": 1
+    },
+    "linked": 20,
+    "itinerary_linked": 10,
+    "passenger_edges": 294,
+    "linked_edges": 131,
+    "snapshot_ids": 534,
+    "snapshot_only": 43,
+    "inventory_only": 0,
+    "observation_slots": 1,
+    "observation_days": 1,
+    "current_categories": {
+      "0": 187,
+      "1": 42,
+      "2": 233,
+      "3": 37,
+      "4": 22,
+      "5": 11,
+      "6": 2
+    },
+    "coverage": {
+      "expected": 20,
+      "pending_review": 15,
+      "no_data": 5
+    }
+  },
+  "evaluation": {
+    "cutoff": "2026-12-28",
+    "train": 0,
+    "test": 0,
+    "classes": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "training_days": 0,
+    "test_days": 0,
+    "status": "insufficient",
+    "model": {
+      "n": 0,
+      "confusion": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "agreement": null,
+      "support": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "recall": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "baseline": {
+      "n": 0,
+      "confusion": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "agreement": null,
+      "support": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "recall": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "errors": {}
+  }
+}
