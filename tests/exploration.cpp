@@ -1,4 +1,5 @@
 #include "../simulation/core/Exploration.hpp"
+#include "../simulation/core/ShotFile.hpp"
 #include <cassert>
 #include <initializer_list>
 #include <limits>
@@ -29,6 +30,12 @@ int main() {
     assert(stick(.14)==0 && stick(-1)==-1 && stick(.5)>0 && stick(.5)<.5);
     Shot shot{100,-200,160,2,90,75};
     assert(shot.valid());
+    Shot restored{};
+    auto bytes=saveShot(shot);
+    assert(loadShot(bytes,restored) && saveShot(restored)==bytes);
+    for (auto bad : {"", "Girona-v1-cm 1", "Madrid 1 2 3 0 0 90", "Girona-v1-cm 1 2 3 0 0 120"})
+        assert(!loadShot(bad,restored));
+    assert(!loadShot(bytes+" junk",restored) && saveShot(restored)==bytes);
     shot.up=std::numeric_limits<double>::quiet_NaN();
     assert(!shot.valid() && !stick(shot.up));
     shot.up=160;

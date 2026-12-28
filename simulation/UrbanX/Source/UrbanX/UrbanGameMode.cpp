@@ -14,6 +14,7 @@
 #include "InputMappingContext.h"
 #include "Kismet/GameplayStatics.h"
 #include "City.hpp"
+#include "Misc/ConfigCacheIni.h"
 #include "UrbanPedestrian.h"
 #include "LevelSequencePlayer.h"
 #include "Exploration.hpp"
@@ -71,10 +72,52 @@ void AUrbanWalker::SetupPlayerInputComponent(UInputComponent* Input)
         Mapping->MapKey(Item,Key);
         return Item;
     };
-    Enhanced->BindAction(Action(EKeys::W),ETriggerEvent::Triggered,this,&AUrbanWalker::Forward);
-    Enhanced->BindAction(Action(EKeys::S),ETriggerEvent::Triggered,this,&AUrbanWalker::Back);
-    Enhanced->BindAction(Action(EKeys::A),ETriggerEvent::Triggered,this,&AUrbanWalker::Left);
-    Enhanced->BindAction(Action(EKeys::D),ETriggerEvent::Triggered,this,&AUrbanWalker::Right);
+    const TCHAR* Section=TEXT("UrbanX.Controls");
+    auto Setting=[Section](const TCHAR* Name,float Default,float Low,float High)
+    {
+        float Value=Default;
+        GConfig->GetFloat(Section,Name,Value,GGameUserSettingsIni);
+        return FMath::IsFinite(Value) ? FMath::Clamp(Value,Low,High) : Default;
+    };
+    Sensitivity=Setting(TEXT("Sensitivity"),1,.1f,4);
+    Fov=Setting(TEXT("FOV"),90,35,110);
+    PhotoFov=Fov;
+    GConfig->GetBool(Section,TEXT("InvertY"),bInvert,GGameUserSettingsIni);
+    GConfig->GetBool(Section,TEXT("Comfort"),bComfort,GGameUserSettingsIni);
+    const TCHAR* Names[]={TEXT("Forward"),TEXT("Back"),TEXT("Left"),TEXT("Right"),TEXT("Rise"),TEXT("Descend")};
+    const TArray<FKey> Defaults={EKeys::W,EKeys::S,EKeys::A,EKeys::D,EKeys::E,EKeys::Q};
+    TArray<FKey> Keys;
+    for (int32 I=0; I<Defaults.Num(); ++I)
+    {
+        FString Name;
+        FKey Key=Defaults[I];
+        if (GConfig->GetString(Section,Names[I],Name,GGameUserSettingsIni)) Key=FKey(FName(*Name));
+        const FString Label=Key.GetFName().ToString().ToUpper();
+        if (Keys.Contains(Key) || Label.Len()!=1 || !FString(TEXT("ABDEFIJNOQSUWXYZ")).Contains(Label))
+        {
+            UE_LOG(LogUrbanX,Warning,TEXT("Conflicting or reserved movement key, using defaults"));
+            Keys=Defaults;
+            break;
+        }
+        Keys.Add(Key);
+    }
+    Enhanced->BindAction(Action(Keys[0]),ETriggerEvent::Triggered,this,&AUrbanWalker::Forward);
+    Enhanced->BindAction(Action(Keys[1]),ETriggerEvent::Triggered,this,&AUrbanWalker::Back);
+    Enhanced->BindAction(Action(Keys[2]),ETriggerEvent::Triggered,this,&AUrbanWalker::Left);
+    Enhanced->BindAction(Action(Keys[3]),ETriggerEvent::Triggered,this,&AUrbanWalker::Right);
+    Enhanced->BindAction(Action(Keys[4]),ETriggerEvent::Triggered,this,&AUrbanWalker::Rise);
+    Enhanced->BindAction(Action(Keys[5]),ETriggerEvent::Triggered,this,&AUrbanWalker::Descend);
+    const FKey Axes[]={EKeys::Gamepad_LeftX,EKeys::Gamepad_LeftY,EKeys::Gamepad_RightX,EKeys::Gamepad_RightY};
+    for (uint8 I=0; I<UE_ARRAY_COUNT(Axes); ++I)
+        Enhanced->BindAction(Action(Axes[I],EInputActionValueType::Axis1D),ETriggerEvent::Triggered,this,&AUrbanWalker::StickInput,I);
+    Enhanced->BindAction(Action(EKeys::Gamepad_RightShoulder),ETriggerEvent::Triggered,this,&AUrbanWalker::Rise);
+    Enhanced->BindAction(Action(EKeys::Gamepad_LeftShoulder),ETriggerEvent::Triggered,this,&AUrbanWalker::Descend);
+    Enhanced->BindAction(Action(EKeys::Gamepad_FaceButton_Right),ETriggerEvent::Started,this,&AUrbanWalker::SwitchKey,uint8(0));
+    Enhanced->BindAction(Action(EKeys::Gamepad_FaceButton_Top),ETriggerEvent::Started,this,&AUrbanWalker::CycleView);
+    Enhanced->BindAction(Action(EKeys::Gamepad_FaceButton_Left),ETriggerEvent::Started,this,&AUrbanWalker::NextTarget);
+    Enhanced->BindAction(Action(EKeys::F6),ETriggerEvent::Started,this,&AUrbanWalker::SavePhoto);
+    Enhanced->BindAction(Action(EKeys::F7),ETriggerEvent::Started,this,&AUrbanWalker::RestorePhoto);
+    Enhanced->BindAction(Action(EKeys::Home),ETriggerEvent::Started,this,&AUrbanWalker::Recover);
     Enhanced->BindAction(Action(EKeys::MouseX,EInputActionValueType::Axis1D),ETriggerEvent::Triggered,this,&AUrbanWalker::Turn);
     Enhanced->BindAction(Action(EKeys::MouseY,EInputActionValueType::Axis1D),ETriggerEvent::Triggered,this,&AUrbanWalker::Look);
     Enhanced->BindAction(Action(EKeys::P),ETriggerEvent::Started,this,&AUrbanWalker::Freeze);
@@ -96,8 +139,6 @@ void AUrbanWalker::SetupPlayerInputComponent(UInputComponent* Input)
         EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine,EKeys::Zero};
     for (uint8 I=0; I<UE_ARRAY_COUNT(Modes); ++I)
         Enhanced->BindAction(Action(Modes[I]),ETriggerEvent::Started,this,&AUrbanWalker::SwitchKey,I);
-    Enhanced->BindAction(Action(EKeys::E),ETriggerEvent::Triggered,this,&AUrbanWalker::Rise);
-    Enhanced->BindAction(Action(EKeys::Q),ETriggerEvent::Triggered,this,&AUrbanWalker::Descend);
     Enhanced->BindAction(Action(EKeys::Tab),ETriggerEvent::Started,this,&AUrbanWalker::NextTarget);
     InputSystem->AddMappingContext(Mapping,0);
     UE_LOG(LogUrbanX,Display,TEXT("Walker ready at %s"),*GetActorLocation().ToString());

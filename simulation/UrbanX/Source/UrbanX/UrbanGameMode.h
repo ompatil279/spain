@@ -46,6 +46,7 @@ private:
     FRotator LensRotation = FRotator::ZeroRotator;
     FVector Travel = FVector::ZeroVector;
     float Fov = 90;
+    float PhotoFov = 90;
     float Sensitivity = 1;
     bool bInvert = false;
     bool bComfort = false;
@@ -60,6 +61,12 @@ private:
     void CycleView();
     void SwitchKey(uint8 Index) { SwitchView(Index); }
     void NextTarget();
+    void StickInput(const FInputActionValue& Value,uint8 Axis);
+    void SavePhoto();
+    void RestorePhoto();
+    void Recover();
+    FVector LastSafe = FVector::ZeroVector;
+    bool bHasSafeGround = false;
     void Forward();
     void Back();
     void Left();

@@ -1,4 +1,8 @@
 #include "UrbanGameMode.h"
+#include "ShotFile.hpp"
+#include "InputActionValue.h"
+#include "Components/CapsuleComponent.h"
+#include "Misc/ConfigCacheIni.h"
 #include "UrbanCapture.h"
 #include "UrbanPedestrian.h"
 #include "UrbanTraffic.h"
@@ -150,6 +154,13 @@ void AUrbanWalker::Aim(float Horizontal,float Vertical)
 void AUrbanWalker::Tick(float Seconds)
 {
     Super::Tick(Seconds);
+    if (GetCharacterMovement()->IsMovingOnGround() && !GetWorld()->OverlapBlockingTestByChannel(
+        GetActorLocation(),FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(GetCapsuleComponent()->GetScaledCapsuleRadius(),GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),
+        FCollisionQueryParams(NAME_None,false,this)))
+    {
+        LastSafe=GetActorLocation();
+        bHasSafeGround=true;
+    }
     const View Mode=View(ViewIndex);
     if (Mode==View::Chase && IsValid(Avatar))
     {
@@ -182,7 +193,7 @@ void AUrbanWalker::CalcCamera(float Seconds,FMinimalViewInfo& Out)
 {
     Super::CalcCamera(Seconds,Out);
     const View Mode=View(ViewIndex);
-    Out.FOV=Fov;
+    Out.FOV=Mode==View::Photo ? PhotoFov : Fov;
     if (Mode==View::Walk || Mode==View::Sequence) return;
     if (Mode==View::Chase || UrbanX::follows(Mode))
     {
@@ -201,4 +212,51 @@ void AUrbanWalker::CalcCamera(float Seconds,FMinimalViewInfo& Out)
     }
     Out.Location=Lens;
     Out.Rotation=LensRotation;
+}
+
+void AUrbanWalker::StickInput(const FInputActionValue& Value,uint8 Axis)
+{
+    const float Amount=static_cast<float>(UrbanX::stick(Value.Get<float>()));
+    if (Axis==0) Move(FVector::RightVector*Amount);
+    if (Axis==1) Move(FVector::ForwardVector*Amount);
+    const float Angle=Amount*100.f*GetWorld()->GetDeltaSeconds();
+    if (Axis==2) Aim(Angle,0);
+    if (Axis==3) Aim(0,Angle);
+}
+
+void AUrbanWalker::SavePhoto()
+{
+    if (ViewIndex!=uint8(View::Photo)) return;
+    const auto Data=UrbanX::saveShot({Lens.X,Lens.Y,Lens.Z,LensRotation.Pitch,LensRotation.Yaw,PhotoFov});
+    if (Data.empty()) return;
+    GConfig->SetString(TEXT("UrbanX.Photo"),TEXT("Pilot"),UTF8_TO_TCHAR(Data.c_str()),GGameUserSettingsIni);
+    GConfig->Flush(false,GGameUserSettingsIni);
+}
+
+void AUrbanWalker::RestorePhoto()
+{
+    FString Data;
+    UrbanX::Shot Shot{};
+    if (!GConfig->GetString(TEXT("UrbanX.Photo"),TEXT("Pilot"),Data,GGameUserSettingsIni)
+        || !UrbanX::loadShot(TCHAR_TO_UTF8(*Data),Shot)) return;
+    const FVector Position(Shot.north,Shot.east,Shot.up);
+    if (GetWorld()->OverlapBlockingTestByChannel(Position,FQuat::Identity,ECC_Camera,
+        FCollisionShape::MakeSphere(12),FCollisionQueryParams(NAME_None,false,this))) return;
+    if (!SwitchView(uint8(View::Photo))) return;
+    Lens=Position;
+    LensRotation=FRotator(Shot.pitch,Shot.yaw,0);
+    PhotoFov=static_cast<float>(Shot.fov);
+}
+
+void AUrbanWalker::Recover()
+{
+    if (Capture->Recording() || !bHasSafeGround || !SwitchView(0)) return;
+    const FCollisionQueryParams Params(NAME_None,false,this);
+    FHitResult Floor;
+    if (GetWorld()->OverlapBlockingTestByChannel(LastSafe,FQuat::Identity,ECC_Pawn,
+        FCollisionShape::MakeCapsule(GetCapsuleComponent()->GetScaledCapsuleRadius(),GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),Params) ||
+        !GetWorld()->LineTraceSingleByChannel(Floor,LastSafe,LastSafe-FVector(0,0,110),ECC_Pawn,Params)
+        || !GetCharacterMovement()->IsWalkable(Floor)) return;
+    if (TeleportTo(LastSafe,GetActorRotation(),false,false))
+        GetCharacterMovement()->StopMovementImmediately();
 }
