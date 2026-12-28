@@ -54,3 +54,23 @@ jobs:
           node-version: '24'
       - run: npm ci --prefix database --ignore-scripts
       - run: node database/check.mjs
+  control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m backend.bootstrap
+          docker compose config --quiet
+          docker compose up --build --wait db api
+          curl --fail http://127.0.0.1:8021/health
+          docker compose run --rm --no-deps --user 0 -e CONTROL_TEST=disposable api sh -ec '
+            pip install --target=/tmp/tests httpx==0.29.0
+            export OPERATOR_TOKEN=$(cat /run/secrets/operator) VIEWER_TOKEN=$(cat /run/secrets/viewer)
+            PYTHONPATH=/tmp/tests python -m unittest backend.test_control -v
+          '
+      - if: always()
+        run: docker compose down -v

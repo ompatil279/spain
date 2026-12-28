@@ -1,0 +1,62 @@
+name: urbanx
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_DB: urbanx
+      POSTGRES_USER: urbanx
+      POSTGRES_PASSWORD_FILE: /run/secrets/database
+    secrets: [database]
+    volumes:
+      - control:/var/lib/postgresql/data
+      - ./database/001.sql:/docker-entrypoint-initdb.d/20-city.sql:ro
+      - ./database/002.sql:/docker-entrypoint-initdb.d/21-control.sql:ro
+      - ./database/003.sql:/docker-entrypoint-initdb.d/22-camera.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U urbanx -d urbanx -c 'select id from control.camera limit 0' >/dev/null"]
+      interval: 5s
+      retries: 20
+      timeout: 4s
+  api:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:8021:8000"]
+    environment:
+      DB_PASSWORD_FILE: /run/secrets/database
+      OPERATOR_TOKEN_FILE: /run/secrets/operator
+      VIEWER_TOKEN_FILE: /run/secrets/viewer
+    secrets: [database, operator, viewer]
+    mem_limit: 512m
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health',timeout=3)"]
+      interval: 5s
+      retries: 10
+      timeout: 4s
+  worker:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    command: [python, -m, backend.worker]
+    depends_on:
+      db: {condition: service_healthy}
+    volumes:
+      - ${NETWORK_DIR:-./geospatial/cache/traffic10}:/network:ro
+    environment:
+      DB_PASSWORD_FILE: /run/secrets/database
+    secrets: [database]
+    mem_limit: 1g
+    cpus: 2
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; assert os.path.isfile('/network/eix.net.xml') and time.time()-os.stat('/tmp/worker-heartbeat').st_mtime<45"]
+      interval: 10s
+      retries: 3
+      timeout: 4s
+volumes:
+  control:
+secrets:
+  database: {file: ./secrets/database}
+  viewer: {file: ./secrets/viewer}
+  operator: {file: ./secrets/operator}
