@@ -169,10 +169,10 @@ export default function MapView({
           <path
             key={l.id}
             d={path(l.points)}
-            stroke={high ? "#96540e" : "#b1b8bb"}
+            stroke={high ? "#e6c694" : "#b1b8bb"}
             fill="none"
             strokeWidth={2.55}
-            strokeDasharray={high ? "4 1" : undefined}
+            strokeDasharray={high ? "1 0.65" : undefined}
           />
         ))}
         <path

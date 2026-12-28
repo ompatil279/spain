@@ -157,7 +157,7 @@ export default function Console() {
         if (!mounted) return;
         const msg = (e as Error).message;
         if (/token|denied/i.test(msg)) {
-          login("");
+          logout();
           fail(msg);
           return;
         }
@@ -626,7 +626,7 @@ export default function Console() {
           <>
             <p>
               Compare baseline and restricted traffic at Aragó × Girona. The
-              timeline replays seconds 6–65. A dashed road marks an approach
+              timeline replays seconds 6–65. A striped road marks an approach
               queue of 25 m or longer. Orange vehicles are stopped.
             </p>
             <button className="primary" onClick={() => open(2)}>
