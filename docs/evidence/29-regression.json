@@ -1,0 +1,59 @@
+{
+  "features": "421702fe7cc77389682cdf53c9f1e0d1769343cd44e006b510ea1785d67bc93c",
+  "counts": {
+    "bounds": 10,
+    "buildings": 3402,
+    "controls": 523,
+    "links": 941,
+    "trees": 1038
+  },
+  "image_median_m": 0.25,
+  "survey": "blocked",
+  "network": "b99d044bc992b2d55bf39c19e84e0dda4f8d10ff6ca0cc9911a226cd44e50c82",
+  "protected_chunks": 4,
+  "pairs": 5,
+  "spread": {
+    "completion": {
+      "n": 5,
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    "median_time_s": {
+      "n": 5,
+      "mean": 1.77,
+      "low": 0.05,
+      "high": 3.325
+    },
+    "queue_p95_m": {
+      "n": 5,
+      "mean": 5.0852,
+      "low": 4.32,
+      "high": 7.001
+    },
+    "mean_wait_s": {
+      "n": 5,
+      "mean": 0.1416668,
+      "low": 0.083333,
+      "high": 0.229167
+    },
+    "boundary_spill_samples": {
+      "n": 5,
+      "mean": 0,
+      "low": 0,
+      "high": 0
+    }
+  },
+  "signals": {
+    "fixed": "passed fixture",
+    "responsive": "passed fixture",
+    "ppo": "reject"
+  },
+  "signal_runs": 90,
+  "forecast_windows": 9,
+  "scenario_rank": [
+    2,
+    1,
+    0
+  ]
+}
