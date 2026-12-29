@@ -16,6 +16,8 @@
 #include "Misc/Paths.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Replay.hpp"
+#include "DetailBands.hpp"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "Plaza.hpp"
 
 struct FUrbanClips : UrbanX::Replay
@@ -116,19 +118,28 @@ void AUrbanTraffic::BeginPlay()
     const FString PlazaPath = FPaths::ProjectContentDir()/TEXT("UrbanXData/Plaza.uxpeople");
     Load->Pending = Async(EAsyncExecution::ThreadPool,[Root,Protected,PlazaPath]() -> TUniquePtr<FUrbanClips>
     {
+        TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_ReplayLoad);
         auto Clip = MakeUnique<FUrbanClips>();
         for (int32 I=0; I<(Protected ? 4 : 5); ++I)
         {
             const FString Path = Root/FString::Printf(TEXT("%d.uxtraffic"),I);
             TArray<uint8> Bytes;
-            if (!FFileHelper::LoadFileToArray(Bytes,*Path) || Bytes.IsEmpty() ||
-                !Clip->append(std::string_view(reinterpret_cast<const char*>(Bytes.GetData()),Bytes.Num())))
+            {
+                TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_ReadTraffic);
+                if (!FFileHelper::LoadFileToArray(Bytes,*Path) || Bytes.IsEmpty()) return nullptr;
+            }
+            TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_DecodeTraffic);
+            if (!Clip->append(std::string_view(reinterpret_cast<const char*>(Bytes.GetData()),Bytes.Num())))
                 return nullptr;
         }
         if (Clip->size()!=(Protected ? 2196u : 2803u)) return nullptr;
         TArray<uint8> People;
-        if (!FFileHelper::LoadFileToArray(People,*PlazaPath) || People.IsEmpty() ||
-            !Clip->Plaza.load(std::string_view(reinterpret_cast<const char*>(People.GetData()),People.Num())))
+        {
+            TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_ReadPlaza);
+            if (!FFileHelper::LoadFileToArray(People,*PlazaPath) || People.IsEmpty()) return nullptr;
+        }
+        TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_DecodePlaza);
+        if (!Clip->Plaza.load(std::string_view(reinterpret_cast<const char*>(People.GetData()),People.Num())))
             return nullptr;
         return Clip;
     });
@@ -161,16 +172,27 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
             return;
         }
     }
-    const auto Frame = Load->Ready->sample(City->SimulationTick(),City->SimulationBlend());
+    const auto Frame = [&]() {
+        TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_TrafficSample);
+        return Load->Ready->sample(City->SimulationTick(),City->SimulationBlend());
+    }();
     City->SignalState = FString::Printf(TEXT("Synthetic   Arago %s   Bruc %s"),
         UTF8_TO_TCHAR(Frame.lights[0].c_str()),UTF8_TO_TCHAR(Frame.lights[1].c_str()));
     const APawn* Listener = UGameplayStatics::GetPlayerPawn(this,0);
+    for (auto& Count : City->ActorBands) Count=0;
+    City->CrowdCount=0;
+    const FVector Origin = Listener ? Listener->GetActorLocation() : FVector::ZeroVector;
+    const auto Record = [&](const FVector& Position,bool WalkingActor) {
+        ++City->ActorBands[UrbanX::detailBand(FVector::DistSquared2D(Position,Origin))];
+        if (WalkingActor) ++City->CrowdCount;
+    };
     double Nearest = 12000;
     FVector Motor=FVector::ZeroVector, Velocity=FVector::ZeroVector;
     uint32 Active = 0;
     uint32 Walking = 0;
     for (const auto& P : Frame.actors)
     {
+        TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_TrafficActor);
         if (P.kind==10)
         {
             FVector Floor;
@@ -181,6 +203,7 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
             if (!Person) continue;
             Person->SetActorLocationAndRotation(Floor,FRotator(0,P.yaw,0));
             Person->Pose(P.distance,P.id);
+            Record(Floor,true);
             Walking |= 1u<<Index;
             continue;
         }
@@ -193,6 +216,7 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
         if (!Vehicle) Vehicle = GetWorld()->SpawnActor<AUrbanVehicle>();
         if (!Vehicle) continue;
         Vehicle->SetActorLocationAndRotation((Front+Rear)*.5,(Front-Rear).Rotation());
+        Record(Center,false);
         Vehicle->Display(P.kind,P.length,P.distance,P.steering,P.flags);
         if (Listener && P.kind!=5)
         {
@@ -207,9 +231,16 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
         Active |= 1u<<P.id;
     }
     StreetSound->UpdateListener(*City,Motor,Velocity,Nearest<12000);
-    const auto PlazaFrame = Load->Ready->Plaza.sample(City->SimulationTick(),City->SimulationBlend());
+    const auto PlazaFrame = [&]() {
+        TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_PlazaSample);
+        // Stress-only replays start after the previous plaza population has cleared.
+        const int64 TickIndex = City->SimulationTick();
+        return Load->Ready->Plaza.sample(City->bWetNightProfile ? TickIndex%1200 : TickIndex,
+                                         City->SimulationBlend());
+    }();
     for (const auto& P : PlazaFrame.actors)
     {
+        TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_PlazaActor);
         const int32 Index = 20+P.id;
         FVector Floor;
         if (!Support(FVector(P.north,P.east,0),Floor,true)) continue;
@@ -217,6 +248,7 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
         if (!Person) Person = GetWorld()->SpawnActor<AUrbanPedestrian>();
         if (!Person) continue;
         Person->SetActorLocationAndRotation(Floor,FRotator(0,P.yaw,0));
+        Record(Floor,true);
         Person->Pose(P.flags ? 0. : P.distance,Index);
         Walking |= 1u<<Index;
     }

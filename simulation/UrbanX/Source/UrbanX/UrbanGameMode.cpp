@@ -1,6 +1,8 @@
 #include "UrbanGameMode.h"
 #include "UrbanWorld.h"
 #include "UrbanCapture.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/LocalPlayer.h"
@@ -237,7 +239,11 @@ void AUrbanWalker::CycleWeather()
 }
 
 void AUrbanWalker::Take() { if (ViewIndex==0) Capture->Start(60); }
-void AUrbanWalker::Profile() { if (ViewIndex==0) Capture->Start(90); }
+void AUrbanWalker::Profile()
+{
+    if (ViewIndex==0)
+        Capture->Start(FParse::Param(FCommandLine::Get(),TEXT("UrbanTraversal")) ? 600 : 90);
+}
 
 void AUrbanWalker::Credits()
 {
@@ -253,6 +259,7 @@ void AUrbanWalker::Mute()
 
 void AUrbanWalker::Graphics()
 {
+    if (Capture->Recording()) return;
     if (auto* Settings = UGameUserSettings::GetGameUserSettings())
     {
         Settings->SetOverallScalabilityLevel((Settings->GetOverallScalabilityLevel()+1)%5);

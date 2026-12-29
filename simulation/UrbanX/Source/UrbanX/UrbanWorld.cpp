@@ -1,4 +1,6 @@
 #include "UrbanWorld.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -16,6 +18,8 @@ struct FUrbanState
 void UUrbanWorld::Initialize(FSubsystemCollectionBase& Collection)
 {
     Super::Initialize(Collection);
+    bWetNightProfile = FParse::Param(FCommandLine::Get(),TEXT("UrbanWetNight"));
+    if (bWetNightProfile) DesiredWeather=4;
     State = MakeShared<FUrbanState>();
     const FString Path = FPaths::ProjectContentDir() / TEXT("UrbanXData/Eixample.uxcity");
     TArray<uint8> Bytes;

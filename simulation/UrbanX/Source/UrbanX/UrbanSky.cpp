@@ -64,7 +64,7 @@ void AUrbanSky::Tick(float DeltaSeconds)
     City->RainFraction = Conditions.rain/18.;
     City->WindMps = Conditions.wind;
     constexpr int32 Offsets[] = {0,390,825};
-    const FDateTime Now = StartUTC+FTimespan::FromMinutes(Offsets[City->ViewTime])+FTimespan::FromSeconds(Step*.05);
+    const FDateTime Now = StartUTC+FTimespan::FromMinutes(City->bWetNightProfile ? 990 : Offsets[City->ViewTime])+FTimespan::FromSeconds(Step*.05);
     const auto Light = UrbanX::sun(Now.GetDayOfYear(),FDateTime::IsLeapYear(Now.GetYear()),Now.GetTimeOfDay().GetTotalHours());
     if (!Light) return;
     const double Elevation = Light->altitude;

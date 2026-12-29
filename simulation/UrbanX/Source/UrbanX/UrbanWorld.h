@@ -23,6 +23,9 @@ public:
     void SkipSeconds(int32 Delta);
     FString SignalState;
     FString WeatherState;
+    int32 ActorBands[5] = {};
+    int32 CrowdCount = 0;
+    bool bWetNightProfile = false;
     float RainFraction = 0;
     float WindMps = 0;
     bool bCredits = false;
