@@ -37,3 +37,23 @@ class Release(unittest.TestCase):
             with listing.open("a") as f:
                 f.write(rows[0].upper()+"\n")
             self.assertRaisesRegex(ValueError, "ambiguous", inventory, root, listing, revision)
+
+    def test_archive_rejects_changed_content(self):
+        from zipfile import ZipFile
+        from release.bundle import FILES, verify
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"bad.zip"
+            with ZipFile(path, "w") as z:
+                for name in FILES:
+                    z.writestr(name, "changed")
+                z.writestr("README.md", "test")
+                z.writestr("SHA256.json", "{}")
+            self.assertRaisesRegex(ValueError, "checksum", verify, path)
+
+    def test_unpinned_source_leaves_no_output(self):
+        from release.acquire import stage
+        with TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            (cache/"core.osm").write_text("changed")
+            self.assertRaisesRegex(ValueError, "revision", stage, cache, cache/"staged")
+            self.assertFalse((cache/"staged").exists())
