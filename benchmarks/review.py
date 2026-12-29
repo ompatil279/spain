@@ -7,12 +7,13 @@ import json
 import hashlib
 
 
-def read(path, seconds):
+def read(path, seconds, resolution=None):
     with path.open(encoding='utf-8-sig',newline='') as stream:
         frames = [{k:float(v) for k,v in row.items()} for row in csv.DictReader(stream)]
     if not frames or frames[-1]['elapsed_s']<seconds or 'interrupted' in path.name:
         raise ValueError('incomplete capture')
     total = 0
+    drift = 0.0
     times = []
     points = []
     previous = None
@@ -23,10 +24,11 @@ def read(path, seconds):
             raise ValueError('clock changed')
         if row['view']!=frames[0]['view'] or row['weather']!=frames[0]['weather']:
             raise ValueError('scenario switched')
-        if seconds==90 and (row['width'],row['height'])!=(1920,1080):
+        if (resolution or seconds==90) and (row['width'],row['height'])!=(resolution or (1920,1080)):
             raise ValueError('resolution mismatch')
         t = row['elapsed_s']
-        if abs((row['tick']-frames[0]['tick'])*.05-(t-frames[0]['elapsed_s']))>.25:
+        drift=max(drift,abs((row['tick']-frames[0]['tick'])*.05-(t-frames[0]['elapsed_s'])))
+        if drift>.25 or row['tick']<0 or not row['tick'].is_integer() or (previous and row['tick']<previous['tick']):
             raise ValueError('pause, seek or drift')
         delta=t-(previous['elapsed_s'] if previous else 0)
         if delta<=0 or abs(delta*1000-row['frame_ms'])>.01:
@@ -43,8 +45,10 @@ def read(path, seconds):
         times.append(row['frame_ms'])
     if total<seconds*.4 or len(points)<seconds+1:
         raise ValueError('insufficient movement or cadence')
-    p95=sorted(times)[ceil(.95*len(times))-1]
-    return dict(count=len(times),distance_m=round(total,2),p95_ms=p95,over_50ms=sum(v>50 for v in times),
+    ordered=sorted(times)
+    p50,p95,p99=(ordered[ceil(q*len(times))-1] for q in (.5,.95,.99))
+    return dict(count=len(times),p50_ms=p50,p99_ms=p99,max_drift_s=round(drift,6),
+                distance_m=round(total,2),p95_ms=p95,over_50ms=sum(v>50 for v in times),
                 worst_ms=max(times),peak_process_ram_bytes=max(r['ram_bytes'] for r in frames),
                 scenario=[frames[0]['view'],frames[0]['weather']],position_samples=points,
                 digest=hashlib.sha256(path.read_bytes()).hexdigest())
