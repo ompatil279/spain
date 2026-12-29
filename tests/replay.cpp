@@ -1,3 +1,4 @@
+#include "../simulation/core/DetailBands.hpp"
 #include "../simulation/core/Plaza.hpp"
 #include "../simulation/core/Replay.hpp"
 #include <cassert>
@@ -6,6 +7,12 @@
 
 int main() {
     using namespace UrbanX;
+    unsigned band=0;
+    for (double d:{3000.,10000.,30000.,100000.}) {
+        assert(detailBand(d*d-1)==band);
+        ++band;
+        assert(detailBand(d*d)==band);
+    }
     assert(shortTurn(359,1)==2 && shortTurn(1,359)==-2);
     Replay r;
     for (int i=0;i<5;++i) {
