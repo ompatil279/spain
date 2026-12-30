@@ -193,3 +193,9 @@ BLOCKED • No Windows SDK, UE 5.6, GPU or Docker here. The ZIP contains review 
 PASS • [Decision, commands, queue and cost](decisions/030-expansion.md) and [GIS screenshot](evidence/URBANX-Step-30.png). The audited Step 04 import supports a 436.12 m footway trace to Passeig de Gràcia across ten cells. C++ and Python agreed on 22 transitions out and back. All 13 reloads matched. Three rebuilds matched byte for byte. Madrid fixture, disconnected sinks and failure isolation passed. All 122 Python tests, seven existing C++ suites, the corridor probe and 53 review payload checks passed.
 
 BLOCKED • The pilot remains unchanged. No UE 5.6 Windows GPU run, live streaming proof, ground tie, complete western coverage or accepted production labour log. Keep Steps 18 and 29 on hold. Next run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` on Windows and gather both street-level takes and the unscripted return before activating any neighbour.
+
+## 31 • 30 December 2026 • Pilot continuation after the prompt book
+
+PASS • [Shop controls, tests and limitations](decisions/031-shops.md). Added simulation-clock café and book orders, tagged counters, upgraded interiors, Catalan prompts and a UE smoke check. All 124 Python tests, eight portable C++ suites and 53 payload checks passed. The shop suite also passed with undefined-behaviour sanitization. Offline collision checks cover the authored furniture and both counter approaches. Blender previews show the [café](evidence/URBANX-Cafe-31.jpg) and [bookshop](evidence/URBANX-Books-31.jpg).
+
+BLOCKED • Windows UE 5.6 build and GPU unavailable. The new UE automation, player interaction, frame costs and live visual gates remain untested. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` on the configured Windows machine. Verify the two shops and the free detour before recording morning and wet dusk. Keep release and expansion on hold.

@@ -56,3 +56,29 @@ class CornerTests(unittest.TestCase):
                 self.assertAlmostEqual(t['yaw'], -1.8646, delta=.01)
             with self.assertRaises(FileExistsError):
                 patch(ROOT/'Grey',output)
+
+    def test_walk_to_both_counters_and_return(self):
+        from shapely.geometry import LineString, box
+        data = config()
+        pitch = dist(*data['edge'])/data['bays']
+        parts = generate(data)
+        for bay,group in ((0,'cafe'),(4,'books')):
+            counter, = [p for p in parts if p.group == group]
+            x,y,z = counter.center
+            floor = z-counter.size[2]/2
+            door = bay*pitch+.84
+            # Sweep the 34 cm capsule footprint from the street, turn inside,
+            # then stop at the same 1.2 m station as the UE smoke probe.
+            approach = LineString([(door,-.8),(door,1.45),(x,y-1.2)])
+            sweep = approach.buffer(.34)
+            sight = LineString([(x,y-1.2),(x,y)])
+            for p in parts:
+                if not p.solid:
+                    continue
+                u,v,w = p.center
+                a,b,h = (m/2 for m in p.size)
+                bounds = box(u-a,v-b,u+a,v+b)
+                if w+h > floor+.001 and w-h < floor+1.92:
+                    self.assertFalse(sweep.intersects(bounds),p)
+                if w-h < floor+.76 < w+h:
+                    self.assertEqual(sight.intersects(bounds),p==counter,p)
