@@ -1,6 +1,9 @@
 #include "UrbanGameMode.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "UrbanWorld.h"
+#include "UrbanGreyTile.h"
+#include "EngineUtils.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "UrbanPedestrian.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -60,6 +63,42 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
         TestFalse(TEXT("Destroyed target invalidated"),Walker->PersonTarget.IsValid());
         City->ResetClock();
         TestTrue(TEXT("Reset"),!City->IsFrozen() && City->SimulationTick()==0);
+        TestTrue(TEXT("No remote order at spawn"),Walker->ShopPrompt(true).IsEmpty());
+        if (!TActorIterator<AUrbanGreyTile>(World)) return true; // Legacy line-only map.
+        TSet<FName> Found;
+        const int32 SavedMinute=City->ShopMinute;
+        City->ShopMinute=600;
+        for (TActorIterator<AUrbanGreyTile> It(World); It; ++It)
+        {
+            TInlineComponentArray<UInstancedStaticMeshComponent*> Meshes;
+            It->GetComponents(Meshes);
+            for (auto* Mesh : Meshes)
+            {
+                for (const FName Tag : Mesh->ComponentTags)
+                {
+                    if (Tag!=FName(TEXT("cafe_counter")) && Tag!=FName(TEXT("books_counter"))) continue;
+                    TestFalse(TEXT("Unique service counter"),Found.Contains(Tag));
+                    Found.Add(Tag);
+                    FTransform Pose;
+                    if (!TestTrue(TEXT("Counter transform"),Mesh->GetInstanceTransform(0,Pose,true))) continue;
+                    const FVector Target=Pose.GetLocation()+FVector(0,0,27);
+                    const FVector Front=Target+Pose.GetUnitAxis(EAxis::Y)*120;
+                    FHitResult Hit;
+                    World->LineTraceSingleByChannel(Hit,Front,Target,ECC_Visibility);
+                    TestTrue(TEXT("Unobstructed counter"),Hit.GetComponent()==Mesh);
+                    TestTrue(TEXT("Order placed"),City->ShopInteraction(Tag,true).Contains(TEXT("Preparant")));
+                }
+            }
+        }
+        TestEqual(TEXT("Two shops loaded"),Found.Num(),2);
+        City->SkipSeconds(7);
+        for (const FName Tag : Found)
+        {
+            TestTrue(TEXT("Pickup offered"),City->ShopInteraction(Tag,false).Contains(TEXT("Recull")));
+            TestTrue(TEXT("Pickup confirmed"),City->ShopInteraction(Tag,true).Contains(TEXT("recollit")));
+        }
+        City->ShopMinute=SavedMinute;
+        City->ResetClock();
         return true;
     }
     AddError(TEXT("Start the Pilot map with -game"));

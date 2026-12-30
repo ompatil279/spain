@@ -3,6 +3,7 @@
 #include "City.hpp"
 #include "InputActionValue.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Misc/ConfigCacheIni.h"
 #include "UrbanCapture.h"
 #include "UrbanPedestrian.h"
@@ -308,7 +309,11 @@ FString AUrbanWalker::ViewNotice() const
 
 void AUrbanWalker::PlacePin()
 {
-    if (ViewIndex!=uint8(View::Planner)) return;
+    if (ViewIndex!=uint8(View::Planner))
+    {
+        ShopPrompt(true);
+        return;
+    }
     Pin=Lens;
     bPinned=true;
 }
@@ -320,4 +325,26 @@ FString AUrbanWalker::PlanningReadout() const
         FString(TEXT("Enter to measure"));
     return FString::Printf(TEXT("Grid north up   |   EPSG:25831   E %.2f   N %.2f   |   %s"),
         UrbanX::OriginEast+Lens.Y/100.,UrbanX::OriginNorth+Lens.X/100.,*Measure);
+}
+
+FString AUrbanWalker::ShopPrompt(bool bUse) const
+{
+    if (!UrbanX::walking(UrbanX::View(ViewIndex)) || !GetCharacterMovement()->IsMovingOnGround()
+        || Capture->Recording()) return {};
+    auto* City = GetWorld()->GetSubsystem<UUrbanWorld>();
+    if (!City || City->bCredits) return {};
+
+    // Use the grounded pawn's bearing and a waist-height ray. A detached
+    // camera, a wall or a closed window must never provide a remote pickup.
+    const FVector Start = GetActorLocation()-FVector(0,0,20);
+    const FVector End = Start+FRotator(0,GetControlRotation().Yaw,0).Vector()*145;
+    FHitResult Hit;
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(UrbanShop),false,this);
+    if (!GetWorld()->LineTraceSingleByChannel(Hit,Start,End,ECC_Visibility,Query)) return {};
+    const auto* Component = Hit.GetComponent();
+    if (!Component) return {};
+    for (const FName Tag : Component->ComponentTags)
+        if (Tag==FName(TEXT("cafe_counter")) || Tag==FName(TEXT("books_counter")))
+            return City->ShopInteraction(Tag,bUse);
+    return {};
 }

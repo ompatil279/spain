@@ -65,6 +65,8 @@ void AUrbanSky::Tick(float DeltaSeconds)
     City->WindMps = Conditions.wind;
     constexpr int32 Offsets[] = {0,390,825};
     const FDateTime Now = StartUTC+FTimespan::FromMinutes(City->bWetNightProfile ? 990 : Offsets[City->ViewTime])+FTimespan::FromSeconds(Step*.05);
+    // Fixed CEST offset for the June pilot, following the active lighting profile.
+    City->ShopMinute = ((Now.GetHour()+2)%24)*60 + Now.GetMinute();
     const auto Light = UrbanX::sun(Now.GetDayOfYear(),FDateTime::IsLeapYear(Now.GetYear()),Now.GetTimeOfDay().GetTotalHours());
     if (!Light) return;
     const double Elevation = Light->altitude;

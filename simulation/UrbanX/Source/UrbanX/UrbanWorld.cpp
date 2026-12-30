@@ -6,12 +6,14 @@
 #include "Misc/Paths.h"
 #include "City.hpp"
 #include "SimulationClock.hpp"
+#include "Shop.hpp"
 
 DEFINE_LOG_CATEGORY(LogUrbanX);
 
 struct FUrbanState
 {
     UrbanX::SimulationClock Clock;
+    UrbanX::Shops Shops;
     std::vector<UrbanX::Segment> Lines;
 };
 
@@ -73,6 +75,7 @@ void UUrbanWorld::ResetClock()
 {
     if (!State) return;
     State->Clock.reset();
+    State->Shops = UrbanX::Shops{};
 }
 
 void UUrbanWorld::AddLines(UInstancedStaticMeshComponent& Mesh,int32 East,int32 North,bool Buildings) const
@@ -97,5 +100,29 @@ void UUrbanWorld::ChangeSpeed(double Factor)
 }
 void UUrbanWorld::SkipSeconds(int32 Delta)
 {
-    if (State) State->Clock.seek(FMath::Max<int64>(0,SimulationTick()+int64(Delta)*20));
+    if (State && State->Clock.seek(FMath::Max<int64>(0,SimulationTick()+int64(Delta)*20)))
+        State->Shops.rewind(SimulationTick());
+}
+
+FString UUrbanWorld::ShopInteraction(FName CounterTag, bool bUse)
+{
+    using UrbanX::Counter;
+    using UrbanX::Service;
+    if (!HasCity() || ShopMinute<0) return {};
+    const bool bCafe = CounterTag==FName(TEXT("cafe_counter"));
+    if (!bCafe && CounterTag!=FName(TEXT("books_counter"))) return {};
+    const Counter Shop = bCafe ? Counter::Cafe : Counter::Books;
+    const int64 TickIndex = SimulationTick();
+    if (bUse) State->Shops.use(Shop,TickIndex,ShopMinute,IsFrozen());
+    const auto Phase = State->Shops.status(Shop,TickIndex,ShopMinute);
+    if (Phase==Service::Closed)
+        return bCafe ? TEXT("Cafè del Xamfrà   /   Tancat   07–20 h") : TEXT("Llibres de Barri   /   Tancat   09–20 h");
+    if (Phase==Service::Collected)
+        return bCafe ? TEXT("Cafè recollit. Bon profit!") : TEXT("Llibre recollit. Bona lectura!");
+    if (IsFrozen()) return TEXT("P   /   Reprèn la simulació");
+    if (Phase==Service::Preparing)
+        return bCafe ? TEXT("Preparant el cafè…") : TEXT("Preparant el llibre…");
+    if (Phase==Service::Ready)
+        return bCafe ? TEXT("Enter / A   Recull el cafè") : TEXT("Enter / A   Recull el llibre");
+    return bCafe ? TEXT("Enter / A   Demana un cafè") : TEXT("Enter / A   Reserva un llibre");
 }

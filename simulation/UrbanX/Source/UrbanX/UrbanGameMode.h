@@ -38,6 +38,7 @@ public:
     FString ViewNotice() const;
     FString PlanningReadout() const;
     void PlacePin();
+    FString ShopPrompt(bool bUse) const;
     virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 private:

@@ -187,6 +187,15 @@ void AUrbanHUD::DrawHUD()
     }
     const auto* Walker = Cast<AUrbanWalker>(Pawn);
     if (!Walker) return;
+    const FString Shop=Walker->ShopPrompt(false);
+    if (!Shop.IsEmpty())
+    {
+        int32 Width=0, Height=0;
+        if (auto* PC=GetOwningPlayerController()) PC->GetViewportSize(Width,Height);
+        const float Left=FMath::Max(0.f,Width*.5f-200.f);
+        DrawRect(FLinearColor(.025f,.065f,.07f,.94f),Left,Height-88,400,42);
+        DrawText(Shop,FLinearColor::White,Left+16,Height-75);
+    }
     const FString Message=Walker->ViewNotice();
     if (!Message.IsEmpty())
     {

@@ -21,6 +21,8 @@ public:
     double Speed() const;
     void ChangeSpeed(double Factor);
     void SkipSeconds(int32 Delta);
+    int32 ShopMinute = -1;
+    FString ShopInteraction(FName CounterTag, bool bUse);
     FString SignalState;
     FString WeatherState;
     int32 ActorBands[5] = {};
