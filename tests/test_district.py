@@ -47,3 +47,33 @@ class DistrictTest(unittest.TestCase):
                 path.write_text(json.dumps(data))
                 with self.assertRaises(ValueError):
                     Package.read(path)
+
+    def test_footways_must_share_nodes(self):
+        from districts.corridor import route
+        city = self.city
+        nodes = {k:{"en":city.origin} for k in ("fixture.a","fixture.b","x","y")}
+        nodes["first"] = {"tags":{"highway":"footway"},"refs":["fixture.a","x"]}
+        nodes["second"] = {"tags":{"highway":"footway"},"refs":["y","fixture.b"]}
+        with self.assertRaises(ValueError):
+            route(city,nodes)
+        nodes["second"]["refs"][0] = "x"
+        self.assertEqual(len(route(city,nodes)),3)
+        nodes["second"]["tags"]["access"] = "private"
+        with self.assertRaises(ValueError):
+            route(city,nodes)
+
+    def test_disk_handoff(self):
+        from districts.verify import verify
+        with tempfile.TemporaryDirectory() as td:
+            folder = Path(td)
+            cells = [(-5,-5),(-6,-5),(-7,-5),(-8,-5)]
+            visits = cells + cells[-2::-1]
+            (folder/"review.json").write_text(json.dumps({"cells":cells}))
+            for i,j in cells:
+                (folder/f"{i}_{j}.json").write_text('{"links":[1],"buildings":[],"trees":[]}')
+            self.assertEqual(verify(folder,visits)["reloads"],2)
+            with self.assertRaisesRegex(ValueError,"diverged"):
+                verify(folder,visits[:-1])
+            (folder/"-7_-5.json").write_text('{}')
+            with self.assertRaisesRegex(ValueError,"incomplete"):
+                verify(folder,visits)
