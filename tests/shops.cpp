@@ -33,6 +33,36 @@ int main() {
     shops.rewind(0);
     assert(shops.status(books,500,540)==Service::Available);
     assert(shops.status(cafe,0,450)==Service::Preparing);
+    Shops multiple;
+    assert(multiple.use(cafe,0,520,false));
+    assert(multiple.use(cafe,120,520,false));
+    assert(multiple.completed(cafe,120)==1);
+    assert(!multiple.use(cafe,719,520,false));
+    assert(multiple.status(cafe,720,520)==Service::Available);
+    assert(multiple.use(cafe,720,520,false));
+    assert(multiple.use(cafe,840,520,false));
+    assert(multiple.completed(cafe,840)==2);
+    assert(!multiple.use(cafe,700,520,false));
+    multiple.rewind(750);
+    assert(multiple.completed(cafe,840)==1 && multiple.status(cafe,750,520)==Service::Preparing);
+    multiple.rewind(600);
+    assert(multiple.status(cafe,600,520)==Service::Collected);
+    assert(multiple.status(cafe,720,1200)==Service::Closed);
+    assert(multiple.use(cafe,900,520,false));
+    assert(multiple.use(cafe,1020,520,false));
+    assert(multiple.completed(cafe,1020)==2);
+    Shops bounded;
+    for (unsigned i=0;i<Shops::maxOrders;++i) {
+        const auto tick=std::int64_t(i)*640;
+        assert(bounded.use(books,tick,600,false));
+        assert(bounded.use(books,tick+40,600,false));
+    }
+    assert(bounded.completed(books,100000)==Shops::maxOrders);
+    assert(!bounded.use(books,100000,600,false));
+    assert(bounded.status(books,640,600)==Service::Preparing);
+    bounded.rewind(20);
+    assert(bounded.completed(books,100000)==0);
+    assert(bounded.use(books,40,600,false));
     shops=Shops{};
     assert(shops.status(cafe,0,450)==Service::Available);
 }
