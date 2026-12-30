@@ -40,6 +40,7 @@ for slot,items in groups.items():
 for label in ('cafe','books'):
     counter,=[p for p in parts if p.group==label]
     x,y,z=counter.center
+    x+=-.55 if label=='cafe' else 0
     floor=z-counter.size[2]/2
     skin=scene.material(label+' skin',(.43,.26,.17))
     jacket=scene.material(label+' uniform',(.17,.34,.41) if label=='cafe' else (.64,.29,.08))
@@ -62,5 +63,5 @@ for label in ('cafe','books'):
     light.energy=115
     light.size=1.2
     light.color=(1,.76,.54)
-    if label=='cafe':
-        scene.render(sc,Path(args[1]),(x-.57,.5,floor+1.65),(x-.2,3.7,floor+1.42),24)
+    if label==args[2]:
+        scene.render(sc,Path(args[1]),(x-.60,.65,floor+1.65),(x,3.95,floor+1.32),24)

@@ -91,7 +91,7 @@ class CornerTests(unittest.TestCase):
             counter, = [p for p in parts if p.group == group]
             x,y,z = counter.center
             floor = z-counter.size[2]/2
-            staff = Point(x,y+.8).buffer(.30)
+            staff = Point(x+(-.55 if group=='cafe' else 0),y+.8).buffer(.30)
             for p in parts:
                 if not p.solid:
                     continue

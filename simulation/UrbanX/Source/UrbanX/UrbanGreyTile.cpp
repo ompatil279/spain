@@ -210,7 +210,9 @@ void AUrbanGreyTile::SpawnStaff(FName Tag,const FTransform& Counter)
     if (Staff.Contains(Tag)) return;
     // The counter transform uses the same world-space frame as AddInstances.
     const FVector Front=Counter.GetUnitAxis(EAxis::Y);
-    const FVector Foot=Counter.GetLocation()-Front*80-FVector(0,0,Counter.GetScale3D().Z*50);
+    const double Offset=Tag==FName(TEXT("cafe_counter")) ? -55. : 0.;
+    const FVector Foot=Counter.GetLocation()-Front*80+Counter.GetUnitAxis(EAxis::X)*Offset
+        -FVector(0,0,Counter.GetScale3D().Z*50);
     FActorSpawnParameters Params;
     Params.Owner=this;
     Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
