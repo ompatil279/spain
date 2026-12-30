@@ -199,3 +199,9 @@ BLOCKED • The pilot remains unchanged. No UE 5.6 Windows GPU run, live streami
 PASS • [Shop controls, tests and limitations](decisions/031-shops.md). Added simulation-clock café and book orders, tagged counters, upgraded interiors, Catalan prompts and a UE smoke check. All 124 Python tests, eight portable C++ suites and 53 payload checks passed. The shop suite also passed with undefined-behaviour sanitization. Offline collision checks cover the authored furniture and both counter approaches. Blender previews show the [café](evidence/URBANX-Cafe-31.jpg) and [bookshop](evidence/URBANX-Books-31.jpg).
 
 BLOCKED • Windows UE 5.6 build and GPU unavailable. The new UE automation, player interaction, frame costs and live visual gates remain untested. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` on the configured Windows machine. Verify the two shops and the free detour before recording morning and wet dusk. Keep release and expansion on hold.
+
+## 32 • 30 December 2026 • Shop employees and repeated service
+
+PASS • [Staff design, commands and acceptance](decisions/032-staff.md). Portable animation and history tests, shared UE/Blender skeleton, counter-owned staff actors, repeat orders, station clearance and CI coverage. All 125 Python tests, nine portable C++ suites and 53 locked payload checks passed. Sanitized staff and shop checks passed. [Café](evidence/URBANX-Cafe-Staff-32.jpg) and [bookshop](evidence/URBANX-Books-Staff-32.jpg) review renders completed. No geographic or payload changes.
+
+BLOCKED • The employees are review proxies. Skeletal art, actual handoffs, staff dialogue, Unreal compile, game interaction and GPU performance remain outstanding. Use the Windows verification sequence in the decision document before activating further districts or releasing the build.
