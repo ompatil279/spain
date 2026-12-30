@@ -47,6 +47,8 @@ def patch(folder, out):
                 if math.floor(point[1]/64) == j:
                     # Local X faces along the frontage. Local Y points out of the lot.
                     key = part.slot+('_solid' if part.solid else '')
+                    if part.group in ('cafe','books'):
+                        key = part.group+'_counter_solid'
                     tile['instances'].setdefault(key,[]).append(point+list(part.size))
             for k,text in data['shops'].items():
                 point = xyz((int(k)+.5)*length/data['bays'],-.26,max(data['ground'])+3.65)

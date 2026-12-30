@@ -48,6 +48,10 @@ class CornerTests(unittest.TestCase):
             self.assertEqual(len(tiles), 2)
             self.assertEqual(sum(len(t['signs']) for t in tiles), 2)
             self.assertEqual(sum(len(v) for t in tiles for v in t['instances'].values()), len(generate(config())))
+            for key in ('cafe_counter_solid','books_counter_solid'):
+                rows = [row for tile in tiles for row in tile['instances'].get(key,[])]
+                self.assertEqual(len(rows),1)
+                self.assertEqual(rows[0][-2:],[.66,.98])
             for t in tiles:
                 self.assertAlmostEqual(t['yaw'], -1.8646, delta=.01)
             with self.assertRaises(FileExistsError):

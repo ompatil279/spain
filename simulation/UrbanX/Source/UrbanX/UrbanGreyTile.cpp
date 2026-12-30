@@ -134,6 +134,7 @@ bool AUrbanGreyTile::BuildCorner(const TSharedPtr<FJsonObject>& Data)
     {
         FString Slot = Pair.Key;
         Slot.RemoveFromEnd(TEXT("_solid"));
+        if (Slot==TEXT("cafe_counter") || Slot==TEXT("books_counter")) Slot=TEXT("wood");
         const TArray<TSharedPtr<FJsonValue>>* Items = nullptr;
         if (!Palette.Contains(Slot) || !Pair.Value->TryGetArray(Items)) return false;
         auto& Batch = Batches.Add(Pair.Key);
@@ -164,6 +165,11 @@ bool AUrbanGreyTile::BuildCorner(const TSharedPtr<FJsonObject>& Data)
         FString Slot = Pair.Key;
         const bool Solid = Slot.RemoveFromEnd(TEXT("_solid"));
         auto* Mesh = NewObject<UInstancedStaticMeshComponent>(this);
+        if (Solid && (Slot==TEXT("cafe_counter") || Slot==TEXT("books_counter")))
+        {
+            Mesh->ComponentTags.Add(FName(*Slot));
+            Slot=TEXT("wood");
+        }
         Mesh->SetupAttachment(BoundsBox);
         Mesh->SetStaticMesh(Cube);
         Mesh->SetCollisionProfileName(Solid ? TEXT("BlockAll") : TEXT("NoCollision"));

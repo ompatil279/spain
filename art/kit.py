@@ -76,7 +76,8 @@ def generate(data):
                 add(name,'wood',x-opening/2+1.14,.08,floor+1.2,.075,.14,2.4,True)
             for j in range(4):
                 add(name,'wood',x,4.67,floor+.55+j*.42,opening-.24,.44,.05)
-            add(name,'wood',x+.4,3.15,floor+.49,opening*.5,.66,.98,True)
+            service = 'books' if b == 4 else 'cafe'
+            add(service,'wood',x+.4,3.15,floor+.49,opening*.5,.66,.98,True)
             add(name,'light',x,2.65,floor+3.17,.58,.58,.08)
             if b == 4:
                 # Book blocks are purely visual and stay behind the counter.
@@ -91,8 +92,49 @@ def generate(data):
             else:
                 add(name,'glass',x+.4,2.84,floor+1.19,opening*.48,.02,.41)
                 add(name,'stone',x+.4,3.15,floor+1.41,opening*.5,.66,.04)
-                for j in range(3):
-                    add(name,'stone',x+.15+j*.22,3.05,floor+1.49,.12,.12,.12)
+                # Authored display case, trays and espresso equipment.
+                if opening >= 2.4:
+                    for side in (-1,1):
+                        add(name,'iron',x+.4+side*.58,2.86,floor+1.19,.035,.04,.42)
+                    for j in range(3):
+                        u = x+.05+j*.35
+                        add(name,'stone',u,3.05,floor+1,.31,.32,.035)
+                        for k in (-1,1):
+                            add(name,'plaster',u+k*.07,3,floor+1.066,.12,.18,.095)
+                    for j in range(6):
+                        u = x-.85+j*.34
+                        add(name,'tile' if j%2 else 'shutter',u,4.6,floor+1.985,.24,.22,.2)
+                        add(name,'stone',u,4.48,floor+1.985,.15,.025,.09)
+                    for row in range(3):
+                        for j in range(8):
+                            u = x-.92+j*.26
+                            h = .17+.03*((row+j)%3)
+                            add(name,('wood','stone','basalt')[(j+row)%3],u,4.65,
+                                floor+.575+row*.42+h/2,.19,.21,h)
+                            add(name,'plaster',u,4.54,floor+.65+row*.42,.12,.018,.06)
+                    add(name,'basalt',x+.28,3.22,floor+1.46,.77,.37,.06)
+                    add(name,'iron',x+.28,3.35,floor+1.66,.77,.11,.35)
+                    add(name,'tile',x+.28,3.22,floor+1.84,.79,.4,.16)
+                    for side in (-1,1):
+                        u = x+.28+side*.19
+                        add(name,'iron',u,3.12,floor+1.72,.11,.11,.08)
+                        add(name,'stone',u,3.12,floor+1.55,.1,.1,.12)
+                        add(name,'light',u,3.01,floor+1.84,.055,.025,.035)
+            if opening >= 2.4:
+                for side in (-1,1):
+                    edge = x+side*(opening/2-.12)
+                    add(name,'shutter',edge,2.52,floor+.49,.04,4.62,.98)
+                    add(name,'wood',edge,2.52,floor+1,.08,4.64,.07)
+                    add(name,'stone',edge,2.52,floor+3.17,.12,4.64,.12)
+                    for k in range(12):
+                        add(name,'wood',edge, .42+k*.38,floor+.48,.07,.022,.96)
+                # Timber facing and a brass-coloured trim below the worktop.
+                for j in range(15):
+                    add(name,'tile',x+.4+(j-7)*.078,2.805,floor+.51,.039,.03,.82)
+                add(name,'stone',x+.4,2.798,floor+.94,1.23,.044,.05)
+                if b == 4:
+                    for j,slot in enumerate(('tile','shutter','wood')):
+                        add(name,slot,x+.45+j*.025,3.1,floor+1+j*.04,.24,.3,.04)
             for sign in (-1,1):
                 add(name,'curtain',x+sign*(opening/2-.18),.43,floor+2.83,.18,.12,.62)
         else:
