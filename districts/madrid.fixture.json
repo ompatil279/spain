@@ -1,0 +1,12 @@
+{
+  "id": "madrid.synthetic",
+  "version": 1,
+  "runtime": false,
+  "crs": "EPSG:25830",
+  "origin_lonlat": [-3.7038, 40.4168],
+  "layers": ["links"],
+  "assets": {"mode": "geometry-only", "vertical": "unverified"},
+  "demand": {"mode": "disabled"},
+  "streaming": {"cell_m": 32, "radius": 1, "source": "player"},
+  "acceptance": {"start": "fixture.a", "end": "fixture.b", "return": true, "target": [1,-1]}
+}
