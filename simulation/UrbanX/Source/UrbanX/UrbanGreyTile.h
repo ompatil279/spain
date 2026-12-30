@@ -6,6 +6,7 @@
 class UProceduralMeshComponent;
 class UBoxComponent;
 class UMaterialInterface;
+class AUrbanPedestrian;
 
 UCLASS()
 class URBANX_API AUrbanGreyTile : public AActor
@@ -18,7 +19,11 @@ public:
     UPROPERTY(EditAnywhere, Category="UrbanX") TMap<FString,TObjectPtr<UMaterialInterface>> Materials;
 protected:
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    virtual void Tick(float Seconds) override;
 private:
+    UPROPERTY() TMap<FName,TObjectPtr<AUrbanPedestrian>> Staff;
+    void SpawnStaff(FName Tag,const FTransform& Counter);
     bool BuildCorner(const TSharedPtr<class FJsonObject>& Data);
     UPROPERTY() TObjectPtr<class UStaticMesh> Cube;
     bool BuildTile(const FString& Path);

@@ -1,4 +1,5 @@
 #include "UrbanPedestrian.h"
+#include "ShopStaff.hpp"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -64,5 +65,30 @@ void AUrbanPedestrian::Pose(double TravelCm,int32 Id)
         const FVector Elbow = Shoulder+FVector(-12*Stride,4*S,-27);
         Segment(I+3,Shoulder,Elbow,6);
         Segment(I+4,Elbow,Elbow+FVector(9-10*Stride,0,-23),5);
+    }
+}
+
+void AUrbanPedestrian::PoseStaff(UrbanX::Counter Counter,UrbanX::Service Phase,int64 Tick,double Blend)
+{
+    const auto P = UrbanX::staffPose(Counter,Phase,Tick,Blend);
+    SetActorHiddenInGame(!P.visible);
+    if (!P.visible) return;
+    if (!bTinted) Pose(0,Counter==UrbanX::Counter::Cafe ? 1 : 2);
+    const double HipZ=87.;
+    Segment(0,FVector(0,0,92),FVector(3,0,136),16);
+    Segment(1,FVector(4,0,153),FVector(4,0,166),10);
+    Segment(2,FVector(0,-8,HipZ),FVector(0,8,HipZ),12);
+    for (int32 Side=0;Side<2;++Side)
+    {
+        const int32 I=3+Side*5;
+        const double S=Side==0 ? -1. : 1.;
+        const FVector Foot(0,10*S,7),Knee(6,9*S,47);
+        Segment(I,FVector(0,9*S,HipZ),Knee,8);
+        Segment(I+1,Knee,Foot,6);
+        Segment(I+2,Foot+FVector(-6,0,-2),Foot+FVector(12,0,-2),5);
+        const FVector Elbow(P.elbow[Side].x,P.elbow[Side].y,P.elbow[Side].z);
+        const FVector Hand(P.hand[Side].x,P.hand[Side].y,P.hand[Side].z);
+        Segment(I+3,FVector(3,18*S,135),Elbow,6);
+        Segment(I+4,Elbow,Hand,5);
     }
 }

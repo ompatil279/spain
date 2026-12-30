@@ -1,5 +1,8 @@
 #include "UrbanGreyTile.h"
 #include "UrbanWorld.h"
+#include "UrbanPedestrian.h"
+#include "ShopStaff.hpp"
+#include "Engine/World.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -14,6 +17,8 @@
 
 AUrbanGreyTile::AUrbanGreyTile()
 {
+    PrimaryActorTick.bCanEverTick=true;
+    PrimaryActorTick.bStartWithTickEnabled=false;
     BoundsBox = CreateDefaultSubobject<UBoxComponent>(TEXT("StreamingBounds"));
     SetRootComponent(BoundsBox);
     BoundsBox->SetBoxExtent(FVector(3200,3200,4000));
@@ -183,6 +188,8 @@ bool AUrbanGreyTile::BuildCorner(const TSharedPtr<FJsonObject>& Data)
         }
         Mesh->RegisterComponent();
         Mesh->AddInstances(Pair.Value,false,true,Solid);
+        if (Mesh->ComponentTags.Num()==1 && Pair.Value.Num()==1)
+            SpawnStaff(Mesh->ComponentTags[0],Pair.Value[0]);
     }
     for (const auto& Pair : Labels)
     {
@@ -196,4 +203,41 @@ bool AUrbanGreyTile::BuildCorner(const TSharedPtr<FJsonObject>& Data)
         Sign->SetWorldLocationAndRotation(Pair.Value,FRotator(0,Yaw+90,0));
     }
     return true;
+}
+
+void AUrbanGreyTile::SpawnStaff(FName Tag,const FTransform& Counter)
+{
+    if (Staff.Contains(Tag)) return;
+    // The counter transform uses the same world-space frame as AddInstances.
+    const FVector Front=Counter.GetUnitAxis(EAxis::Y);
+    const FVector Foot=Counter.GetLocation()-Front*80-FVector(0,0,Counter.GetScale3D().Z*50);
+    FActorSpawnParameters Params;
+    Params.Owner=this;
+    Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    if (auto* Employee=GetWorld()->SpawnActor<AUrbanPedestrian>(Foot,Front.Rotation(),Params))
+    {
+        Employee->SetActorHiddenInGame(true);
+        Employee->Tags.Add(TEXT("UrbanShopStaff"));
+        Staff.Add(Tag,Employee);
+        SetActorTickEnabled(true);
+    }
+}
+
+void AUrbanGreyTile::Tick(float Seconds)
+{
+    Super::Tick(Seconds);
+    auto* City=GetWorld()->GetSubsystem<UUrbanWorld>();
+    if (!City) return;
+    for (const auto& Pair : Staff)
+        if (IsValid(Pair.Value))
+            Pair.Value->PoseStaff(Pair.Key==FName(TEXT("cafe_counter")) ? UrbanX::Counter::Cafe : UrbanX::Counter::Books,
+                                  City->StaffService(Pair.Key),City->SimulationTick(),City->SimulationBlend());
+}
+
+void AUrbanGreyTile::EndPlay(const EEndPlayReason::Type Reason)
+{
+    for (const auto& Pair : Staff)
+        if (IsValid(Pair.Value)) Pair.Value->Destroy();
+    Staff.Empty();
+    Super::EndPlay(Reason);
 }

@@ -126,3 +126,14 @@ FString UUrbanWorld::ShopInteraction(FName CounterTag, bool bUse)
         return bCafe ? TEXT("Enter / A   Recull el cafè") : TEXT("Enter / A   Recull el llibre");
     return bCafe ? TEXT("Enter / A   Demana un cafè") : TEXT("Enter / A   Reserva un llibre");
 }
+
+UrbanX::Service UUrbanWorld::StaffService(FName CounterTag) const
+{
+    using UrbanX::Counter;
+    using UrbanX::Service;
+    if (!HasCity()) return Service::Closed;
+    const bool bCafe=CounterTag==FName(TEXT("cafe_counter"));
+    if (!bCafe && CounterTag!=FName(TEXT("books_counter"))) return Service::Closed;
+    if (ShopMinute<(bCafe ? 420 : 540) || ShopMinute>=1200) return Service::Closed;
+    return State->Shops.status(bCafe ? Counter::Cafe : Counter::Books,SimulationTick(),ShopMinute);
+}
