@@ -82,3 +82,20 @@ class CornerTests(unittest.TestCase):
                     self.assertFalse(sweep.intersects(bounds),p)
                 if w-h < floor+.76 < w+h:
                     self.assertEqual(sight.intersects(bounds),p==counter,p)
+
+    def test_staff_stations_clear_the_authored_solid_furniture(self):
+        from shapely.geometry import Point, box
+        data = config()
+        parts = generate(data)
+        for group in ('cafe','books'):
+            counter, = [p for p in parts if p.group == group]
+            x,y,z = counter.center
+            floor = z-counter.size[2]/2
+            staff = Point(x,y+.8).buffer(.30)
+            for p in parts:
+                if not p.solid:
+                    continue
+                u,v,w=p.center
+                a,b,h=(value/2 for value in p.size)
+                if w+h>floor+.01 and w-h<floor+1.76:
+                    self.assertFalse(staff.intersects(box(u-a,v-b,u+a,v+b)),p)

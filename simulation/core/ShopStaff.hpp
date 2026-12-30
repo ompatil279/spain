@@ -1,6 +1,7 @@
 #pragma once
 #include "Shop.hpp"
 #include <cmath>
+#include <array>
 
 namespace UrbanX {
 // A review-scale stationary employee. Coordinates are centimetres in the
@@ -40,4 +41,24 @@ inline StaffPose staffPose(Counter counter, Service phase, std::int64_t tick, do
     }
     return result;
 }
+struct StaffSegment { StaffPoint a,b; double radius; };
+
+// Same 13 ellipsoids used by the UE review actor and offline render.
+inline std::array<StaffSegment,13> staffSegments(const StaffPose& pose) {
+    std::array<StaffSegment,13> out{};
+    out[0]={{0,0,92},{3,0,136},16};
+    out[1]={{4,0,153},{4,0,166},10};
+    out[2]={{0,-8,87},{0,8,87},12};
+    for (unsigned side=0;side<2;++side) {
+        const unsigned i=3+side*5;
+        const double sign=side ? 1. : -1.;
+        out[i]={{0,9*sign,87},{6,9*sign,47},8};
+        out[i+1]={{6,9*sign,47},{0,10*sign,7},6};
+        out[i+2]={{-6,10*sign,5},{12,10*sign,5},5};
+        out[i+3]={{3,18*sign,135},pose.elbow[side],6};
+        out[i+4]={pose.elbow[side],pose.hand[side],5};
+    }
+    return out;
+}
+
 }

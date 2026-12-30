@@ -91,6 +91,15 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
             }
         }
         TestEqual(TEXT("Two shops loaded"),Found.Num(),2);
+        int32 StaffCount=0;
+        for (TActorIterator<AUrbanPedestrian> It(World);It;++It)
+            if (It->ActorHasTag(TEXT("UrbanShopStaff")))
+            {
+                ++StaffCount;
+                TestFalse(TEXT("Staff proxy does not block the walker"),It->GetActorEnableCollision());
+                TestTrue(TEXT("Staff owned by its streamed tile"),It->GetOwner() && It->GetOwner()->IsA<AUrbanGreyTile>());
+            }
+        TestEqual(TEXT("One employee per shop"),StaffCount,2);
         City->SkipSeconds(7);
         for (const FName Tag : Found)
         {

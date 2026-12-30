@@ -19,6 +19,10 @@ int main() {
         for (int t=0;t<160;++t) {
             auto pose=staffPose(c,state,t,.5);
             assert(pose.visible);
+            const auto segments=staffSegments(pose);
+            assert(segments.size()==13 && segments[1].b.z==166);
+            assert(segments[5].b.z==5 && segments[10].b.z==5);
+            assert(segments[7].b.x==pose.hand[0].x && segments[12].b.x==pose.hand[1].x);
             for (unsigned side=0;side<2;++side) {
                 auto e=pose.elbow[side], h=pose.hand[side];
                 assert(std::hypot(e.x-3,e.y-(side?18:-18),e.z-135)<35);
