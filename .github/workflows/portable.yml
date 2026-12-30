@@ -42,6 +42,10 @@ jobs:
       - if: runner.os == 'Linux'
         run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/exploration.cpp -o /tmp/exploration && /tmp/exploration
       - if: runner.os == 'Linux'
+        run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/shops.cpp -o /tmp/shops && /tmp/shops
+      - if: runner.os == 'Linux'
+        run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/staff.cpp -o /tmp/staff && /tmp/staff
+      - if: runner.os == 'Linux'
         run: |
           python -m pip install -r traffic/requirements.txt
           python -m traffic.driver_trial
