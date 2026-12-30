@@ -77,3 +77,13 @@ class DistrictTest(unittest.TestCase):
             (folder/"-7_-5.json").write_text('{}')
             with self.assertRaisesRegex(ValueError,"incomplete"):
                 verify(folder,visits)
+
+    def test_cost_requires_complete_accepted_sample(self):
+        from districts.estimate import estimate, TASKS
+        rows = [dict(cell="fixture", task=t, hours="1.25", eur_per_hour="10", accepted="yes")
+                for t in TASKS]
+        self.assertEqual(estimate(rows,9)["labour_eur"],450)
+        for bad in ([], rows[1:], rows+rows, [dict(r,hours="NaN") for r in rows],
+                    [dict(r,accepted="no") for r in rows]):
+            with self.assertRaises(ValueError):
+                estimate(bad,9)

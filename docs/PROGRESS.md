@@ -187,3 +187,9 @@ HOLD • [Decision, issues, setup and rollback](decisions/029-audit.md), [browse
 PASS • Clean 64fa49c worktree, verified private brief and survey hashes, two matching GIS imports, protected replay byte match, five paired scenario seeds, nine forecast evaluations and 90 signal trials reproduced. 116 Python tests including four new audit controls, seven C++ suites, six disposable PostgreSQL API tests, separate spatial migrations, dashboard build and type check, and two Chromium checks passed. Screened 362 tracked paths. The private review archive verified with SHA-256 29b279ec28186cd863e5fd4140ae76b031962fcc40772863fc8333c2e8c4d9ce.
 
 BLOCKED • No Windows SDK, UE 5.6, GPU or Docker here. The ZIP contains review evidence only. Preserve the Step 18 hold. Next command on a configured Windows host is `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package`. Complete the missing performance, visual, motion, ground survey, calibration and rights checks before release or expansion.
+
+## 30 • 30 December 2026 • District preflight
+
+PASS • [Decision, commands, queue and cost](decisions/030-expansion.md) and [GIS screenshot](evidence/URBANX-Step-30.png). The audited Step 04 import supports a 436.12 m footway trace to Passeig de Gràcia across ten cells. C++ and Python agreed on 22 transitions out and back. All 13 reloads matched. Three rebuilds matched byte for byte. Madrid fixture, disconnected sinks and failure isolation passed. All 122 Python tests, seven existing C++ suites, the corridor probe and 53 review payload checks passed.
+
+BLOCKED • The pilot remains unchanged. No UE 5.6 Windows GPU run, live streaming proof, ground tie, complete western coverage or accepted production labour log. Keep Steps 18 and 29 on hold. Next run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` on Windows and gather both street-level takes and the unscripted return before activating any neighbour.
