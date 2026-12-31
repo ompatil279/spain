@@ -165,6 +165,16 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
         City->Tick(.25f);
         const auto Clear=City->SampleQueue(CafeTag,ProbeFrame);
         TestTrue(TEXT("Resume after clearance"),Clear.people[0].y<Stopped.people[0].y);
+        City->ResetClock();
+        Blocker->SetActorLocation(ProbeFrame.TransformPosition(FVector(-55,162,0)));
+        Blocker->SetActorHiddenInGame(false);
+        UrbanX::QueueFrame Bypass;
+        for (int Step=0;Step<12;++Step)
+        {
+            City->Tick(.25f);
+            Bypass=City->SampleQueue(CafeTag,ProbeFrame);
+        }
+        TestTrue(TEXT("Take the inside detour"),Bypass.people[0].y>230 && Bypass.people[0].x>-108);
         Blocker->Destroy();
         City->ShopMinute=SavedMinute;
         City->ResetClock();

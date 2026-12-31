@@ -163,7 +163,7 @@ UrbanX::QueueFrame UUrbanWorld::SampleQueue(FName CounterTag,const FTransform& F
     {
         const FVector Local=Frame.InverseTransformPositionNoScale(Foot);
         if (FMath::Abs(Local.Z)<90 && Local.X>=-190 && Local.X<=100 &&
-            Local.Y>=35 && Local.Y<=520)
+            Local.Y>=-5 && Local.Y<=520)
             Nearby.push_back({Local.X,Local.Y});
     };
     if (const auto* Pawn=UGameplayStatics::GetPlayerCharacter(GetWorld(),0))

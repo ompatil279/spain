@@ -23,6 +23,11 @@ inline Service employeePhase(Service player,const QueueFrame& queue) {
     return queue.staff==Service::Available ? player : queue.staff;
 }
 
+inline int visitPhase(Counter shop,std::int64_t tick) {
+    const int cycle=shop==Counter::Cafe ? 800 : 940;
+    return int((tick%cycle+(shop==Counter::Cafe ? 0 : 730))%cycle);
+}
+
 // Authored two-person arrivals. A single door serves two lanes inside the
 // shop. Reconstruct directly at any tick so unloading cannot duplicate sales.
 inline QueueFrame shopQueue(Counter shop,std::int64_t tick,double blend,int minute) {
@@ -33,8 +38,7 @@ inline QueueFrame shopQueue(Counter shop,std::int64_t tick,double blend,int minu
         return frame;
     }
     const int duration=Shops::duration(shop);
-    const int cycle=shop==Counter::Cafe ? 800 : 940;
-    const double t=(tick%cycle+(shop==Counter::Cafe ? 0 : 730))%cycle+blend;
+    const double t=visitPhase(shop,tick)+blend;
     const int first=96;
     const int second=first+duration+60;
     for (int i=0;i<2;++i) {
