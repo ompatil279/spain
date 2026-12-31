@@ -223,3 +223,9 @@ BLOCKED • Windows UE 5.6 and GPU unavailable. Native smoke checks and frame co
 PASS • [Clearance logic and reproduction](decisions/035-clearance.md). The [offline doorway test](evidence/URBANX-Doorway-35.png) measured a 2.60 s wait and resumed entry. 12 portable C++ suites, sanitized clearance checks, 127 Python tests and 53 payload checks passed.
 
 BLOCKED • Windows UE 5.6 build, native smoke tests, gameplay capture and GPU timing remain pending. Run the native acceptance procedure above. Customers can wait but cannot reroute. Retain the Step 18 and 29 holds.
+
+## 36 • 1 January 2027 • Interior pedestrian detours
+
+PASS • [Route decisions, commands and limitations](decisions/036-bypass.md). Both shop queues can bypass a persistent bystander on the interior crossing lanes. The [offline C++ trace](evidence/URBANX-Bypass-36.png) records the first café visitor reaching the counter at 5.70 s. All 14 portable C++ suites passed with undefined behavior checks, 128 Python tests passed and preflight verified 53 payloads. The original doorway probe was unchanged.
+
+BLOCKED • Windows UE 5.6, live gameplay capture and GPU timing are pending. Next run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` and the native acceptance checks above. Doorways stay single file and a blocked active detour waits. Keep the Step 18 and 29 holds.
