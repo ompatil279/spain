@@ -40,6 +40,20 @@ for slot,items in groups.items():
 for label in ('cafe','books'):
     counter,=[p for p in parts if p.group==label]
     x,y,z=counter.center
+    if len(args)==4:
+        with open(args[3],newline='') as f:
+            pickup=[tuple(map(float,v)) for key,*v in csv.reader(f) if key==label]
+        if len(pickup)!=6:
+            raise ValueError('incomplete pickup model')
+        for i,(cylinder,dx,dy,dz,w,d,h,r,g,b) in enumerate(pickup):
+            location=(x+dx/100,y-dy/100,z+counter.size[2]/2+dz/100)
+            if cylinder:
+                bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.5,depth=1,location=location)
+            else:
+                bpy.ops.mesh.primitive_cube_add(size=1,location=location)
+            obj=bpy.context.object
+            obj.scale=(w/100,d/100,h/100)
+            obj.data.materials.append(scene.material(f'{label} pickup {i}',(r,g,b)))
     x+=-.55 if label=='cafe' else 0
     floor=z-counter.size[2]/2
     skin=scene.material(label+' skin',(.43,.26,.17))
@@ -64,4 +78,10 @@ for label in ('cafe','books'):
     light.size=1.2
     light.color=(1,.76,.54)
     if label==args[2]:
-        scene.render(sc,Path(args[1]),(x-.60,.65,floor+1.65),(x,3.95,floor+1.32),24)
+        if len(args)==4:
+            cx,cy,_=counter.center
+            height=floor+(1.43 if label=='cafe' else .98)
+            scene.render(sc,Path(args[1]),(cx-.61,cy-1.09,floor+1.63),
+                         (cx-.28,cy-.12,height+.09),33)
+        else:
+            scene.render(sc,Path(args[1]),(x-.60,.65,floor+1.65),(x,3.95,floor+1.32),24)
