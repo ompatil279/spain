@@ -50,6 +50,8 @@ jobs:
       - if: runner.os == 'Linux'
         run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/queue.cpp -o /tmp/queue && /tmp/queue
       - if: runner.os == 'Linux'
+        run: g++ -std=c++17 -fno-exceptions -Wall -Wextra -Werror tests/clearance.cpp -o /tmp/clearance && /tmp/clearance
+      - if: runner.os == 'Linux'
         run: |
           python -m pip install -r traffic/requirements.txt
           python -m traffic.driver_trial
