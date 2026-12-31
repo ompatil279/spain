@@ -100,12 +100,39 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
                 TestTrue(TEXT("Staff owned by its streamed tile"),It->GetOwner() && It->GetOwner()->IsA<AUrbanGreyTile>());
             }
         TestEqual(TEXT("One employee per shop"),StaffCount,2);
+        auto CheckPickups=[&](bool bExpected)
+        {
+            int32 Count=0;
+            for (TActorIterator<AUrbanGreyTile> It(World);It;++It)
+            {
+                It->RefreshPickups(*City);
+                for (const auto& Pair : It->Pickups)
+                {
+                    ++Count;
+                    TestEqual(TEXT("Pickup visibility"),Pair.Value->IsVisible(),bExpected);
+                    TestEqual(TEXT("Pickup components"),Pair.Value->GetNumChildrenComponents(),6);
+                    for (const auto& Child : Pair.Value->GetAttachChildren())
+                    {
+                        auto* Piece=Cast<UPrimitiveComponent>(Child);
+                        TestTrue(TEXT("Pickup cannot block selection"),Piece &&
+                            Piece->GetCollisionEnabled()==ECollisionEnabled::NoCollision);
+                        TestEqual(TEXT("Part visibility"),Child->IsVisible(),bExpected);
+                    }
+                }
+            }
+            TestEqual(TEXT("One pickup per shop"),Count,2);
+        };
+        CheckPickups(false);
         City->SkipSeconds(7);
+        CheckPickups(true);
         for (const FName Tag : Found)
         {
             TestTrue(TEXT("Pickup offered"),City->ShopInteraction(Tag,false).Contains(TEXT("Recull")));
             TestTrue(TEXT("Pickup confirmed"),City->ShopInteraction(Tag,true).Contains(TEXT("recollit")));
         }
+        CheckPickups(false);
+        City->SkipSeconds(-1);
+        CheckPickups(true);
         City->ShopMinute=SavedMinute;
         City->ResetClock();
         return true;

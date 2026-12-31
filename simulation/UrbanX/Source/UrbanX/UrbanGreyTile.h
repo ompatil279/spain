@@ -23,6 +23,11 @@ protected:
     virtual void Tick(float Seconds) override;
 private:
     UPROPERTY() TMap<FName,TObjectPtr<AUrbanPedestrian>> Staff;
+    UPROPERTY() TMap<FName,TObjectPtr<USceneComponent>> Pickups;
+    UPROPERTY() TObjectPtr<UStaticMesh> Cylinder;
+    void BuildPickup(FName Tag,const FTransform& Counter);
+    void RefreshPickups(const class UUrbanWorld& City);
+    friend class FUrbanPilotTest;
     void SpawnStaff(FName Tag,const FTransform& Counter);
     bool BuildCorner(const TSharedPtr<class FJsonObject>& Data);
     UPROPERTY() TObjectPtr<class UStaticMesh> Cube;

@@ -2,6 +2,8 @@
 #include "UrbanWorld.h"
 #include "UrbanPedestrian.h"
 #include "ShopStaff.hpp"
+#include "Pickup.hpp"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -33,6 +35,8 @@ AUrbanGreyTile::AUrbanGreyTile()
     Base = M.Object;
     static ConstructorHelpers::FObjectFinder<UStaticMesh> BoxMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
     Cube = BoxMesh.Object;
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CupMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    Cylinder = CupMesh.Object;
 }
 
 void AUrbanGreyTile::BeginPlay()
@@ -189,7 +193,10 @@ bool AUrbanGreyTile::BuildCorner(const TSharedPtr<FJsonObject>& Data)
         Mesh->RegisterComponent();
         Mesh->AddInstances(Pair.Value,false,true,Solid);
         if (Mesh->ComponentTags.Num()==1 && Pair.Value.Num()==1)
+        {
+            BuildPickup(Mesh->ComponentTags[0],Pair.Value[0]);
             SpawnStaff(Mesh->ComponentTags[0],Pair.Value[0]);
+        }
     }
     for (const auto& Pair : Labels)
     {
@@ -230,6 +237,7 @@ void AUrbanGreyTile::Tick(float Seconds)
     Super::Tick(Seconds);
     auto* City=GetWorld()->GetSubsystem<UUrbanWorld>();
     if (!City) return;
+    RefreshPickups(*City);
     for (const auto& Pair : Staff)
         if (IsValid(Pair.Value))
             Pair.Value->PoseStaff(Pair.Key==FName(TEXT("cafe_counter")) ? UrbanX::Counter::Cafe : UrbanX::Counter::Books,
@@ -242,4 +250,49 @@ void AUrbanGreyTile::EndPlay(const EEndPlayReason::Type Reason)
         if (IsValid(Pair.Value)) Pair.Value->Destroy();
     Staff.Empty();
     Super::EndPlay(Reason);
+}
+
+void AUrbanGreyTile::BuildPickup(FName Tag,const FTransform& Counter)
+{
+    if (Pickups.Contains(Tag)) return;
+    const bool bCafe=Tag==FName(TEXT("cafe_counter"));
+    if (bCafe && !Cylinder)
+    {
+        UE_LOG(LogUrbanX,Error,TEXT("Missing cylinder mesh for coffee pickup"));
+        return;
+    }
+    const auto Kind=bCafe ? UrbanX::Counter::Cafe : UrbanX::Counter::Books;
+    auto* Anchor=NewObject<USceneComponent>(this);
+    Anchor->SetupAttachment(BoundsBox);
+    Anchor->RegisterComponent();
+    // Use the counter axes without inheriting the nonuniform block scale.
+    const double Top=Counter.GetScale3D().Z*50.+UrbanX::pickupLift(Kind);
+    Anchor->SetWorldLocationAndRotation(Counter.GetLocation()+FVector(0,0,Top),Counter.GetRotation());
+    Anchor->SetVisibility(false);
+    for (const auto& Part : UrbanX::pickupParts(Kind))
+    {
+        auto* Piece=NewObject<UStaticMeshComponent>(this);
+        Piece->SetupAttachment(Anchor);
+        Piece->SetStaticMesh(Part.round ? Cylinder.Get() : Cube.Get());
+        Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Piece->SetCanEverAffectNavigation(false);
+        Piece->SetRelativeLocation(FVector(Part.x,Part.y,Part.z));
+        Piece->SetRelativeScale3D(FVector(Part.width,Part.depth,Part.height)/100.);
+        Piece->SetVisibility(false);
+        auto* Mat=UMaterialInstanceDynamic::Create(Base,this);
+        Mat->SetVectorParameterValue(TEXT("Color"),FLinearColor(Part.red,Part.green,Part.blue));
+        Piece->SetMaterial(0,Mat);
+        Piece->RegisterComponent();
+    }
+    Pickups.Add(Tag,Anchor);
+    SetActorTickEnabled(true);
+}
+
+void AUrbanGreyTile::RefreshPickups(const UUrbanWorld& City)
+{
+    for (const auto& Pair : Pickups)
+    {
+        const bool bReady=UrbanX::showPickup(City.StaffService(Pair.Key));
+        if (Pair.Value->IsVisible()!=bReady) Pair.Value->SetVisibility(bReady,true);
+    }
 }
