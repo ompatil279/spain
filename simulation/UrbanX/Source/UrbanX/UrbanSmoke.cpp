@@ -133,6 +133,23 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
         CheckPickups(false);
         City->SkipSeconds(-1);
         CheckPickups(true);
+        int32 CustomerCount=0;
+        for (TActorIterator<AUrbanGreyTile> It(World);It;++It)
+        {
+            City->ShopMinute=1200;
+            It->RefreshCustomers(*City);
+            for (const auto& Customer : It->Customers)
+            {
+                ++CustomerCount;
+                if (!TestNotNull(TEXT("Customer spawned"),Customer.Get())) continue;
+                TestTrue(TEXT("Closed shop hides customers"),Customer->IsHidden());
+                TestFalse(TEXT("Queue never blocks the player"),Customer->GetActorEnableCollision());
+                TestTrue(TEXT("Tile owns customer"),Customer->GetOwner()==*It);
+            }
+            City->ShopMinute=600;
+            It->RefreshCustomers(*City);
+        }
+        TestEqual(TEXT("Two customers per counter"),CustomerCount,4);
         City->ShopMinute=SavedMinute;
         City->ResetClock();
         return true;

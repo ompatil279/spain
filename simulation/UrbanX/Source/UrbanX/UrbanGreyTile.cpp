@@ -2,6 +2,7 @@
 #include "UrbanWorld.h"
 #include "UrbanPedestrian.h"
 #include "ShopStaff.hpp"
+#include "ShopQueue.hpp"
 #include "Pickup.hpp"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
@@ -196,6 +197,7 @@ bool AUrbanGreyTile::BuildCorner(const TSharedPtr<FJsonObject>& Data)
         {
             BuildPickup(Mesh->ComponentTags[0],Pair.Value[0]);
             SpawnStaff(Mesh->ComponentTags[0],Pair.Value[0]);
+            SpawnCustomers(Mesh->ComponentTags[0],Pair.Value[0]);
         }
     }
     for (const auto& Pair : Labels)
@@ -238,10 +240,7 @@ void AUrbanGreyTile::Tick(float Seconds)
     auto* City=GetWorld()->GetSubsystem<UUrbanWorld>();
     if (!City) return;
     RefreshPickups(*City);
-    for (const auto& Pair : Staff)
-        if (IsValid(Pair.Value))
-            Pair.Value->PoseStaff(Pair.Key==FName(TEXT("cafe_counter")) ? UrbanX::Counter::Cafe : UrbanX::Counter::Books,
-                                  City->StaffService(Pair.Key),City->SimulationTick(),City->SimulationBlend());
+    RefreshCustomers(*City);
 }
 
 void AUrbanGreyTile::EndPlay(const EEndPlayReason::Type Reason)
@@ -249,6 +248,11 @@ void AUrbanGreyTile::EndPlay(const EEndPlayReason::Type Reason)
     for (const auto& Pair : Staff)
         if (IsValid(Pair.Value)) Pair.Value->Destroy();
     Staff.Empty();
+    for (const auto& Actor : Customers)
+        if (IsValid(Actor)) Actor->Destroy();
+    Customers.Empty();
+    FirstCustomer.Empty();
+    ShopOrigins.Empty();
     Super::EndPlay(Reason);
 }
 
@@ -294,5 +298,56 @@ void AUrbanGreyTile::RefreshPickups(const UUrbanWorld& City)
     {
         const bool bReady=UrbanX::showPickup(City.StaffService(Pair.Key));
         if (Pair.Value->IsVisible()!=bReady) Pair.Value->SetVisibility(bReady,true);
+    }
+}
+
+void AUrbanGreyTile::SpawnCustomers(FName Tag,const FTransform& Counter)
+{
+    if (FirstCustomer.Contains(Tag)) return;
+    const FVector Floor=Counter.GetLocation()-FVector(0,0,Counter.GetScale3D().Z*50);
+    ShopOrigins.Add(Tag,FTransform(Counter.GetRotation(),Floor));
+    FirstCustomer.Add(Tag,Customers.Num());
+    FActorSpawnParameters Params;
+    Params.Owner=this;
+    Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    for (int32 Slot=0;Slot<2;++Slot)
+    {
+        auto* Actor=GetWorld()->SpawnActor<AUrbanPedestrian>(Floor,FRotator::ZeroRotator,Params);
+        Customers.Add(Actor);
+        if (!Actor) continue;
+        Actor->SetActorHiddenInGame(true);
+        Actor->Tags.Add(TEXT("UrbanShopCustomer"));
+    }
+    SetActorTickEnabled(true);
+}
+
+void AUrbanGreyTile::RefreshCustomers(const UUrbanWorld& City)
+{
+    using UrbanX::Visit;
+    const int64 Step=City.SimulationTick();
+    const double Blend=City.SimulationBlend();
+    for (const auto& Pair : FirstCustomer)
+    {
+        const auto Kind=Pair.Key==FName(TEXT("cafe_counter")) ? UrbanX::Counter::Cafe : UrbanX::Counter::Books;
+        const auto Queue=UrbanX::shopQueue(Kind,Step,Blend,City.HasCity() ? City.ShopMinute : -1);
+        const auto& Frame=ShopOrigins.FindChecked(Pair.Key);
+        if (auto* Employee=Staff.FindRef(Pair.Key).Get(); IsValid(Employee))
+            Employee->PoseStaff(Kind,UrbanX::employeePhase(City.StaffService(Pair.Key),Queue),Step,Blend);
+        for (int32 Slot=0;Slot<2;++Slot)
+        {
+            auto* Actor=Customers[Pair.Value+Slot].Get();
+            if (!IsValid(Actor)) continue;
+            const auto& P=Queue.people[Slot];
+            Actor->SetActorHiddenInGame(P.action==Visit::Away);
+            if (P.action==Visit::Away) continue;
+            const FVector Position=Frame.TransformPosition(FVector(P.x,P.y,0));
+            const FVector Facing=Frame.TransformVectorNoScale(FVector(P.dx,P.dy,0));
+            Actor->SetActorLocationAndRotation(Position,Facing.Rotation());
+            if (P.action==Visit::Enter || P.action==Visit::Leave)
+                Actor->Pose(P.travel,Slot);
+            else
+                Actor->PoseStaff(Slot==0 ? UrbanX::Counter::Books : UrbanX::Counter::Cafe,
+                    P.action==Visit::Collect ? UrbanX::Service::Ready : UrbanX::Service::Available,Step,Blend);
+        }
     }
 }

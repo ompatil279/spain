@@ -28,6 +28,11 @@ private:
     void BuildPickup(FName Tag,const FTransform& Counter);
     void RefreshPickups(const class UUrbanWorld& City);
     friend class FUrbanPilotTest;
+    UPROPERTY() TArray<TObjectPtr<AUrbanPedestrian>> Customers;
+    TMap<FName,FTransform> ShopOrigins;
+    TMap<FName,int32> FirstCustomer;
+    void SpawnCustomers(FName Tag,const FTransform& Counter);
+    void RefreshCustomers(const UUrbanWorld& City);
     void SpawnStaff(FName Tag,const FTransform& Counter);
     bool BuildCorner(const TSharedPtr<class FJsonObject>& Data);
     UPROPERTY() TObjectPtr<class UStaticMesh> Cube;
