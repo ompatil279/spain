@@ -72,13 +72,38 @@ for label in ('cafe','books'):
         mesh.data.materials.append(skin if i==1 else jacket if i==0 or (i>=3 and (i-3)%5>=3) else trousers)
         for poly in mesh.data.polygons:
             poly.use_smooth=True
+    if len(args)==5 and label==args[2]:
+        # Review a waiting pair using the same stationary pose as the runtime.
+        with open(args[3],newline='') as f:
+            visitors=[(int(idx),float(u),float(v)) for key,tick,idx,u,v,action in csv.reader(f)
+                      if key==label and int(tick)==(150 if label=='cafe' else 340)]
+        with open(args[4],newline='') as f:
+            idle=[tuple(map(float,v)) for key,*v in csv.reader(f) if key==label]
+        if len(visitors)!=2 or len(idle)!=13:
+            raise ValueError('expected two stationary customers')
+        for idx,u,v in visitors:
+            def customer(a,b,c):
+                return Vector((counter.center[0]+(u+b)/100,y-(v-a)/100,floor+c/100))
+            coat=scene.material(f'Customer {idx}',(.64,.29,.08) if idx==0 else (.17,.34,.41))
+            for i,(ax,ay,az,bx,by,bz,r) in enumerate(idle):
+                a,b=customer(ax,ay,az),customer(bx,by,bz)
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,location=(a+b)/2)
+                mesh=bpy.context.object
+                mesh.rotation_euler=(b-a).to_track_quat('X','Z').to_euler()
+                mesh.scale=((b-a).length/2+r/200,r/100,r/100)
+                mesh.data.materials.append(skin if i==1 else coat if i==0 or (i>=3 and (i-3)%5>=3) else trousers)
+                for poly in mesh.data.polygons:
+                    poly.use_smooth=True
     bpy.ops.object.light_add(type='AREA',location=(x,2.45,floor+3.07))
     light=bpy.context.object.data
     light.energy=115
     light.size=1.2
     light.color=(1,.76,.54)
     if label==args[2]:
-        if len(args)==4:
+        if len(args)==5:
+            cx=counter.center[0]
+            scene.render(sc,Path(args[1]),(cx-1.37,.41,floor+1.68),(cx+.02,2.17,floor+1.17),19)
+        elif len(args)==4:
             cx,cy,_=counter.center
             height=floor+(1.43 if label=='cafe' else .98)
             scene.render(sc,Path(args[1]),(cx-.61,cy-1.09,floor+1.63),
