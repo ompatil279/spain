@@ -81,6 +81,7 @@ bool AUrbanWalker::SwitchView(uint8 Index)
     {
         Avatar=GetWorld()->SpawnActor<AUrbanPedestrian>(GetActorLocation(),GetActorRotation());
         if (!Avatar) return false;
+        Avatar->Tags.Add(TEXT("UrbanWalkerAvatar"));
         Avatar->SetActorEnableCollision(false);
     }
     if (From==View::Sequence)

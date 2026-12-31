@@ -6,7 +6,7 @@
 DECLARE_LOG_CATEGORY_EXTERN(LogUrbanX,Log,All);
 class UInstancedStaticMeshComponent;
 struct FUrbanState;
-namespace UrbanX { enum class Service; }
+namespace UrbanX { enum class Service; struct QueueFrame; }
 
 UCLASS()
 class URBANX_API UUrbanWorld : public UTickableWorldSubsystem
@@ -24,6 +24,7 @@ public:
     void SkipSeconds(int32 Delta);
     int32 ShopMinute = -1;
     FString ShopInteraction(FName CounterTag, bool bUse);
+    UrbanX::QueueFrame SampleQueue(FName CounterTag,const FTransform& Frame) const;
     UrbanX::Service StaffService(FName CounterTag) const;
     FString SignalState;
     FString WeatherState;

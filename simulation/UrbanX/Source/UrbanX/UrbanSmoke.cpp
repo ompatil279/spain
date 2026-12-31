@@ -1,6 +1,7 @@
 #include "UrbanGameMode.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "UrbanWorld.h"
+#include "ShopQueue.hpp"
 #include "UrbanGreyTile.h"
 #include "EngineUtils.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -150,6 +151,21 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
             It->RefreshCustomers(*City);
         }
         TestEqual(TEXT("Two customers per counter"),CustomerCount,4);
+        // Isolate the sample from the live crowd using an unoccupied test frame.
+        City->ResetClock();
+        const FTransform ProbeFrame(FQuat::Identity,FVector(0,0,12000));
+        auto* Blocker=World->SpawnActor<AUrbanPedestrian>(
+            ProbeFrame.TransformPosition(FVector(-108,315,0)),FRotator::ZeroRotator);
+        if (!TestNotNull(TEXT("Clearance fixture"),Blocker)) return false;
+        const FName CafeTag(TEXT("cafe_counter"));
+        City->Tick(1.f);
+        const auto Stopped=City->SampleQueue(CafeTag,ProbeFrame);
+        TestTrue(TEXT("Doorway yield"),Stopped.people[0].y>=390 && Stopped.people[0].y<396);
+        Blocker->SetActorHiddenInGame(true);
+        City->Tick(.25f);
+        const auto Clear=City->SampleQueue(CafeTag,ProbeFrame);
+        TestTrue(TEXT("Resume after clearance"),Clear.people[0].y<Stopped.people[0].y);
+        Blocker->Destroy();
         City->ShopMinute=SavedMinute;
         City->ResetClock();
         return true;

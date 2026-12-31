@@ -329,8 +329,8 @@ void AUrbanGreyTile::RefreshCustomers(const UUrbanWorld& City)
     for (const auto& Pair : FirstCustomer)
     {
         const auto Kind=Pair.Key==FName(TEXT("cafe_counter")) ? UrbanX::Counter::Cafe : UrbanX::Counter::Books;
-        const auto Queue=UrbanX::shopQueue(Kind,Step,Blend,City.HasCity() ? City.ShopMinute : -1);
         const auto& Frame=ShopOrigins.FindChecked(Pair.Key);
+        const auto Queue=City.SampleQueue(Pair.Key,Frame);
         if (auto* Employee=Staff.FindRef(Pair.Key).Get(); IsValid(Employee))
             Employee->PoseStaff(Kind,UrbanX::employeePhase(City.StaffService(Pair.Key),Queue),Step,Blend);
         for (int32 Slot=0;Slot<2;++Slot)
