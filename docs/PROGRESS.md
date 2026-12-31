@@ -211,3 +211,9 @@ BLOCKED • The employees are review proxies. Skeletal art, actual handoffs, sta
 PASS • [Pickup design and verification](decisions/033-pickups.md). Added shared pickup models, tile-owned visibility, nonblocking props and Unreal automation coverage. Local checks passed for 126 Python tests, ten portable C++ suites, the sanitized pickup test and all 53 locked payloads. Blender previews show the [coffee](evidence/URBANX-cafe-33.jpg) and [reserved book](evidence/URBANX-books-33.jpg).
 
 BLOCKED • Windows UE 5.6 and GPU testing remain unavailable. The smoke test is written and unexecuted. The employees remain proxies and there is no hand-to-hand animation. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` on Windows. Retain the Step 18 and 29 holds.
+
+## 34 • 31 December 2026 • Customer queues
+
+PASS • [Queue logic, commands and limitations](decisions/034-queues.md). Two visitors per shop with deterministic service, waiting, collection and departure. 127 Python tests, 11 portable C++ suites, the sanitized queue test and 53 payload checks passed. Blender previews show the [café](evidence/URBANX-cafe-34.jpg) and [bookshop](evidence/URBANX-books-34.jpg).
+
+BLOCKED • Windows UE 5.6 and GPU unavailable. Native smoke checks and frame costs remain unverified. Routes are authored and lack dynamic pedestrian avoidance. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` on Windows before accepting gameplay. Retain the Step 18 and 29 holds.
