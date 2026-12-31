@@ -217,3 +217,9 @@ BLOCKED • Windows UE 5.6 and GPU testing remain unavailable. The smoke test is
 PASS • [Queue logic, commands and limitations](decisions/034-queues.md). Two visitors per shop with deterministic service, waiting, collection and departure. 127 Python tests, 11 portable C++ suites, the sanitized queue test and 53 payload checks passed. Blender previews show the [café](evidence/URBANX-cafe-34.jpg) and [bookshop](evidence/URBANX-books-34.jpg).
 
 BLOCKED • Windows UE 5.6 and GPU unavailable. Native smoke checks and frame costs remain unverified. Routes are authored and lack dynamic pedestrian avoidance. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` on Windows before accepting gameplay. Retain the Step 18 and 29 holds.
+
+## 35 • 31 December 2026 • Shop doorway clearance
+
+PASS • [Clearance logic and reproduction](decisions/035-clearance.md). The [offline doorway test](evidence/URBANX-Doorway-35.png) measured a 2.60 s wait and resumed entry. 12 portable C++ suites, sanitized clearance checks, 127 Python tests and 53 payload checks passed.
+
+BLOCKED • Windows UE 5.6 build, native smoke tests, gameplay capture and GPU timing remain pending. Run the native acceptance procedure above. Customers can wait but cannot reroute. Retain the Step 18 and 29 holds.
