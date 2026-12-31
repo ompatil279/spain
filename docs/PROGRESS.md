@@ -205,3 +205,9 @@ BLOCKED • Windows UE 5.6 build and GPU unavailable. The new UE automation, pla
 PASS • [Staff design, commands and acceptance](decisions/032-staff.md). Portable animation and history tests, shared UE/Blender skeleton, counter-owned staff actors, repeat orders, station clearance and CI coverage. All 125 Python tests, nine portable C++ suites and 53 locked payload checks passed. Sanitized staff and shop checks passed. [Café](evidence/URBANX-Cafe-Staff-32.jpg) and [bookshop](evidence/URBANX-Books-Staff-32.jpg) review renders completed. No geographic or payload changes.
 
 BLOCKED • The employees are review proxies. Skeletal art, actual handoffs, staff dialogue, Unreal compile, game interaction and GPU performance remain outstanding. Use the Windows verification sequence in the decision document before activating further districts or releasing the build.
+
+## 33 • 31 December 2026 • Visible orders at the Girona counters
+
+PASS • [Pickup design and verification](decisions/033-pickups.md). Added shared pickup models, tile-owned visibility, nonblocking props and Unreal automation coverage. Local checks passed for 126 Python tests, ten portable C++ suites, the sanitized pickup test and all 53 locked payloads. Blender previews show the [coffee](evidence/URBANX-cafe-33.jpg) and [reserved book](evidence/URBANX-books-33.jpg).
+
+BLOCKED • Windows UE 5.6 and GPU testing remain unavailable. The smoke test is written and unexecuted. The employees remain proxies and there is no hand-to-hand animation. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` on Windows. Retain the Step 18 and 29 holds.
