@@ -50,6 +50,7 @@ class Plaza:
                 hazards.append(s.Point(row['enu'][:2]).buffer(RADII[row['kind']]))
         mask = s.union_all(hazards).buffer(.42)
         s.prepare(mask)
+        self.hazard_mask = mask
         self.free = {(i/2,j/2) for i in range(-48,-2) for j in range(-20,21)
                      if not mask.intersects(s.Point(i/2,j/2))}
         self.blocked = set()
