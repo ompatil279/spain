@@ -10,7 +10,7 @@ struct FootPlacement {
 
 struct PlazaGait {
     std::array<FootPlacement,2> feet{};
-    double hips=88;
+    double hips=96;
     // At rest both soles settle. At cruising speed the stance foot moves
     // backward in local space by exactly the distance travelled by the root.
     static PlazaGait sample(double travel,int id,double weight) {
@@ -28,7 +28,7 @@ struct PlazaGait {
                 foot.lift=w*8*std::pow(std::sin(pi*u),2);
             }
         }
-        result.hips=88-1.5*w*std::cos(2*pi*travel/60);
+        result.hips=96-w*(6+3.5*std::cos(2*pi*travel/60));
         return result;
     }
     // Offset in cm from a supported root. Reject a different floor or

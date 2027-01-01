@@ -72,7 +72,7 @@ void AUrbanPedestrian::Pose(double TravelCm,int32 Id,double GaitWeight)
         }
     }
     const double HipZ=bPlaza ? Gait.pelvis(Ground[0],Ground[1]) : 87.+2.*FMath::Cos(2.*Phase);
-    Segment(0,FVector(0,0,HipZ+5),FVector(3,0,HipZ+49),16);
+    Segment(0,FVector(0,0,HipZ+5),FVector(3,0,HipZ+(bPlaza ? 59. : 49.)),16);
     Segment(1,FVector(4,0,HipZ+66),FVector(4,0,HipZ+79),10);
     Segment(2,FVector(0,-8,HipZ),FVector(0,8,HipZ),12);
     for (int32 Side=0; Side<2; ++Side)
@@ -90,7 +90,7 @@ void AUrbanPedestrian::Pose(double TravelCm,int32 Id,double GaitWeight)
         Segment(I,Hip,Knee,8);
         Segment(I+1,Knee,Foot,6);
         Segment(I+2,Foot+FVector(-6,0,-2),Foot+FVector(12,0,-2),5);
-        const FVector Shoulder(3,18*S,HipZ+48);
+        const FVector Shoulder(3,(bPlaza ? 16. : 18.)*S,HipZ+48);
         const FVector Elbow = Shoulder+FVector(-12*Stride,4*S,-27);
         Segment(I+3,Shoulder,Elbow,6);
         Segment(I+4,Elbow,Elbow+FVector(9-10*Stride,0,-23),5);

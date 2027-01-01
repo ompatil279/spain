@@ -14,6 +14,7 @@ static void checkGait() {
             assert(std::abs(gait.feet[side].forward+d-30)<1e-8);
             assert(gait.feet[side].lift==0);
             const auto rest=PlazaGait::sample(d,side,0);
+            assert(rest.pelvis(0,0)==96);
             for (const auto& foot:rest.feet) assert(foot.forward==0 && foot.lift==0);
             for (int z:{-12,0,12}) {
                 double hip=gait.pelvis(z,-z);
