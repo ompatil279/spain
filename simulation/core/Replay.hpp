@@ -9,6 +9,7 @@ namespace UrbanX {
 struct Pose {
     int id=0, kind=0, length=0, flags=0;
     double east=0, north=0, yaw=0, speed=0, distance=0, steering=0;
+    double gaitWeight=0;
 };
 
 struct Snapshot {

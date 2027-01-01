@@ -9,7 +9,7 @@ namespace UrbanX {
 class PlazaCrowd {
     struct Walker {
         int quarter=0,rate=4,blocked=0;
-        double extra=0,heading=0;
+        double extra=0,heading=0,gaitWeight=0;
         int waited=0;
         bool facing=false;
         std::shared_ptr<const PlazaDetour> route;
@@ -118,9 +118,14 @@ class PlazaCrowd {
         for (int i=0;i<PlazaRoutes::count;++i) {
             Pose goal,prior;
             if (!locate(routes,next,i,goal)) continue;
+            const bool visible=locate(routes,state,i,prior);
+            const double movement=visible ? std::hypot(goal.east-prior.east,goal.north-prior.north) : 0;
+            const double target=std::min(1.,movement/4.);
+            next[i].gaitWeight=state[i].gaitWeight+
+                std::clamp(target-state[i].gaitWeight,-.125,.125);
             double heading=goal.yaw;
             if (state[i].facing) heading=state[i].heading;
-            else if (locate(routes,state,i,prior)) heading=prior.yaw;
+            else if (visible) heading=prior.yaw;
             // Maximum 240 degrees/s at 20 Hz. Keep heading in rewind state.
             next[i].heading=std::remainder(heading+std::clamp(shortTurn(heading,goal.yaw),-12.,12.),360.);
             next[i].facing=true;
@@ -191,6 +196,7 @@ public:
         const auto& now=history.back();
         const auto next=blend>0 ? step(routes,now,visitor,false) : now;
         for (int i=0;i<PlazaRoutes::count;++i) {
+            const double gait=now[i].gaitWeight+blend*(next[i].gaitWeight-now[i].gaitWeight);
             const auto facing=[&](double original) {
                 Pose initial;
                 const double heading=now[i].facing ? now[i].heading :
@@ -204,6 +210,7 @@ public:
                 pose.north+=blend*(future.north-pose.north);
                 pose.distance+=blend*(future.distance-pose.distance);
                 pose.yaw=facing(pose.yaw);
+                pose.gaitWeight=gait;
                 result.actors.push_back(pose);
                 continue;
             }
@@ -215,6 +222,7 @@ public:
                 std::hypot(p.east-visitor.east,p.north-visitor.north)<75) continue;
             p.distance+=now[i].extra;
             p.yaw=facing(p.yaw);
+            p.gaitWeight=gait;
             result.actors.push_back(p);
         }
         return result;

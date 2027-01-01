@@ -1,11 +1,41 @@
 #include "../simulation/core/PlazaCrowd.hpp"
+#include "../simulation/core/PlazaGait.hpp"
 #include <cassert>
 #include <fstream>
 #include <iostream>
 
 using namespace UrbanX;
 
+static void checkGait() {
+    for (int side=0;side<2;++side) {
+        for (int i=0;i<240;++i) {
+            const double d=i*.25;
+            const auto gait=PlazaGait::sample(d,side,1);
+            assert(std::abs(gait.feet[side].forward+d-30)<1e-8);
+            assert(gait.feet[side].lift==0);
+            const auto rest=PlazaGait::sample(d,side,0);
+            for (const auto& foot:rest.feet) assert(foot.forward==0 && foot.lift==0);
+            for (int z:{-12,0,12}) {
+                double hip=gait.pelvis(z,-z);
+                for (int j=0;j<2;++j) {
+                    const auto& foot=gait.feet[j];
+                    double dz=hip-7-foot.lift-(j ? -z : z);
+                    assert(dz*dz+1+foot.forward*foot.forward<=8100.00001);
+                }
+            }
+        }
+    }
+    for (double d:{60.,120.}) {
+        const auto a=PlazaGait::sample(d-.001,0,1).feet[0];
+        const auto b=PlazaGait::sample(d+.001,0,1).feet[0];
+        assert(std::abs((b.forward-a.forward)/.002+1)<.001);
+        assert(a.lift+b.lift<.00001);
+    }
+    assert(PlazaGait::ground(NAN)==0 && PlazaGait::ground(13)==0 && PlazaGait::ground(-8)==-8);
+}
+
 int main() {
+    checkGait();
     Plaza plaza;
     PlazaRoutes routes;
     PlazaCrowd crowd,batched;
@@ -22,6 +52,7 @@ int main() {
         const Pose p=*f.get(6);
         assert(std::hypot(p.east+1700,p.north+900)>=75);
         if (frame>0) {
+            assert(std::abs(p.gaitWeight-prev.gaitWeight)<=.031251);
             const double d=std::hypot(p.east-prev.east,p.north-prev.north);
             assert(d<=1.7 && std::abs(p.distance-prev.distance-d)<1e-7);
             assert(p.east<=prev.east);
@@ -32,6 +63,8 @@ int main() {
             auto b=batched.sample(routes,t,0,fixed);
             assert(b.get(6) && b.get(6)->north==p.north && b.get(6)->east==p.east);
         }
+        if (frame==100 || frame==600) assert(p.gaitWeight==1);
+        if (frame==400 || frame==1200) assert(p.gaitWeight==0);
         if (frame==600) mid=p;
         left|=std::abs(p.north+900)>=75;
         arrived|=p.flags && p.east==-2350 && p.north==-900;
@@ -39,6 +72,7 @@ int main() {
     }
     assert(left && arrived);
     auto rewind=crowd.sample(routes,150,0,fixed);
+    assert(rewind.get(6)->gaitWeight==mid.gaitWeight);
     assert(rewind.get(6)->distance==mid.distance && rewind.get(6)->north==mid.north);
     const PlazaVisitor second{mid.east-75,mid.north,true};
     auto pause=crowd.sample(routes,175,0,second);
