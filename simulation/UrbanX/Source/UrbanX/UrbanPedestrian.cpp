@@ -1,5 +1,11 @@
 #include "UrbanPedestrian.h"
 #include "ShopStaff.hpp"
+#include "PlazaGait.hpp"
+#include "UrbanGreyTile.h"
+#include "Engine/World.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/Pawn.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -28,7 +34,7 @@ void AUrbanPedestrian::Segment(int32 Index,FVector A,FVector B,double Radius)
     Part->SetRelativeScale3D(FVector((B-A).Size()+Radius,2*Radius,2*Radius)/100.);
 }
 
-void AUrbanPedestrian::Pose(double TravelCm,int32 Id)
+void AUrbanPedestrian::Pose(double TravelCm,int32 Id,double GaitWeight)
 {
     if (!bTinted)
     {
@@ -43,7 +49,29 @@ void AUrbanPedestrian::Pose(double TravelCm,int32 Id)
         bTinted = true;
     }
     const double Phase = TravelCm*(2.*PI/136.) + (Id%2)*PI;
-    const double HipZ = 87.+2.*FMath::Cos(2.*Phase);
+    // Only regular plaza walkers request terrain-aware placement.
+    const bool bPlaza=GaitWeight>=0.;
+    UrbanX::PlazaGait Gait;
+    double Ground[2]={0.,0.};
+    if (bPlaza)
+    {
+        TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_PlazaFeet);
+        Gait=UrbanX::PlazaGait::sample(TravelCm,Id,GaitWeight);
+        FCollisionQueryParams Query;
+        if (const auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0)) Query.AddIgnoredActor(Pawn);
+        const FVector Up(0,0,16);
+        for (int32 Side=0;Side<2;++Side)
+        {
+            const FVector Local(Gait.feet[Side].forward,Side==0 ? -10. : 10.,0);
+            const FVector At=GetActorTransform().TransformPositionNoScale(Local);
+            FHitResult Hit;
+            if (!GetWorld()->LineTraceSingleByChannel(Hit,At+Up,At-Up,ECC_Visibility,Query)) continue;
+            const auto* Tile=Cast<AUrbanGreyTile>(Hit.GetActor());
+            if (Tile && !Tile->bShells && Hit.ImpactNormal.Z>=.8)
+                Ground[Side]=UrbanX::PlazaGait::ground(Hit.ImpactPoint.Z-At.Z);
+        }
+    }
+    const double HipZ=bPlaza ? Gait.pelvis(Ground[0],Ground[1]) : 87.+2.*FMath::Cos(2.*Phase);
     Segment(0,FVector(0,0,HipZ+5),FVector(3,0,HipZ+49),16);
     Segment(1,FVector(4,0,HipZ+66),FVector(4,0,HipZ+79),10);
     Segment(2,FVector(0,-8,HipZ),FVector(0,8,HipZ),12);
@@ -52,9 +80,10 @@ void AUrbanPedestrian::Pose(double TravelCm,int32 Id)
         const int32 I = 3+Side*5;
         const double S = Side==0 ? -1. : 1.;
         const double T = Phase+Side*PI;
-        const double Stride = FMath::Sin(T);
+        const double Stride=bPlaza ? Gait.feet[Side].forward/31. : FMath::Sin(T);
         const FVector Hip(0,9*S,HipZ);
-        const FVector Foot(31*Stride,10*S,7+9*FMath::Max(0.,FMath::Cos(T)));
+        const double Lift=bPlaza ? Gait.feet[Side].lift+Ground[Side] : 9*FMath::Max(0.,FMath::Cos(T));
+        const FVector Foot(31*Stride,10*S,7+Lift);
         const FVector Leg = Foot-Hip;
         const double Bend = FMath::Sqrt(FMath::Max(0.,45.*45.-Leg.SizeSquared()*.25));
         const FVector Knee = (Hip+Foot)*.5+FVector(-Leg.Z,0,Leg.X).GetSafeNormal()*Bend;

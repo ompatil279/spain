@@ -275,7 +275,8 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
         if (!Person) continue;
         Person->SetActorLocationAndRotation(Floor,FRotator(0,P.yaw,0));
         Record(Floor,true);
-        Person->Pose(P.flags ? 0. : P.distance,Index);
+        if (City->bWetNightProfile) Person->Pose(P.flags ? 0. : P.distance,Index);
+        else Person->Pose(P.distance,Index,P.gaitWeight);
         Walking |= 1u<<Index;
     }
     for (int32 I=0; I<Pedestrians.Num(); ++I)

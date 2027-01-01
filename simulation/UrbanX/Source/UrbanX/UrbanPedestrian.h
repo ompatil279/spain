@@ -13,7 +13,7 @@ class URBANX_API AUrbanPedestrian : public AActor
     GENERATED_BODY()
 public:
     AUrbanPedestrian();
-    void Pose(double TravelCm,int32 Id);
+    void Pose(double TravelCm,int32 Id,double GaitWeight=-1.);
     void PoseStaff(UrbanX::Counter Counter,UrbanX::Service Phase,int64 Tick,double Blend);
 private:
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Parts;

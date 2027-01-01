@@ -5,6 +5,7 @@
 #include "UrbanGreyTile.h"
 #include "EngineUtils.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "UrbanPedestrian.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -52,6 +53,26 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
         TestFalse(TEXT("Airborne spawn rejected"),Walker->CanStand(Anchor+FVector(0,0,18000)));
         auto* Subject=World->SpawnActor<AUrbanPedestrian>(Anchor,FRotator::ZeroRotator);
         if (!TestNotNull(TEXT("Observer fixture"),Subject)) return false;
+        // Verify the neutral fallback without a floor inside the short traces.
+        Subject->SetActorLocation(Anchor+FVector(0,0,18000));
+        Subject->Pose(30.,0,1.);
+        TInlineComponentArray<UStaticMeshComponent*> BodyParts;
+        Subject->GetComponents(BodyParts);
+        int32 Shoes=0;
+        for (auto* Part : BodyParts)
+        {
+            const bool bLeft=Part->GetFName()==FName(TEXT("Part5"));
+            if (!bLeft && Part->GetFName()!=FName(TEXT("Part10"))) continue;
+            ++Shoes;
+            TestTrue(TEXT("Walking shoe height"),FMath::IsNearlyEqual(
+                Part->GetRelativeLocation().Z,bLeft ? 5. : 13.,.01));
+        }
+        TestEqual(TEXT("Two walking shoes"),Shoes,2);
+        Subject->Pose(30.,0,0.);
+        for (auto* Part : BodyParts)
+            if (Part->GetFName()==FName(TEXT("Part5")) || Part->GetFName()==FName(TEXT("Part10")))
+                TestTrue(TEXT("Both feet settle"),FMath::IsNearlyEqual(Part->GetRelativeLocation().Z,5.,.01));
+        Subject->SetActorLocation(Anchor);
         Walker->PersonTarget=Subject;
         TestTrue(TEXT("Follow pedestrian"),Walker->SwitchView(8));
         Walker->SwitchView(3);
