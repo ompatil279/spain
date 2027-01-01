@@ -32,6 +32,34 @@ struct PlazaDetour {
                                                 (visitor.north-a.north)*y)/len,0.,1.);
         return std::hypot(a.east+u*x-visitor.east,a.north+u*y-visitor.north)>=75;
     }
+    // Round only interior grid turns. The full curve stays within the
+    // cleared 25 cm square at the corner, including its connecting chords.
+    void roundCorners(PlazaVisitor visitor) {
+        std::vector<Point> rounded;
+        for (size_t i=0;i<path.size();++i) {
+            const auto b=path[i];
+            if (i>0 && i+1<path.size()) {
+                const auto a=path[i-1],c=path[i+1];
+                const double ax=a.east-b.east,ay=a.north-b.north;
+                const double cx=c.east-b.east,cy=c.north-b.north;
+                if (distance(a,b)==25 && distance(b,c)==25 && ax*cx+ay*cy==0) {
+                    std::array<Point,5> arc{};
+                    bool valid=true;
+                    for (int j=0;j<=4;++j) {
+                        const double t=j*.25,u=1-t;
+                        arc[j]={b.east+.4*(u*u*ax+t*t*cx),b.north+.4*(u*u*ay+t*t*cy)};
+                        if (j && !safe(arc[j-1],arc[j],visitor)) valid=false;
+                    }
+                    if (valid) {
+                        rounded.insert(rounded.end(),arc.begin(),arc.end());
+                        continue;
+                    }
+                }
+            }
+            rounded.push_back(b);
+        }
+        path.swap(rounded);
+    }
     using Progress=std::array<int,PlazaRoutes::count>;
     using Reservations=std::array<const PlazaDetour*,PlazaRoutes::count>;
     static std::shared_ptr<const PlazaDetour> plan(const PlazaRoutes& routes,int id,
@@ -116,6 +144,7 @@ struct PlazaDetour {
             for (int n=target;n!=origin;n=parent[n]) result->path.push_back(point(n));
             result->path.push_back(point(origin));
             std::reverse(result->path.begin(),result->path.end());
+            result->roundCorners(visitor);
             return result;
         }
         return {};
