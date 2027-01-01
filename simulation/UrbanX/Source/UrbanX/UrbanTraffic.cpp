@@ -2,6 +2,9 @@
 #include "UrbanStreetSound.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/Character.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "UrbanWorld.h"
 #include "UrbanPedestrian.h"
 #include "Misc/CommandLine.h"
@@ -18,11 +21,13 @@
 #include "Replay.hpp"
 #include "DetailBands.hpp"
 #include "ProfilingDebugging/CpuProfilerTrace.h"
-#include "Plaza.hpp"
+#include "PlazaCrowd.hpp"
 
 struct FUrbanClips : UrbanX::Replay
 {
     UrbanX::Plaza Plaza;
+    UrbanX::PlazaRoutes Routes;
+    UrbanX::PlazaCrowd Crowd;
 };
 
 struct FTrafficLoad
@@ -141,6 +146,7 @@ void AUrbanTraffic::BeginPlay()
         TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_DecodePlaza);
         if (!Clip->Plaza.load(std::string_view(reinterpret_cast<const char*>(People.GetData()),People.Num())))
             return nullptr;
+        if (!Clip->Routes.build(Clip->Plaza)) return nullptr;
         return Clip;
     });
 }
@@ -149,7 +155,9 @@ bool AUrbanTraffic::Support(const FVector& At,FVector& Hit,bool Plaza) const
 {
     FHitResult Result;
     const FVector Up(0,0,2500);
-    if (!GetWorld()->LineTraceSingleByChannel(Result,At+Up,At-Up,ECC_Visibility)) return false;
+    FCollisionQueryParams Query;
+    if (Plaza) Query.AddIgnoredActor(UGameplayStatics::GetPlayerPawn(this,0));
+    if (!GetWorld()->LineTraceSingleByChannel(Result,At+Up,At-Up,ECC_Visibility,Query)) return false;
     auto* Tile = Cast<AUrbanGreyTile>(Result.GetActor());
     if (!Tile || Tile->bShells || (!Plaza && !Tile->bRoads)) return false;
     Hit = Result.ImpactPoint;
@@ -235,8 +243,26 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
         TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_PlazaSample);
         // Stress-only replays start after the previous plaza population has cleared.
         const int64 TickIndex = City->SimulationTick();
-        return Load->Ready->Plaza.sample(City->bWetNightProfile ? TickIndex%1200 : TickIndex,
-                                         City->SimulationBlend());
+        if (City->bWetNightProfile)
+            return Load->Ready->Plaza.sample(TickIndex%1200,City->SimulationBlend());
+
+        TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_PlazaSpacing);
+        UrbanX::PlazaVisitor Visitor;
+        // Use the physical character even while looking through another lens.
+        if (const auto* Character=UGameplayStatics::GetPlayerCharacter(this,0))
+        {
+            const auto* Movement=Character->GetCharacterMovement();
+            if (Movement && Movement->IsMovingOnGround())
+            {
+                const FVector Feet=Character->GetActorLocation()-
+                    FVector(0,0,Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+                FVector Surface;
+                if (Feet.Y>=-2550 && Feet.Y<=0 && FMath::Abs(Feet.X)<=1150 &&
+                    Support(Feet,Surface,true) && FMath::Abs(Feet.Z-Surface.Z)<90)
+                    Visitor={Feet.Y,Feet.X,true};
+            }
+        }
+        return Load->Ready->Crowd.sample(Load->Ready->Routes,TickIndex,City->SimulationBlend(),Visitor);
     }();
     for (const auto& P : PlazaFrame.actors)
     {
