@@ -9,7 +9,9 @@ namespace UrbanX {
 class PlazaCrowd {
     struct Walker {
         int quarter=0,rate=4,blocked=0;
-        double extra=0;
+        double extra=0,heading=0;
+        int waited=0;
+        bool facing=false;
         std::shared_ptr<const PlazaDetour> route;
         size_t waypoint=0;
         Pose walking;
@@ -81,6 +83,49 @@ class PlazaCrowd {
         p.east+=de;
         p.north+=dn;
     }
+    static bool locate(const PlazaRoutes& routes,const State& state,int id,Pose& p) {
+        if (state[id].route) {
+            p=state[id].walking;
+            return true;
+        }
+        return routes.pose(id,state[id].quarter*.25,p);
+    }
+    static void companions(const PlazaRoutes& routes,const State& state,State& next) {
+        // The two family members in the pilot schedule are IDs 3 and 4.
+        // Hold only the walker opening the gap. Bound the wait so a blocked
+        // companion cannot prevent the other walker from finishing forever.
+        Pose a,b,x,y;
+        if (!locate(routes,state,3,a) || !locate(routes,state,4,b) ||
+            !locate(routes,next,3,x) || !locate(routes,next,4,y) || a.flags || b.flags) return;
+        auto gap=[](const Pose& l,const Pose& r) {
+            return std::hypot(l.east-r.east,l.north-r.north);
+        };
+        const double before=gap(a,b),after=gap(x,y);
+        if (before<=175) {
+            next[3].waited=next[4].waited=0;
+            return;
+        }
+        int leader=state[3].waited ? 3 : state[4].waited ? 4 : -1;
+        if (leader<0) {
+            if (after<=220 || after<=before) return;
+            leader=gap(x,b)>gap(a,y) ? 3 : 4;
+        }
+        if (state[leader].waited>=60) return;
+        next[leader]=state[leader];
+        ++next[leader].waited;
+    }
+    static void turn(const PlazaRoutes& routes,const State& state,State& next) {
+        for (int i=0;i<PlazaRoutes::count;++i) {
+            Pose goal,prior;
+            if (!locate(routes,next,i,goal)) continue;
+            double heading=goal.yaw;
+            if (state[i].facing) heading=state[i].heading;
+            else if (locate(routes,state,i,prior)) heading=prior.yaw;
+            // Maximum 240 degrees/s at 20 Hz. Keep heading in rewind state.
+            next[i].heading=std::remainder(heading+std::clamp(shortTurn(heading,goal.yaw),-12.,12.),360.);
+            next[i].facing=true;
+        }
+    }
     static State step(const PlazaRoutes& routes,const State& state,PlazaVisitor visitor,bool commit) {
         State next=state;
         // Resolve simultaneous requests by stable ID. The input state
@@ -118,6 +163,8 @@ class PlazaCrowd {
             w.rate=rate;
             w.quarter+=rate;
         }
+        companions(routes,state,next);
+        turn(routes,state,next);
         return next;
     }
 public:
@@ -144,13 +191,19 @@ public:
         const auto& now=history.back();
         const auto next=blend>0 ? step(routes,now,visitor,false) : now;
         for (int i=0;i<PlazaRoutes::count;++i) {
+            const auto facing=[&](double original) {
+                Pose initial;
+                const double heading=now[i].facing ? now[i].heading :
+                    (locate(routes,now,i,initial) ? initial.yaw : original);
+                return next[i].facing ? heading+blend*shortTurn(heading,next[i].heading) : heading;
+            };
             if (now[i].route) {
                 Pose pose=now[i].walking;
                 const auto& future=next[i].walking;
                 pose.east+=blend*(future.east-pose.east);
                 pose.north+=blend*(future.north-pose.north);
                 pose.distance+=blend*(future.distance-pose.distance);
-                pose.yaw+=blend*shortTurn(pose.yaw,future.yaw);
+                pose.yaw=facing(pose.yaw);
                 result.actors.push_back(pose);
                 continue;
             }
@@ -161,6 +214,7 @@ public:
             if (visitor.present && p.distance==0 &&
                 std::hypot(p.east-visitor.east,p.north-visitor.north)<75) continue;
             p.distance+=now[i].extra;
+            p.yaw=facing(p.yaw);
             result.actors.push_back(p);
         }
         return result;

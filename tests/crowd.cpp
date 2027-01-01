@@ -34,8 +34,56 @@ static void concurrentDetours() {
     assert(!PlazaDetour::plan(routes,3,time,PilotPair::visitor,active));
 }
 
+static void companionTurns() {
+    PlazaRoutes routes;
+    assert(PilotPair::build(routes));
+    PlazaCrowd crowd;
+    const PlazaVisitor delayed{-1590,-550,true};
+    Pose last[2]{};
+    int waiting=0,turns=0;
+    Snapshot mid,after;
+    for (int n=0;n<=240*4;++n) {
+        const int t=n/4;
+        auto f=crowd.sample(routes,t,(n%4)*.25,delayed);
+        assert(f.get(3) && f.get(4));
+        const auto& a=*f.get(3);
+        const auto& b=*f.get(4);
+        assert(std::hypot(a.east-b.east,a.north-b.north)>=60);
+        if (n==160*4) mid=f;
+        if (n==220*4) after=f;
+        for (int i=0;i<2;++i) {
+            auto p=*f.get(3+i);
+            if (n) {
+                const double change=std::abs(shortTurn(last[i].yaw,p.yaw));
+                assert(change<=3.000001);
+                turns+=change>0;
+                if (i==1 && t>=145 && t<200 && last[i].east==p.east) ++waiting;
+            }
+            last[i]=p;
+        }
+    }
+    assert(turns>40 && waiting>200);
+    assert(after.get(4)->east>mid.get(4)->east+50);
+    auto seek=crowd.sample(routes,160,0,delayed);
+    assert(seek.get(3)->yaw==mid.get(3)->yaw);
+    auto replay=crowd.sample(routes,220,0,delayed);
+    for (int id:{3,4}) {
+        assert(replay.get(id)->east==after.get(id)->east);
+        assert(replay.get(id)->yaw==after.get(id)->yaw);
+    }
+    // Block the detour itself. The companion eventually leaves rather
+    // than waiting forever for someone who cannot approach.
+    crowd.sample(routes,160,0,delayed);
+    const PlazaVisitor blocked{mid.get(3)->east+75,mid.get(3)->north,true};
+    auto timeout=crowd.sample(routes,225,0,blocked);
+    assert(timeout.get(3)->distance==mid.get(3)->distance);
+    assert(timeout.get(4)->east>mid.get(4)->east);
+    std::cout<<"Companion wait, timeout, turn rate and replay passed\n";
+}
+
 int main() {
     concurrentDetours();
+    companionTurns();
     Plaza plaza;
     PlazaRoutes routes;
     std::ifstream file("simulation/UrbanX/Content/UrbanXData/Plaza.uxpeople",std::ios::binary);
