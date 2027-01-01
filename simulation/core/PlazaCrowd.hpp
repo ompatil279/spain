@@ -83,9 +83,10 @@ class PlazaCrowd {
     }
     static State step(const PlazaRoutes& routes,const State& state,PlazaVisitor visitor,bool commit) {
         State next=state;
-        // One off-route walker at a time. All other remaining routes are
-        // kept clear for the whole maneuver, even if the player moves.
-        bool busy=std::any_of(state.begin(),state.end(),[](const Walker& p){return bool(p.route);});
+        // Resolve simultaneous requests by stable ID. The input state
+        // retains each existing reservation until the end of this tick.
+        PlazaDetour::Reservations active{};
+        for (int j=0;j<PlazaRoutes::count;++j) active[j]=state[j].route.get();
         for (int i=0;i<PlazaRoutes::count;++i) {
             auto& w=next[i];
             if (w.route) {
@@ -102,16 +103,16 @@ class PlazaCrowd {
             const bool playerBlock=rate==0 && visitor.present &&
                 !clear(routes,i,time,time+.25,visitor);
             w.blocked=playerBlock ? (w.blocked%40)+1 : 0;
-            if (commit && !busy && w.blocked==40) {
+            if (commit && w.blocked==40) {
                 PlazaDetour::Progress progress{};
                 for (int j=0;j<PlazaRoutes::count;++j) progress[j]=state[j].quarter;
-                w.route=PlazaDetour::plan(routes,i,progress,visitor);
+                w.route=PlazaDetour::plan(routes,i,progress,visitor,active);
                 if (w.route) {
                     routes.pose(i,time,w.walking);
                     w.walking.distance+=w.extra;
                     w.waypoint=0;
                     w.blocked=0;
-                    busy=true;
+                    active[i]=w.route.get();
                 }
             }
             w.rate=rate;

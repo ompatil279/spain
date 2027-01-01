@@ -1,10 +1,41 @@
-#include "../simulation/core/PlazaCrowd.hpp"
+#include "plaza_pair.hpp"
 #include <cassert>
 #include <fstream>
 #include <iostream>
 using namespace UrbanX;
 
+static void concurrentDetours() {
+    using namespace UrbanX;
+    PlazaRoutes routes;
+    assert(PilotPair::build(routes));
+    PlazaCrowd crowd;
+    int simultaneous=0;
+    bool finished=false;
+    for (int t=0;t<=400;++t) {
+        const auto f=crowd.sample(routes,t,0,PilotPair::visitor);
+        if (f.actors.empty()) break;
+        auto a=f.get(3),b=f.get(4);
+        assert(a && b);
+        for (auto p:{a,b}) assert(std::hypot(p->east+1590,p->north+500)>=75);
+        assert(std::hypot(a->east-b->east,a->north-b->north)>=60);
+        if (a->north<-550 && b->north>-450) ++simultaneous;
+        if (a->east==-1100 && b->east==-1100) finished=true;
+    }
+    std::cout<<simultaneous<<" concurrent detour ticks"<<std::endl;
+    assert(simultaneous>10 && finished);
+    PlazaDetour::Progress time{};
+    time.fill(90*4);
+    assert(PlazaDetour::plan(routes,3,time,PilotPair::visitor));
+    PlazaDetour obstacle;
+    obstacle.start={-1650,-640};
+    obstacle.path={{-1650,-615}};
+    PlazaDetour::Reservations active{};
+    active[4]=&obstacle;
+    assert(!PlazaDetour::plan(routes,3,time,PilotPair::visitor,active));
+}
+
 int main() {
+    concurrentDetours();
     Plaza plaza;
     PlazaRoutes routes;
     std::ifstream file("simulation/UrbanX/Content/UrbanXData/Plaza.uxpeople",std::ios::binary);

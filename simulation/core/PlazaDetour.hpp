@@ -11,6 +11,7 @@ struct PlazaVisitor {
 
 struct PlazaDetour {
     struct Point { double east,north; };
+    Point start{};
     std::vector<Point> path;
     int resume=0;
 
@@ -32,8 +33,10 @@ struct PlazaDetour {
         return std::hypot(a.east+u*x-visitor.east,a.north+u*y-visitor.north)>=75;
     }
     using Progress=std::array<int,PlazaRoutes::count>;
+    using Reservations=std::array<const PlazaDetour*,PlazaRoutes::count>;
     static std::shared_ptr<const PlazaDetour> plan(const PlazaRoutes& routes,int id,
-                                                  const Progress& progress,PlazaVisitor visitor) {
+                                                  const Progress& progress,PlazaVisitor visitor,
+                                                  const Reservations& active={}) {
         if (!visitor.present || id<0 || id>=PlazaRoutes::count) return {};
         Pose p;
         if (!routes.pose(id,progress[id]*.25,p) || p.flags || p.distance==0) return {};
@@ -46,21 +49,31 @@ struct PlazaDetour {
         // 12.75 cm route step. This also covers off-grid endpoint links.
         constexpr int cells=plazaWidth*plazaHeight;
         std::vector<int> parent(cells,-1);
+        auto exclude=[&](Point peer) {
+            if (std::abs(peer.east-start.east)>630 || std::abs(peer.north-start.north)>630) return;
+            const int k=index(peer);
+            if (k<0) return;
+            for (int y=std::max(0,k/plazaWidth-4);y<=std::min(plazaHeight-1,k/plazaWidth+4);++y)
+                for (int x=std::max(0,k%plazaWidth-4);x<=std::min(plazaWidth-1,k%plazaWidth+4);++x) {
+                    const int n=y*plazaWidth+x;
+                    const auto q=point(n);
+                    const double dx=q.east-peer.east,dy=q.north-peer.north;
+                    if (dx*dx+dy*dy<85*85) parent[n]=-2;
+                }
+        };
         for (int j=0;j<PlazaRoutes::count;++j) if (j!=id) {
             for (int t=progress[j]/4;t<PlazaRoutes::ticks;++t) {
-                const auto* cell=routes.at(j,t);
-                if (!cell) continue;
-                const Point peer{cell->pose.east,cell->pose.north};
-                if (std::abs(peer.east-start.east)>630 || std::abs(peer.north-start.north)>630) continue;
-                const int k=index(peer);
-                if (k<0) return {};
-                for (int y=std::max(0,k/plazaWidth-4);y<=std::min(plazaHeight-1,k/plazaWidth+4);++y)
-                    for (int x=std::max(0,k%plazaWidth-4);x<=std::min(plazaWidth-1,k%plazaWidth+4);++x) {
-                        const int n=y*plazaWidth+x;
-                        const auto q=point(n);
-                        const double dx=q.east-peer.east,dy=q.north-peer.north;
-                        if (dx*dx+dy*dy<85*85) parent[n]=-2;
-                    }
+                if (const auto* cell=routes.at(j,t)) exclude({cell->pose.east,cell->pose.north});
+            }
+            if (!active[j]) continue;
+            // A detour leg is at most 25 cm. Reserve its midpoint too so
+            // the maximum unsampled distance is 6.25 cm, even when paused.
+            auto prior=active[j]->start;
+            exclude(prior);
+            for (auto q:active[j]->path) {
+                exclude({(prior.east+q.east)*.5,(prior.north+q.north)*.5});
+                exclude(q);
+                prior=q;
             }
         }
         if (parent[origin]!=-1) return {};
@@ -97,6 +110,7 @@ struct PlazaDetour {
             if (!next || (goal.east-snapped.east)*(next->pose.east-goal.east)+
                          (goal.north-snapped.north)*(next->pose.north-goal.north)<0) continue;
             auto result=std::make_shared<PlazaDetour>();
+            result->start=start;
             result->resume=t;
             result->path.push_back(goal);
             for (int n=target;n!=origin;n=parent[n]) result->path.push_back(point(n));
