@@ -235,3 +235,9 @@ BLOCKED • Windows UE 5.6, live gameplay capture and GPU timing are pending. Ne
 PASS • [Route reservations, CPU measurements and commands](decisions/037-plaza.md). The [offline two-walker trace](evidence/URBANX-Plaza-37.png) shows slowing, waiting and recovery. All 16 portable C++ suites passed with undefined behavior checks, including 606,825 pairwise checks. 128 Python tests passed and preflight verified 53 payloads.
 
 BLOCKED • Windows UE 5.6 gameplay, surface traces, visual acceptance and GPU timing remain pending. Next run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` and the native checks above. Dynamic spacing is limited to the pilot plaza. Persistent obstructions still require waiting. Keep the Step 18 and 29 holds.
+
+## 38 • 1 January 2027 • Plaza detours
+
+PASS • [Design, reproduction and constraints](decisions/038-detours.md). The [offline café approach](evidence/URBANX-Detour-38.png) shows a walker passing a persistent player obstacle. All 18 C++ suites passed with undefined behavior checks, 129 Python tests passed and preflight verified 53 payloads. The previous two-walker fixture still matches byte for byte.
+
+BLOCKED • Windows UE 5.6 gameplay, visual acceptance and GPU cost remain pending. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` and the native checks above. The planner permits one active plaza detour and waits when no clear path exists. Retain the Step 18 and 29 holds.

@@ -30,11 +30,13 @@ int main(int argc,char** argv) {
                  <<" poses "<<poses<<'\n';
         return 0;
     }
-    if (argc!=1) return 1;
+    const bool detour=argc==2 && std::string_view(argv[1])=="--detour";
+    if (!detour && argc!=1) return 1;
     std::cout<<"tick,id,east,north,travel,player\n";
     for (int t=0;t<=340;++t) {
-        const auto frame=crowd.sample(routes,t,0,{-2180,540,t<=240});
+        const auto player=detour ? PlazaVisitor{-1700,-900,true} : PlazaVisitor{-2180,540,t<=240};
+        const auto frame=crowd.sample(routes,t,0,player);
         for (const auto& p:frame.actors)
-            std::cout<<t<<','<<p.id<<','<<p.east<<','<<p.north<<','<<p.distance<<','<<(t<=240)<<'\n';
+            std::cout<<t<<','<<p.id<<','<<p.east<<','<<p.north<<','<<p.distance<<','<<player.present<<'\n';
     }
 }
