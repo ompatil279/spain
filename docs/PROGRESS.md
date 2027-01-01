@@ -247,3 +247,9 @@ BLOCKED • Windows UE 5.6 gameplay, visual acceptance and GPU cost remain pendi
 PASS • [Reservation rules and reproduction](decisions/039-companions.md). The [offline comparison](evidence/URBANX-Companions-39.png) shows two concurrent detours and a companion waiting. All 18 portable C++ suites passed with undefined behavior checks, including group timeout, turn rate, rewind and 606,594 spacing comparisons. 129 Python tests passed. Preflight verified 53 payloads.
 
 BLOCKED • Windows UE 5.6 gameplay, foot contact and GPU timing await the native checks above. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package`. Companion behavior is specific to the scheduled family pair. The grid still has angular corners. Retain Step 18 and 29 holds.
+
+## 40 • 1 January 2027 • Curved detours and plaza gait
+
+PASS • [Movement, checks and limitations](decisions/040-gait.md). The [Blender comparison](evidence/URBANX-Gait-40.jpg) shows rest, swing and an 8 cm raised contact. All 18 portable C++ suites passed with undefined behavior checks, including 606,594 peer spacing comparisons. 129 Python tests passed and 53 payloads verified.
+
+BLOCKED • UE 5.6 compilation, native shoe-height smoke checks, live foot contact and GPU costs remain unverified. Next run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` on Windows. Walking proxies still need evaluation for sliding through turns. Retain the Step 18 and 29 holds.
