@@ -241,3 +241,9 @@ BLOCKED • Windows UE 5.6 gameplay, surface traces, visual acceptance and GPU t
 PASS • [Design, reproduction and constraints](decisions/038-detours.md). The [offline café approach](evidence/URBANX-Detour-38.png) shows a walker passing a persistent player obstacle. All 18 C++ suites passed with undefined behavior checks, 129 Python tests passed and preflight verified 53 payloads. The previous two-walker fixture still matches byte for byte.
 
 BLOCKED • Windows UE 5.6 gameplay, visual acceptance and GPU cost remain pending. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` and the native checks above. The planner permits one active plaza detour and waits when no clear path exists. Retain the Step 18 and 29 holds.
+
+## 39 • 1 January 2027 • Concurrent detours and walking companions
+
+PASS • [Reservation rules and reproduction](decisions/039-companions.md). The [offline comparison](evidence/URBANX-Companions-39.png) shows two concurrent detours and a companion waiting. All 18 portable C++ suites passed with undefined behavior checks, including group timeout, turn rate, rewind and 606,594 spacing comparisons. 129 Python tests passed. Preflight verified 53 payloads.
+
+BLOCKED • Windows UE 5.6 gameplay, foot contact and GPU timing await the native checks above. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package`. Companion behavior is specific to the scheduled family pair. The grid still has angular corners. Retain Step 18 and 29 holds.
