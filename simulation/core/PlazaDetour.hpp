@@ -91,6 +91,11 @@ struct PlazaDetour {
                 (goal.east-obstacle.east)*(start.east-obstacle.east)+
                 (goal.north-obstacle.north)*(start.north-obstacle.north)>=0 ||
                 !safe(point(target),goal,visitor)) continue;
+            // Reject a snapped final link that would immediately double back.
+            const auto* next=routes.at(id,t+1);
+            const auto snapped=point(target);
+            if (!next || (goal.east-snapped.east)*(next->pose.east-goal.east)+
+                         (goal.north-snapped.north)*(next->pose.north-goal.north)<0) continue;
             auto result=std::make_shared<PlazaDetour>();
             result->resume=t;
             result->path.push_back(goal);

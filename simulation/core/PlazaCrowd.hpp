@@ -7,7 +7,13 @@ namespace UrbanX {
 // One independent clock per route. Quarter ticks are exact at every frame
 // rate. Only the fixed simulation step commits new progress.
 class PlazaCrowd {
-    struct Walker { int quarter=0,rate=4; };
+    struct Walker {
+        int quarter=0,rate=4,blocked=0;
+        double extra=0;
+        std::shared_ptr<const PlazaDetour> route;
+        size_t waypoint=0;
+        Pose walking;
+    };
     using State=std::array<Walker,PlazaRoutes::count>;
     std::deque<State> history;
     std::int64_t last=-1;
@@ -51,10 +57,41 @@ class PlazaCrowd {
         }
         return true;
     }
-    static State step(const PlazaRoutes& routes,const State& state,PlazaVisitor visitor) {
+    static void advance(const PlazaRoutes& routes,int id,Walker& w,PlazaVisitor visitor) {
+        const auto& path=w.route->path;
+        auto& p=w.walking;
+        const PlazaDetour::Point here{p.east,p.north};
+        while (w.waypoint<path.size() && PlazaDetour::distance(here,path[w.waypoint])<1e-6)
+            ++w.waypoint;
+        if (w.waypoint==path.size()) {
+            w.quarter=w.route->resume*4;
+            w.extra=p.distance-routes.at(id,w.route->resume)->pose.distance;
+            w.route.reset();
+            w.rate=4;
+            return;
+        }
+        const auto target=path[w.waypoint];
+        const double len=PlazaDetour::distance(here,target);
+        const double u=std::min(1.,5./len);
+        const double de=(target.east-p.east)*u,dn=(target.north-p.north)*u;
+        if (!PlazaDetour::safe(here,{p.east+de,p.north+dn},visitor) &&
+            (visitor.east-p.east)*de+(visitor.north-p.north)*dn>0) return;
+        p.yaw=std::atan2(de,dn)*57.29577951308232;
+        p.distance+=len*u;
+        p.east+=de;
+        p.north+=dn;
+    }
+    static State step(const PlazaRoutes& routes,const State& state,PlazaVisitor visitor,bool commit) {
         State next=state;
+        // One off-route walker at a time. All other remaining routes are
+        // kept clear for the whole maneuver, even if the player moves.
+        bool busy=std::any_of(state.begin(),state.end(),[](const Walker& p){return bool(p.route);});
         for (int i=0;i<PlazaRoutes::count;++i) {
             auto& w=next[i];
+            if (w.route) {
+                advance(routes,i,w,visitor);
+                continue;
+            }
             const double time=w.quarter*.25;
             if (time>=PlazaRoutes::ticks) continue;
             const int cell=int(time);
@@ -62,6 +99,21 @@ class PlazaCrowd {
             if (reserved(routes.at(i,cell+1),state)) rate=0;
             else if (reserved(routes.at(i,cell+2),state,4)) rate=std::min(rate,2);
             while (rate>0 && !clear(routes,i,time,time+rate*.25,visitor)) --rate;
+            const bool playerBlock=rate==0 && visitor.present &&
+                !clear(routes,i,time,time+.25,visitor);
+            w.blocked=playerBlock ? (w.blocked%40)+1 : 0;
+            if (commit && !busy && w.blocked==40) {
+                PlazaDetour::Progress progress{};
+                for (int j=0;j<PlazaRoutes::count;++j) progress[j]=state[j].quarter;
+                w.route=PlazaDetour::plan(routes,i,progress,visitor);
+                if (w.route) {
+                    routes.pose(i,time,w.walking);
+                    w.walking.distance+=w.extra;
+                    w.waypoint=0;
+                    w.blocked=0;
+                    busy=true;
+                }
+            }
             w.rate=rate;
             w.quarter+=rate;
         }
@@ -84,19 +136,30 @@ public:
             history.push_back(initial);
         }
         while (last<tick) {
-            history.push_back(step(routes,history.back(),visitor));
+            history.push_back(step(routes,history.back(),visitor,true));
             if (history.size()>1201) history.pop_front();
             ++last;
         }
         const auto& now=history.back();
-        const auto next=blend>0 ? step(routes,now,visitor) : now;
+        const auto next=blend>0 ? step(routes,now,visitor,false) : now;
         for (int i=0;i<PlazaRoutes::count;++i) {
+            if (now[i].route) {
+                Pose pose=now[i].walking;
+                const auto& future=next[i].walking;
+                pose.east+=blend*(future.east-pose.east);
+                pose.north+=blend*(future.north-pose.north);
+                pose.distance+=blend*(future.distance-pose.distance);
+                pose.yaw+=blend*shortTurn(pose.yaw,future.yaw);
+                result.actors.push_back(pose);
+                continue;
+            }
             const double time=(now[i].quarter+blend*(next[i].quarter-now[i].quarter))*.25;
             Pose p;
             if (!routes.pose(i,time,p)) continue;
             // A player can already occupy a start point when the clip loads.
             if (visitor.present && p.distance==0 &&
                 std::hypot(p.east-visitor.east,p.north-visitor.north)<75) continue;
+            p.distance+=now[i].extra;
             result.actors.push_back(p);
         }
         return result;
