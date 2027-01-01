@@ -1,12 +1,8 @@
 #pragma once
-#include "PlazaRoutes.hpp"
+#include "PlazaDetour.hpp"
 #include <deque>
 
 namespace UrbanX {
-struct PlazaVisitor {
-    double east=0,north=0;
-    bool present=false;
-};
 
 // One independent clock per route. Quarter ticks are exact at every frame
 // rate. Only the fixed simulation step commits new progress.

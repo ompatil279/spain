@@ -60,6 +60,8 @@ jobs:
       - if: runner.os == 'Linux'
         run: g++ -std=c++17 -O2 -fno-exceptions -Wall -Wextra -Werror tests/crowd.cpp -o /tmp/crowd && /tmp/crowd
       - if: runner.os == 'Linux'
+        run: g++ -std=c++17 -O2 -fno-exceptions -Wall -Wextra -Werror tests/detour.cpp -o /tmp/detour && /tmp/detour
+      - if: runner.os == 'Linux'
         run: |
           python -m pip install -r traffic/requirements.txt
           python -m traffic.driver_trial
