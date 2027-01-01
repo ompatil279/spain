@@ -229,3 +229,9 @@ BLOCKED • Windows UE 5.6 build, native smoke tests, gameplay capture and GPU t
 PASS • [Route decisions, commands and limitations](decisions/036-bypass.md). Both shop queues can bypass a persistent bystander on the interior crossing lanes. The [offline C++ trace](evidence/URBANX-Bypass-36.png) records the first café visitor reaching the counter at 5.70 s. All 14 portable C++ suites passed with undefined behavior checks, 128 Python tests passed and preflight verified 53 payloads. The original doorway probe was unchanged.
 
 BLOCKED • Windows UE 5.6, live gameplay capture and GPU timing are pending. Next run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` and the native acceptance checks above. Doorways stay single file and a blocked active detour waits. Keep the Step 18 and 29 holds.
+
+## 37 • 1 January 2027 • Adaptive plaza walking
+
+PASS • [Route reservations, CPU measurements and commands](decisions/037-plaza.md). The [offline two-walker trace](evidence/URBANX-Plaza-37.png) shows slowing, waiting and recovery. All 16 portable C++ suites passed with undefined behavior checks, including 606,825 pairwise checks. 128 Python tests passed and preflight verified 53 payloads.
+
+BLOCKED • Windows UE 5.6 gameplay, surface traces, visual acceptance and GPU timing remain pending. Next run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` and the native checks above. Dynamic spacing is limited to the pilot plaza. Persistent obstructions still require waiting. Keep the Step 18 and 29 holds.
