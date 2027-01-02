@@ -81,7 +81,64 @@ static void companionTurns() {
     std::cout<<"Companion wait, timeout, turn rate and replay passed\n";
 }
 
+static void checkAttention() {
+    WalkerFocus focus;
+    focus.consider(0,-140,0,true);
+    focus.consider(0,301,0,true);
+    focus.consider(0,176,0,false);
+    focus.consider(0,0,0,true);
+    focus.consider(NAN,10,0,true);
+    focus.consider(0,10,INFINITY,true);
+    assert(focus.distance==0);
+    focus.consider(80,100,0,false);
+    assert(focus.angle==.62 && !focus.player);
+    focus.consider(-30,100,0,false);
+    focus.consider(30,100,0,false);
+    assert(focus.angle<0);
+    focus.consider(60,240,0,true);
+    focus.consider(-10,40,0,false);
+    assert(focus.player && focus.angle>0);
+    WalkerAttention a;
+    for (int i=0;i<12;++i) a=a.advance(focus);
+    assert(a.smile==1 && a.alert==0 && a.interest==1 && a.gaze==focus.angle);
+    WalkerFocus near;
+    near.consider(1,-80,-179,true);
+    assert(near.angle<0 && near.angle>-.04);
+    for (int i=0;i<12;++i) a=a.advance(near);
+    assert(a.smile==0 && a.alert==1);
+    for (int i=0;i<12;++i) a=a.advance({});
+    assert(a.alert==0 && a.interest==0 && a.gaze==0);
+
+    PlazaRoutes routes;
+    assert(PilotPair::build(routes));
+    PlazaCrowd crowd;
+    const PlazaVisitor player{-1900,-500,true};
+    crowd.sample(routes,0,0,player);
+    auto half=crowd.sample(routes,0,.5,player);
+    assert(half.get(3)->attention.interest==.0625);
+    assert(crowd.sample(routes,0,0,player).get(3)->attention.interest==0);
+    auto early=crowd.sample(routes,10,0,player);
+    assert(early.get(3)->attention.gaze<0 && early.get(4)->attention.gaze>0);
+    assert(early.get(3)->attention.smile>.99);
+    auto close=crowd.sample(routes,40,0,player);
+    assert(close.get(3)->attention.alert>.8);
+    auto paused=crowd.sample(routes,40,0);
+    assert(paused.get(3)->attention.alert==close.get(3)->attention.alert);
+    assert(crowd.sample(routes,52,0).get(3)->attention.interest==0);
+    auto rewind=crowd.sample(routes,10,0);
+    assert(early.get(3)->attention.gaze==rewind.get(3)->attention.gaze);
+    for (int i=11;i<40;++i) crowd.sample(routes,i,.75,player);
+    auto replay=crowd.sample(routes,40,0,player);
+    for (int id:{3,4}) {
+        const auto& b=close.get(id)->attention;
+        const auto& c=replay.get(id)->attention;
+        assert(b.gaze==c.gaze && b.smile==c.smile && b.alert==c.alert);
+    }
+    std::cout<<"Attention cone, priorities, proximity, release and rewind passed\n";
+}
+
 int main() {
+    checkAttention();
     concurrentDetours();
     companionTurns();
     Plaza plaza;
@@ -90,14 +147,18 @@ int main() {
     std::string data((std::istreambuf_iterator<char>(file)),{});
     assert(plaza.load(data) && routes.build(plaza));
     PlazaCrowd crowd;
+    int social=0;
     for (int t=0;t<1200;++t) {
         auto f=crowd.sample(routes,t,.5),base=plaza.sample(t,.5);
         assert(f.actors.size()==base.actors.size());
         for (auto& p:f.actors) {
+            if (p.attention.interest>0) ++social;
             auto* q=base.get(p.id);
             assert(q && p.east==q->east && p.north==q->north);
         }
     }
+    assert(social>0);
+    std::cout<<social<<" actor samples reacting to peers on the pilot routes\n";
     const PlazaVisitor player{-500,-600,true};
     crowd.reset();
     auto first=crowd.sample(routes,0,0,player);

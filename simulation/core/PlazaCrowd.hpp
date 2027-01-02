@@ -15,6 +15,7 @@ class PlazaCrowd {
         std::shared_ptr<const PlazaDetour> route;
         size_t waypoint=0;
         Pose walking;
+        WalkerAttention attention;
     };
     using State=std::array<Walker,PlazaRoutes::count>;
     std::deque<State> history;
@@ -131,6 +132,35 @@ class PlazaCrowd {
             next[i].facing=true;
         }
     }
+    static void observe(const PlazaRoutes& routes,State& next,PlazaVisitor visitor) {
+        // Sample the resolved positions once. Looking never changes the route.
+        std::array<Pose,PlazaRoutes::count> poses{};
+        std::array<bool,PlazaRoutes::count> visible{};
+        for (int i=0;i<PlazaRoutes::count;++i) {
+            auto& p=poses[i];
+            visible[i]=locate(routes,next,i,p) && !hiddenAtStart(p,visitor);
+        }
+        for (int i=0;i<PlazaRoutes::count;++i) {
+            if (!visible[i]) {
+                next[i].attention={};
+                continue;
+            }
+            auto& w=next[i];
+            const auto& p=poses[i];
+            WalkerFocus focus;
+            if (visitor.present)
+                focus.consider(visitor.east-p.east,visitor.north-p.north,w.heading,true);
+            if (!focus.player) for (int j=0;j<PlazaRoutes::count;++j) {
+                if (i==j || !visible[j]) continue;
+                focus.consider(poses[j].east-p.east,poses[j].north-p.north,w.heading,false);
+            }
+            w.attention=w.attention.advance(focus);
+        }
+    }
+    static bool hiddenAtStart(const Pose& p,PlazaVisitor visitor) {
+        return visitor.present && p.distance==0 &&
+               std::hypot(p.east-visitor.east,p.north-visitor.north)<75;
+    }
     static State step(const PlazaRoutes& routes,const State& state,PlazaVisitor visitor,bool commit) {
         State next=state;
         // Resolve simultaneous requests by stable ID. The input state
@@ -170,6 +200,7 @@ class PlazaCrowd {
         }
         companions(routes,state,next);
         turn(routes,state,next);
+        observe(routes,next,visitor);
         return next;
     }
 public:
@@ -196,6 +227,7 @@ public:
         const auto& now=history.back();
         const auto next=blend>0 ? step(routes,now,visitor,false) : now;
         for (int i=0;i<PlazaRoutes::count;++i) {
+            const auto attention=now[i].attention.interpolate(next[i].attention,blend);
             const double gait=now[i].gaitWeight+blend*(next[i].gaitWeight-now[i].gaitWeight);
             const auto facing=[&](double original) {
                 Pose initial;
@@ -211,6 +243,7 @@ public:
                 pose.distance+=blend*(future.distance-pose.distance);
                 pose.yaw=facing(pose.yaw);
                 pose.gaitWeight=gait;
+                pose.attention=attention;
                 result.actors.push_back(pose);
                 continue;
             }
@@ -218,11 +251,11 @@ public:
             Pose p;
             if (!routes.pose(i,time,p)) continue;
             // A player can already occupy a start point when the clip loads.
-            if (visitor.present && p.distance==0 &&
-                std::hypot(p.east-visitor.east,p.north-visitor.north)<75) continue;
+            if (hiddenAtStart(p,visitor)) continue;
             p.distance+=now[i].extra;
             p.yaw=facing(p.yaw);
             p.gaitWeight=gait;
+            p.attention=attention;
             result.actors.push_back(p);
         }
         return result;

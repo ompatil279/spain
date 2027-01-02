@@ -1,5 +1,6 @@
 #pragma once
 #include "City.hpp"
+#include "WalkerAttention.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -10,6 +11,7 @@ struct Pose {
     int id=0, kind=0, length=0, flags=0;
     double east=0, north=0, yaw=0, speed=0, distance=0, steering=0;
     double gaitWeight=0;
+    WalkerAttention attention{};
 };
 
 struct Snapshot {
