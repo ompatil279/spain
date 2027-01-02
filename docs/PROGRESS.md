@@ -253,3 +253,9 @@ BLOCKED • Windows UE 5.6 gameplay, foot contact and GPU timing await the nativ
 PASS • [Movement, checks and limitations](decisions/040-gait.md). The [Blender comparison](evidence/URBANX-Gait-40.jpg) shows rest, swing and an 8 cm raised contact. All 18 portable C++ suites passed with undefined behavior checks, including 606,594 peer spacing comparisons. 129 Python tests passed and 53 payloads verified.
 
 BLOCKED • UE 5.6 compilation, native shoe-height smoke checks, live foot contact and GPU costs remain unverified. Next run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Package` on Windows. Walking proxies still need evaluation for sliding through turns. Retain the Step 18 and 29 holds.
+
+## 41 • 2 January 2027 • Skeletal plaza walkers
+
+PASS • [Character pipeline, results and commands](decisions/041-walkers.md). Three original 17-bone profiles passed Blender FBX round trips and deformation checks. [Blender preview](evidence/URBANX-Rigs-41.jpg). All 18 portable C++ suites passed including 4,320 retargeted poses, 133 Python tests passed and preflight verified 53 payloads.
+
+BLOCKED • Windows UE 5.6 build, real editor import, live skinning, gameplay capture and GPU timing remain pending. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Walkers -Package` with Blender available. The optional characters are stylized and only used for regular plaza walkers. Keep Step 18 and 29 holds.
