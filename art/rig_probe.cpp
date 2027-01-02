@@ -7,7 +7,7 @@
 // Only this offline fixture scripts a visitor. Runtime input is the pawn.
 static UrbanX::WalkerAttention reaction(int id,int tick) {
     UrbanX::WalkerAttention result;
-    for (int t=1;t<=tick;++t) {
+    for (int t=1;t<tick;++t) {
         UrbanX::WalkerFocus focus;
         if (t>=10 && t<97) {
             const double east=3.*(t-54)-61.*(id-1);
