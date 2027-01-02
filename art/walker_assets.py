@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector
 
 out, image, *preview = map(lambda p: Path(p).resolve(), sys.argv[sys.argv.index('--')+1:])
 if len(preview) not in (0,2):
-    raise ValueError('Expected output, image and optionally idle CSV and frame directory')
+    raise ValueError('Expected output, image and optionally motion CSV and frame directory')
 out.mkdir(parents=True, exist_ok=True)
 with Path(__file__).with_name('rig_poses.csv').open(newline='') as stream:
     rows = list(csv.DictReader(stream))
@@ -140,21 +140,33 @@ def character(index):
     loft(3,4,[(166.8,7.8,9.7,0),(171,8,10,0),(175,6,8,0),(177,3.4,5,0)])
     loft(2,4,[(159.2,.6,.74,10),(159.8,1.35,1.05,10.3),
               (160.5,1.07,1.28,10.5),(163.8,.62,.86,9.2),(165,.76,.45,9.1)])
+    mouth = len(verts)
     trim(3,4,[(-2.25,9.62,157.2,.2),(-1.3,9.98,156.93,.78),
               (0,10.14,156.85,1),(1.3,9.98,156.93,.78),(2.25,9.62,157.2,.2)],.135)
     oval(2,4,0,9.89,156.48,1.85,.34,.31)
+    for k in range(mouth,len(verts)):
+        x = verts[k][0]
+        corner = min(1.,(abs(x)/2.25)**1.6)
+        weights[k] = {4:1.-corner, 20 if x<0 else 24:corner}
     for side in [-1,1]:
         oval(2,4,side*7.5,0,161,1.38,1.55,2.4)
         oval(2,4,side*7.8,1.15,161,.72,.5,1.4)
         oval(2,4,side*1.05,10.12,159.9,.59,.75,.55)
         oval(3,4,side*.87,10.78,159.64,.31,.14,.13)
+        lid = 17 if side<0 else 21
+        eye = len(verts)
         # Layer the iris and catchlight over a recessed ivory eye.
         oval(4,4,side*3.07,8.26,162.84,1.53,1.01,.75)
         oval(5,4,side*3.04,9.16,162.84,.55,.23,.56)
         oval(4,4,side*3.04-.14,9.38,163.03,.13,.055,.13)
         trim(3,4,[(side*1.73,9.17,162.85,.3),(side*2.55,9.07,163.36,.9),
                   (side*3.35,8.94,163.47,1),(side*4.45,8.43,162.96,.2)],.135)
-        trim(3,4,[(side*1.63,9.52,164.66,.4),(side*2.8,9.21,164.97,1),
+        # Collapse the eye layers toward the lash line. Leave a narrow
+        # gap to avoid degenerate faces when the lids meet.
+        for k in range(eye,len(verts)):
+            upper = min(1.,max(0.,.5+(verts[k][2]/s-162.84)/1.5))
+            weights[k] = {lid:upper, lid+1:1.-upper}
+        trim(3,lid+2,[(side*1.63,9.52,164.66,.4),(side*2.8,9.21,164.97,1),
                   (side*3.8,8.49,165,.94),(side*5.25,7.1,164.65,.12)],.28)
         oval(3,4,side*7,-1,165,1.1,4.5,3)
     if index==0:
@@ -231,7 +243,7 @@ def reset():
 
 
 def verify(index, mesh, rig):
-    assert len(rig.data.bones)==17 and len(mesh.data.materials)==7
+    assert len(rig.data.bones)==25 and len(mesh.data.materials)==7
     assert any(m.type=='ARMATURE' and m.object==rig for m in mesh.modifiers)
     assert all(abs(sum(g.weight for g in v.groups)-1)<1e-5 for v in mesh.data.vertices)
     assert any(len(v.groups)>1 for v in mesh.data.vertices)
@@ -259,17 +271,45 @@ def verify(index, mesh, rig):
     assert initial.rotation_difference(rig.pose.bones['head'].matrix.to_quaternion()).angle > .01
     for name, point in zip(('foot_l','foot_r'), contacts):
         assert (rig.pose.bones[name].head-point).length < .001
+    # Measure skinned FBX vertices in the moving head's reference frame.
+    # This catches bad weights even if the bones themselves move correctly.
+    def face(sample):
+        pose(index,rig,sample)
+        head=rig.pose.bones['head']
+        inverse=head.bone.matrix_local @ head.matrix.inverted()
+        evaluated=mesh.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        return [inverse @ v.co for v in evaluated.data.vertices]
+
+    smiling, alert = face(2), face(4)
+    for side in ('l','r'):
+        def weighted(names, minimum=0.):
+            indices={mesh.vertex_groups[name+'_'+side].index for name in names}
+            return [v.index for v in mesh.data.vertices
+                    if any(g.group in indices and g.weight>minimum for g in v.groups)]
+        eyes=weighted(('lid_upper','lid_lower'))
+        assert eyes
+        def aperture(points):
+            heights=[points[i].z for i in eyes]
+            return max(heights)-min(heights)
+        assert aperture(smiling)>1.3 and aperture(alert)<.13, (index,side,aperture(alert))
+        brow,lip=weighted(('brow',)),weighted(('lip',),.85)
+        assert brow and min(alert[i].z-smiling[i].z for i in brow)>.75
+        assert lip and min(smiling[i].z-alert[i].z for i in lip)>.78
+        print('Eye height cm',index,side,round(aperture(smiling),3),round(aperture(alert),3))
     print('Verified FBX',index,len(mesh.data.vertices),'vertices')
 
 
 def pose(index, obj, sample=1, source=rows):
     yaw = next(float(r['yaw']) for r in source if int(r['variant'])==index and int(r['pose'])==sample)
-    for (_, _, start, end), (name, _, a, b) in zip(bones(index,0), bones(index,sample,source)):
+    for (_, _, start, end), (name, parent, a, b) in zip(bones(index,0), bones(index,sample,source)):
         bone = obj.pose.bones[name]
         rest = bone.bone
         delta = (end-start).rotation_difference(b-a)
         if name=='head':
             delta = Matrix.Rotation(yaw, 3, 'Z').to_quaternion() @ delta
+            head_rotation = delta
+        elif parent==4:
+            delta = head_rotation
         bone.matrix = Matrix.Translation(a) @ delta.to_matrix().to_4x4() @ rest.matrix_local.to_3x3().to_4x4()
         bpy.context.view_layer.update()
         assert (bone.head-a).length<.02, (name,bone.head,a)
@@ -328,8 +368,8 @@ if preview:
         poses = {}
         for row in csv.DictReader(stream):
             poses.setdefault((int(row['variant']), int(row['pose'])), []).append(row)
-    if len(poses)!=360 or any(len(group)!=17 for group in poses.values()):
-        raise ValueError('Expected 120 samples for each of the three 17-bone walkers')
+    if len(poses)!=360 or any(len(group)!=25 for group in poses.values()):
+        raise ValueError('Expected 120 samples for each of the three 25-bone walkers')
     scene.cycles.samples=6
     scene.cycles.max_bounces=2
     scene.render.resolution_x,scene.render.resolution_y=800,464
