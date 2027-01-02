@@ -34,7 +34,7 @@ struct WalkerRig {
         b[1]={"pelvis",0,{0,0,hip},{0,0,hip+12*s}};
         b[2]={"spine",1,b[1].tail,{0,0,hip+50*s}};
         b[3]={"neck",2,b[2].tail,{0,0,hip+59*s}};
-        b[4]={"head",3,b[3].tail,{0,0,hip+82*s}};
+        b[4]={"head",3,{2*s,0,hip+59*s},{2*s,0,hip+82*s}};
         for (int i=0;i<2;++i) {
             const int k=5+6*i;
             const double sign=i ? 1. : -1.;
