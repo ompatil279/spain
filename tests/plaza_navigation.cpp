@@ -61,9 +61,42 @@ static void checkRig() {
     std::cout<<"4320 retargeted poses with invariant limb lengths passed\n";
 }
 
+static void checkMotion() {
+    for (int id=0;id<12;++id) {
+        const auto gait=PlazaGait::sample(0,id,0);
+        const auto rest=WalkerRig::solve(id,gait,0,0);
+        auto prev=WalkerMotion::sample(id,0,0,0);
+        for (int t=0;t<1200;++t) {
+            const auto motion=WalkerMotion::sample(id,t,0,0);
+            const auto replay=WalkerMotion::sample(id,t,0,0);
+            const auto walk=WalkerMotion::sample(id,t,0,1);
+            assert(motion.yaw==replay.yaw && motion.lean==replay.lean);
+            assert(std::abs(motion.yaw-prev.yaw)<.031 && std::abs(motion.yaw)<=.34);
+            assert(walk.lean==0 && walk.relax==0 && std::abs(walk.yaw)<=.085);
+            const auto pose=WalkerRig::solve(id,gait,0,0,false,motion);
+            for (int i:{5,6,7,11,12,13}) {
+                assert(pose.bones[i].head.x==rest.bones[i].head.x);
+                assert(pose.bones[i].head.z==rest.bones[i].head.z);
+            }
+            for (int i=0;i<WalkerRig::count;++i) {
+                auto length=[](const RigLink& b) {
+                    return std::hypot(b.tail.x-b.head.x,b.tail.y-b.head.y,b.tail.z-b.head.z);
+                };
+                assert(std::abs(length(pose.bones[i])-length(rest.bones[i]))<1e-6);
+            }
+            prev=motion;
+        }
+    }
+    assert(WalkerMotion::sample(0,28,0,0).yaw!=WalkerMotion::sample(3,28,0,0).yaw);
+    assert(WalkerMotion::sample(0,-1,0,0).yaw==0);
+    assert(WalkerMotion::sample(0,0,NAN,0).lean==0);
+    std::cout<<"14400 idle poses, head rate, replay and planted feet passed\n";
+}
+
 int main() {
     checkGait();
     checkRig();
+    checkMotion();
     Plaza plaza;
     PlazaRoutes routes;
     PlazaCrowd crowd,batched;

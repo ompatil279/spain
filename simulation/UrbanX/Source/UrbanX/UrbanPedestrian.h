@@ -22,7 +22,7 @@ private:
     UPROPERTY() TObjectPtr<UPoseableMeshComponent> Skin;
     TSharedPtr<FUrbanSkinBinding> Binding;
     int32 TriedVariant=-1;
-    bool TrySkin(int32 Id,const UrbanX::PlazaGait& Gait,double Left,double Right);
+    bool TrySkin(int32 Id,const UrbanX::PlazaGait& Gait,double Left,double Right,double GaitWeight);
     void ShowSkin(bool Enabled);
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Parts;
     void Segment(int32 Index, FVector A, FVector B, double Radius);

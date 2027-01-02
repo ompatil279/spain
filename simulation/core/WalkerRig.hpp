@@ -1,5 +1,6 @@
 #pragma once
 #include "PlazaGait.hpp"
+#include "WalkerMotion.hpp"
 
 namespace UrbanX {
 // Component-space coordinates, centimetres. X forward, Y right, Z up.
@@ -15,7 +16,8 @@ struct WalkerRig {
         return id%3==1 ? .95 : id%3==2 ? 1.10 : 1.;
     }
 
-    static WalkerRig solve(int id,const PlazaGait& gait,double left,double right,bool bind=false) {
+    static WalkerRig solve(int id,const PlazaGait& gait,double left,double right,bool bind=false,
+                           WalkerMotion motion={}) {
         WalkerRig result;
         auto& b=result.bones;
         const double s=scale(id),w=breadth(id);
@@ -47,7 +49,7 @@ struct WalkerRig {
             b[k]={i?"thigh_r":"thigh_l",1,{0,y,hip},knee};
             b[k+1]={i?"calf_r":"calf_l",k,knee,{x,y,z}};
             b[k+2]={i?"foot_r":"foot_l",k+1,b[k+1].tail,{x+17*s,y,z}};
-            const double arm=bind ? 0. : -x*.012;
+            const double arm=bind ? 0. : -x*.012+sign*motion.relax;
             const double fore=bind ? 0. : arm+.24;
             const double sy=sign*20*w;
             const double shoulder=hip+46*s;
@@ -58,6 +60,21 @@ struct WalkerRig {
             const auto wrist=b[k+4].tail;
             b[k+5]={i?"hand_r":"hand_l",k+4,wrist,
                     {wrist.x+15*s*std::sin(fore),sy,wrist.z-15*s*std::cos(fore)}};
+        }
+        if (!bind) {
+            // Rotate the upper chain about the spine base. World foot
+            // contacts and the solved leg lengths must stay unchanged.
+            const double z0=b[2].head.z;
+            auto lean=[&](RigPoint p) {
+                const double c=std::cos(motion.lean),d=std::sin(motion.lean);
+                return RigPoint{p.x*c+(p.z-z0)*d,p.y,z0+(p.z-z0)*c-p.x*d};
+            };
+            for (int j:{2,3,4,8,9,10,14,15,16}) {
+                b[j].head=lean(b[j].head);
+                b[j].tail=lean(b[j].tail);
+            }
+            const auto h=b[4].head;
+            b[4].tail={h.x+23*s*std::sin(motion.pitch),h.y,h.z+23*s*std::cos(motion.pitch)};
         }
         return result;
     }

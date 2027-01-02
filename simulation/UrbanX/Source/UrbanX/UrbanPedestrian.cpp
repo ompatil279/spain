@@ -71,7 +71,7 @@ void AUrbanPedestrian::Pose(double TravelCm,int32 Id,double GaitWeight)
                 Ground[Side]=UrbanX::PlazaGait::ground(Hit.ImpactPoint.Z-At.Z);
         }
     }
-    if (bPlaza && TrySkin(Id,Gait,Ground[0],Ground[1])) return;
+    if (bPlaza && TrySkin(Id,Gait,Ground[0],Ground[1],GaitWeight)) return;
     ShowSkin(false);
     const double HipZ=bPlaza ? Gait.pelvis(Ground[0],Ground[1]) : 87.+2.*FMath::Cos(2.*Phase);
     Segment(0,FVector(0,0,HipZ+5),FVector(3,0,HipZ+(bPlaza ? 59. : 49.)),16);

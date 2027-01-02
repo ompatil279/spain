@@ -1,5 +1,7 @@
 #include "UrbanPedestrian.h"
 #include "WalkerRig.hpp"
+#include "UrbanWorld.h"
+#include "Engine/World.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
@@ -51,21 +53,22 @@ struct FUrbanSkinBinding
     }
 
     void Apply(UPoseableMeshComponent& Component,int32 Id,UrbanX::PlazaGait Gait,
-               double Left,double RightHeight) const
+               double Left,double RightHeight,UrbanX::WalkerMotion Motion) const
     {
         if (bMirrored)
         {
             Swap(Gait.feet[0],Gait.feet[1]);
             Swap(Left,RightHeight);
         }
-        const auto Pose=Rig::solve(Id,Gait,Left,RightHeight);
+        const auto Pose=Rig::solve(Id,Gait,Left,RightHeight,false,Motion);
         for (int32 I=0;I<Rig::count;++I)
         {
             const auto& B=Bind.bones[I];
             const auto& P=Pose.bones[I];
-            const FQuat Delta=FQuat::FindBetweenNormals(
+            FQuat Delta=FQuat::FindBetweenNormals(
                 (Position(B.tail)-Position(B.head)).GetSafeNormal(),
                 (Position(P.tail)-Position(P.head)).GetSafeNormal());
+            if (I==4) Delta=FQuat(FVector::UpVector,Motion.yaw)*Delta;
             Component.SetBoneTransformByName(Names[I],
                 FTransform(Delta*Rest[I].GetRotation(),Position(P.head)),EBoneSpaces::ComponentSpace);
         }
@@ -79,7 +82,7 @@ void AUrbanPedestrian::ShowSkin(bool Enabled)
     for (auto& Part:Parts) Part->SetVisibility(!Enabled);
 }
 
-bool AUrbanPedestrian::TrySkin(int32 Id,const UrbanX::PlazaGait& Gait,double Left,double Right)
+bool AUrbanPedestrian::TrySkin(int32 Id,const UrbanX::PlazaGait& Gait,double Left,double Right,double GaitWeight)
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_WalkerSkin);
     const int32 Variant=Id%3;
@@ -110,7 +113,10 @@ bool AUrbanPedestrian::TrySkin(int32 Id,const UrbanX::PlazaGait& Gait,double Lef
         Binding=Candidate;
     }
     if (!Binding || !Skin) return false;
-    Binding->Apply(*Skin,Id,Gait,Left,Right);
+    const auto* City=GetWorld()->GetSubsystem<UUrbanWorld>();
+    const auto Motion=City ? UrbanX::WalkerMotion::sample(Id,City->SimulationTick(),City->SimulationBlend(),GaitWeight)
+                           : UrbanX::WalkerMotion{};
+    Binding->Apply(*Skin,Id,Gait,Left,Right,Motion);
     ShowSkin(true);
     return true;
 }

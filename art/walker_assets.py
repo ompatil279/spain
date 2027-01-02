@@ -164,14 +164,24 @@ def verify(index, mesh, rig):
     assert len(after)==len(before)
     assert max((a.co-b).length for a,b in zip(after,before)) > 5
     assert all(math.isfinite(x) for v in after for x in v.co)
+    pose(index,rig,2)
+    initial = rig.pose.bones['head'].matrix.to_quaternion()
+    contacts = [rig.pose.bones[name].head.copy() for name in ('foot_l','foot_r')]
+    pose(index,rig,3)
+    assert initial.rotation_difference(rig.pose.bones['head'].matrix.to_quaternion()).angle > .01
+    for name, point in zip(('foot_l','foot_r'), contacts):
+        assert (rig.pose.bones[name].head-point).length < .001
     print('Verified FBX',index,len(mesh.data.vertices),'vertices')
 
 
-def pose(index, obj):
-    for (_, _, start, end), (name, _, a, b) in zip(bones(index,0), bones(index,1)):
+def pose(index, obj, sample=1):
+    yaw = next(float(r['yaw']) for r in rows if int(r['variant'])==index and int(r['pose'])==sample)
+    for (_, _, start, end), (name, _, a, b) in zip(bones(index,0), bones(index,sample)):
         bone = obj.pose.bones[name]
         rest = bone.bone
         delta = (end-start).rotation_difference(b-a)
+        if name=='head':
+            delta = Matrix.Rotation(yaw, 3, 'Z').to_quaternion() @ delta
         bone.matrix = Matrix.Translation(a) @ delta.to_matrix().to_4x4() @ rest.matrix_local.to_3x3().to_4x4()
         bpy.context.view_layer.update()
         assert (bone.head-a).length<.02, (name,bone.head,a)
