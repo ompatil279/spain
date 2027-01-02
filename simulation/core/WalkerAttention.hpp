@@ -30,7 +30,9 @@ struct WalkerFocus {
 struct WalkerAttention {
     double gaze=0,interest=0,smile=0,alert=0;
 
-    WalkerAttention advance(const WalkerFocus& focus) const {
+    double beat=0,nod=0;
+
+    WalkerAttention advance(const WalkerFocus& focus,double gesture=0,double listen=0) const {
         const bool active=focus.distance>0;
         const double strength=active ? (focus.player ? 1. : .65) : 0.;
         const double close=active ? std::clamp((125.-focus.distance)/40.,0.,1.) : 0.;
@@ -39,12 +41,14 @@ struct WalkerAttention {
             return a+std::clamp(b-a,-step,step);
         };
         return {move(gaze,strength*focus.angle,.085),move(interest,strength,.125),
-                move(smile,friendly,.1),move(alert,close,.16)};
+                move(smile,friendly,.1),move(alert,close,.16),
+                move(beat,gesture,.15),move(nod,listen,.23)};
     }
 
     WalkerAttention interpolate(const WalkerAttention& next,double blend) const {
         return {gaze+blend*(next.gaze-gaze),interest+blend*(next.interest-interest),
-                smile+blend*(next.smile-smile),alert+blend*(next.alert-alert)};
+                smile+blend*(next.smile-smile),alert+blend*(next.alert-alert),
+                beat+blend*(next.beat-beat),nod+blend*(next.nod-nod)};
     }
 };
 }

@@ -21,6 +21,9 @@ private:
         size_t waypoint=0;
         Pose walking;
         WalkerAttention attention,goal;
+        PlazaDialogue conversation;
+        const PlazaLine* line=nullptr;
+        int lineTick=0;
     };
     using State=std::array<Walker,PlazaRoutes::count>;
     std::deque<State> history;
@@ -145,6 +148,27 @@ private:
             auto& p=poses[i];
             visible[i]=locate(routes,next,i,p) && !hiddenAtStart(p,visitor);
         }
+        std::array<SocialCue,PlazaRoutes::count> cues{};
+        for (const auto& plan:plazaDialogues) {
+            const int a=plan.first,b=plan.second;
+            const auto& x=poses[a];
+            const auto& y=poses[b];
+            // The first member owns the shared clock. A missing partner,
+            // an active detour or a player in personal space breaks contact.
+            auto& exchange=next[a].conversation;
+            auto crowded=[&](const Pose& p) {
+                return visitor.present && std::hypot(visitor.east-p.east,visitor.north-p.north)<115;
+            };
+            const bool interrupted=!visible[a] || !visible[b] || next[a].route || next[b].route ||
+                                   crowded(x) || crowded(y);
+            auto clear=[&](){ return !sight || sight(x.east,x.north,y.east,y.north); };
+            const auto* line=exchange.advance(plan,std::hypot(x.east-y.east,x.north-y.north),interrupted,clear);
+            for (int id:{a,b}) {
+                cues[id]=exchange.cue(plan,id,line);
+                next[id].line=cues[id].line;
+                next[id].lineTick=cues[id].line ? exchange.elapsed-1 : 0;
+            }
+        }
         for (int i=0;i<PlazaRoutes::count;++i) {
             if (!visible[i]) {
                 next[i].attention=next[i].goal={};
@@ -159,14 +183,21 @@ private:
                     (!sight || sight(p.east,p.north,east,north))) focus=candidate;
             };
             if (visitor.present) consider(visitor.east,visitor.north,true);
-            if (!focus.player) for (int j=0;j<PlazaRoutes::count;++j) {
+            const auto& cue=cues[i];
+            if (!focus.player && cue.partner>=0) {
+                const auto& peer=poses[cue.partner];
+                // Conversation already passed sight. Look across at the
+                // partner when in front, never twist around to face behind.
+                focus.consider(peer.east-p.east,peer.north-p.north,w.heading,false);
+            }
+            if (!focus.player && cue.partner<0) for (int j=0;j<PlazaRoutes::count;++j) {
                 if (i==j || !visible[j]) continue;
                 consider(poses[j].east,poses[j].north,false);
             }
             // Start easing at the first committed observation. Interpolating
             // this fixed pair avoids extra scene queries on paused frames.
             w.attention=w.goal;
-            w.goal=w.attention.advance(focus);
+            w.goal=w.attention.advance(focus,cue.beat,cue.nod);
         }
     }
     static bool hiddenAtStart(const Pose& p,PlazaVisitor visitor) {
@@ -269,6 +300,8 @@ public:
             p.yaw=facing(p.yaw);
             p.gaitWeight=gait;
             p.attention=attention;
+            p.line=now[i].line;
+            p.lineTick=now[i].lineTick;
             result.actors.push_back(p);
         }
         return result;

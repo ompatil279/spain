@@ -194,6 +194,57 @@ static void dialogueTiming() {
     std::cout<<"Seven authored turns, speaker exclusivity, gesture beats and interrupted dialogue passed\n";
 }
 
+static void plazaConversations(const PlazaRoutes& routes) {
+    PlazaCrowd crowd;
+    std::array<int,2> lines{},ticks{};
+    int gestures=0,nods=0;
+    Snapshot reference;
+    for (int t=0;t<1200;++t) {
+        const auto f=crowd.sample(routes,t,0);
+        if (t==112) reference=f;
+        for (int k=0;k<2;++k) {
+            const auto& plan=plazaDialogues[k];
+            int speakers=0;
+            for (int id:{plan.first,plan.second}) {
+                auto* p=f.get(id);
+                if (!p) continue;
+                gestures+=p->attention.beat>.6;
+                nods+=p->attention.nod>.6;
+                if (!p->line) continue;
+                ++speakers;
+                if (p->lineTick==0) ++lines[k];
+                assert(lines[k]>0 && lines[k]<=plan.count);
+                assert(p->line==&plan.lines[lines[k]-1] && p->line->actor==id);
+                assert(p->lineTick>=0 && p->lineTick<p->line->duration);
+                ++ticks[k];
+            }
+            assert(speakers<=1);
+        }
+    }
+    std::cout<<"Pilot turns "<<lines[0]<<" + "<<lines[1]<<", active ticks "<<ticks[0]<<" + "<<ticks[1]<<std::endl;
+    assert(lines[0]==4 && lines[1]==3 && ticks[0]==192 && ticks[1]==91);
+    assert(gestures>50 && nods>20);
+    assert(reference.get(3)->line);
+    // Rewind into the second turn, batch forward, then obstruct sight.
+    crowd.sample(routes,80,0);
+    auto again=crowd.sample(routes,112,0);
+    assert(again.get(3)->line==reference.get(3)->line);
+    assert(again.get(3)->lineTick==reference.get(3)->lineTick);
+    assert(again.get(3)->attention.beat==reference.get(3)->attention.beat);
+    auto blocked=[](double,double,double,double){return false;};
+    auto pause=crowd.sample(routes,112,0,{},blocked);
+    assert(pause.get(3)->lineTick==again.get(3)->lineTick);
+    auto quiet=crowd.sample(routes,118,0,{},blocked);
+    assert(!quiet.get(3)->line && !quiet.get(4)->line);
+    auto resume=crowd.sample(routes,119,0);
+    assert(resume.get(3)->lineTick==again.get(3)->lineTick+1);
+    auto at=resume.get(3);
+    auto interrupted=crowd.sample(routes,120,0,{at->east,at->north,true});
+    assert(!interrupted.get(3)->line && !interrupted.get(4)->line);
+    crowd.sample(routes,155,0,{},blocked);
+    assert(!crowd.sample(routes,176,0).get(4)->line);
+}
+
 int main() {
     dialogueTiming();
     checkAttention();
@@ -204,6 +255,7 @@ int main() {
     std::ifstream file("simulation/UrbanX/Content/UrbanXData/Plaza.uxpeople",std::ios::binary);
     std::string data((std::istreambuf_iterator<char>(file)),{});
     assert(plaza.load(data) && routes.build(plaza));
+    plazaConversations(routes);
     PlazaCrowd crowd;
     int social=0;
     for (int t=0;t<1200;++t) {
@@ -223,7 +275,7 @@ int main() {
             ++occluded;
             return false;
         });
-        for (const auto& p:f.actors) assert(p.attention.interest==0);
+        for (const auto& p:f.actors) assert(p.attention.interest==0 && !p.line);
     }
     assert(occluded>0);
     std::cout<<social<<" actor samples reacting to peers on the pilot routes\n";
