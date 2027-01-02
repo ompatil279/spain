@@ -1,5 +1,6 @@
 """Generate original URBANX skeletal walkers, verify FBX imports and pose the review."""
 import csv
+import json
 import math
 from pathlib import Path
 import sys
@@ -21,6 +22,9 @@ def bones(index, pose):
             for r in rows if int(r['variant']) == index and int(r['pose']) == pose]
 
 
+FINISH = json.loads(Path(__file__).with_name('walker_finish.json').read_text(encoding='utf8'))
+
+
 def material(name, color):
     m = bpy.data.materials.new(name)
     m.diffuse_color = (*color, 1)
@@ -28,8 +32,7 @@ def material(name, color):
     shader = m.node_tree.nodes['Principled BSDF']
     shader.inputs['Base Color'].default_value = (*color, 1)
     slot = name.split('_')[-1]
-    roughness = {'Coat': .78, 'Denim': .87, 'Accent': .58, 'Shoe': .42, 'Skin': .55}
-    shader.inputs['Roughness'].default_value = roughness.get(slot, .6)
+    shader.inputs['Roughness'].default_value = FINISH.get(slot, .6)
     if slot in ('Coat', 'Denim'):
         shader.inputs['Sheen Weight'].default_value = .18
         noise = m.node_tree.nodes.new('ShaderNodeTexNoise')

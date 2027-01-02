@@ -1,5 +1,34 @@
 """One-shot Unreal Editor import of the original plaza walker pack."""
 from pathlib import Path
+import json
+
+FINISH = json.loads((Path(__file__).resolve().parents[3] / 'art/walker_finish.json').read_text(encoding='utf8'))
+
+
+def finish_materials(ue, mesh, destination):
+    # FBX does not carry the Blender shader graph. Reapply roughness to
+    # newly imported local materials only, never shared library assets.
+    graph = ue.MaterialEditingLibrary
+    targets = {}
+    for slot in mesh.get_editor_property('materials'):
+        material = slot.get_editor_property('material_interface')
+        if not isinstance(material, ue.Material) or not material.get_path_name().startswith(destination+'/'):
+            raise RuntimeError(f'Expected a local walker material in {destination}')
+        label = material.get_name().split('_')[-1]
+        if label not in FINISH or label in targets:
+            raise RuntimeError(f'Unexpected walker material {label}')
+        targets[label] = material
+    if set(targets) != set(FINISH):
+        raise RuntimeError('Incomplete walker material set')
+    for label, material in targets.items():
+        node = graph.create_material_expression(material, ue.MaterialExpressionConstant, -320, 320)
+        node.set_editor_property('r', FINISH[label])
+        if not graph.connect_material_property(node, '', ue.MaterialProperty.MP_ROUGHNESS):
+            raise RuntimeError(f'Cannot connect {label} roughness')
+        graph.recompile_material(material)
+        if not ue.EditorAssetLibrary.save_loaded_asset(material, False):
+            raise RuntimeError(f'Cannot save {label} material')
+
 
 
 def install(ue, folder):
@@ -34,6 +63,7 @@ def install(ue, folder):
             raise RuntimeError(f'Skeletal import failed at {path}')
         if len(mesh.get_editor_property('materials')) != 7:
             raise RuntimeError(f'Expected seven clothing and body slots at {path}')
+        finish_materials(ue, mesh, path.rsplit('/', 1)[0])
     (folder/'Walkers.ready').write_text('3', encoding='ascii')
 
 
