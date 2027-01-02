@@ -1,0 +1,116 @@
+#include "UrbanPedestrian.h"
+#include "WalkerRig.hpp"
+#include "Components/PoseableMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Misc/PackageName.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
+
+struct FUrbanSkinBinding
+{
+    using Rig=UrbanX::WalkerRig;
+    FTransform Rest[Rig::count];
+    FName Names[Rig::count];
+    Rig Bind;
+    FVector Forward,Right;
+    bool bMirrored=false;
+
+    FVector Position(UrbanX::RigPoint P) const
+    {
+        return P.x*Forward+P.y*Right+P.z*FVector::UpVector;
+    }
+
+    bool Initialize(USkeletalMesh* Mesh,int32 Variant)
+    {
+        Bind=Rig::solve(Variant,{},0,0,true);
+        const auto& Skeleton=Mesh->GetRefSkeleton();
+        const auto& Local=Skeleton.GetRefBonePose();
+        int32 Indices[Rig::count];
+        for (int32 I=0;I<Rig::count;++I)
+        {
+            const auto& Link=Bind.bones[I];
+            Names[I]=FName(UTF8_TO_TCHAR(Link.name));
+            const int32 Index=Skeleton.FindBoneIndex(Names[I]);
+            if (Index==INDEX_NONE) return false;
+            Indices[I]=Index;
+            if (Link.parent>=0 && Skeleton.GetParentIndex(Index)!=Indices[Link.parent]) return false;
+            Rest[I]=Local[Index];
+            for (int32 J=Skeleton.GetParentIndex(Index);J!=INDEX_NONE;J=Skeleton.GetParentIndex(J))
+                Rest[I]=Rest[I]*Local[J];
+            if (Rest[I].ContainsNaN() || !Rest[I].GetScale3D().Equals(FVector::OneVector,.001)) return false;
+        }
+        // Resolve the FBX horizontal axes from the head offset and hip span.
+        Forward=(Rest[4].GetTranslation()-Rest[3].GetTranslation()).GetSafeNormal2D();
+        Right=(Rest[11].GetTranslation()-Rest[5].GetTranslation()).GetSafeNormal2D();
+        if (Forward.IsNearlyZero() || Right.IsNearlyZero() ||
+            FMath::Abs(FVector::DotProduct(Forward,Right))>.001) return false;
+        bMirrored=FVector::CrossProduct(Forward,Right).Z<0;
+        for (int32 I=0;I<Rig::count;++I)
+            if (!Rest[I].GetTranslation().Equals(Position(Bind.bones[I].head),.1)) return false;
+        return true;
+    }
+
+    void Apply(UPoseableMeshComponent& Component,int32 Id,UrbanX::PlazaGait Gait,
+               double Left,double RightHeight) const
+    {
+        if (bMirrored)
+        {
+            Swap(Gait.feet[0],Gait.feet[1]);
+            Swap(Left,RightHeight);
+        }
+        const auto Pose=Rig::solve(Id,Gait,Left,RightHeight);
+        for (int32 I=0;I<Rig::count;++I)
+        {
+            const auto& B=Bind.bones[I];
+            const auto& P=Pose.bones[I];
+            const FQuat Delta=FQuat::FindBetweenNormals(
+                (Position(B.tail)-Position(B.head)).GetSafeNormal(),
+                (Position(P.tail)-Position(P.head)).GetSafeNormal());
+            Component.SetBoneTransformByName(Names[I],
+                FTransform(Delta*Rest[I].GetRotation(),Position(P.head)),EBoneSpaces::ComponentSpace);
+        }
+    }
+};
+
+void AUrbanPedestrian::ShowSkin(bool Enabled)
+{
+    if (!Skin || Skin->IsVisible()==Enabled) return;
+    Skin->SetVisibility(Enabled);
+    for (auto& Part:Parts) Part->SetVisibility(!Enabled);
+}
+
+bool AUrbanPedestrian::TrySkin(int32 Id,const UrbanX::PlazaGait& Gait,double Left,double Right)
+{
+    TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_WalkerSkin);
+    const int32 Variant=Id%3;
+    if (TriedVariant!=Variant)
+    {
+        TriedVariant=Variant;
+        Binding.Reset();
+        const FString Path=FString::Printf(TEXT("/Game/UrbanX/Walkers/V%d/SK_Walker%d"),Variant,Variant);
+        if (!FPackageName::DoesPackageExist(Path)) return false;
+        auto* Mesh=LoadObject<USkeletalMesh>(nullptr,*(Path+TEXT(".")+FPackageName::GetShortName(Path)));
+        auto Candidate=MakeShared<FUrbanSkinBinding>();
+        if (!Mesh || !Candidate->Initialize(Mesh,Variant))
+        {
+            UE_LOG(LogTemp,Warning,TEXT("URBANX rejected incompatible walker %s"),*Path);
+            return false;
+        }
+        if (!Skin)
+        {
+            Skin=NewObject<UPoseableMeshComponent>(this);
+            Skin->SetupAttachment(GetRootComponent());
+            Skin->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Skin->SetCanEverAffectNavigation(false);
+            Skin->SetVisibility(false);
+            Skin->RegisterComponent();
+        }
+        Skin->SetSkinnedAssetAndUpdate(Mesh,true);
+        Skin->SetRelativeRotation(Candidate->Forward.Rotation().Quaternion().Inverse());
+        Binding=Candidate;
+    }
+    if (!Binding || !Skin) return false;
+    Binding->Apply(*Skin,Id,Gait,Left,Right);
+    ShowSkin(true);
+    return true;
+}

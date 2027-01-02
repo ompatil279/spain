@@ -7,6 +7,8 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "UrbanPedestrian.h"
+#include "Components/PoseableMeshComponent.h"
+#include "Misc/PackageName.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
@@ -55,6 +57,7 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
         if (!TestNotNull(TEXT("Observer fixture"),Subject)) return false;
         // Verify the neutral fallback without a floor inside the short traces.
         Subject->SetActorLocation(Anchor+FVector(0,0,18000));
+        Subject->TriedVariant=0; // Exercise the missing-package fallback first.
         Subject->Pose(30.,0,1.);
         TInlineComponentArray<UStaticMeshComponent*> BodyParts;
         Subject->GetComponents(BodyParts);
@@ -72,6 +75,21 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
         for (auto* Part : BodyParts)
             if (Part->GetFName()==FName(TEXT("Part5")) || Part->GetFName()==FName(TEXT("Part10")))
                 TestTrue(TEXT("Both feet settle"),FMath::IsNearlyEqual(Part->GetRelativeLocation().Z,5.,.01));
+        Subject->TriedVariant=-1;
+        for (int32 Variant=0;Variant<3;++Variant)
+        {
+            const FString Asset=FString::Printf(TEXT("/Game/UrbanX/Walkers/V%d/SK_Walker%d"),Variant,Variant);
+            if (!FPackageName::DoesPackageExist(Asset)) continue;
+            Subject->Pose(30.,Variant,1.);
+            TestTrue(TEXT("Walker binding validated"),Subject->Binding.IsValid());
+            if (!TestNotNull(TEXT("Walker component"),Subject->Skin.Get())) return false;
+            TestTrue(TEXT("Walker skin visible"),Subject->Skin->IsVisible());
+            TestFalse(TEXT("Proxy hidden"),Subject->Parts[0]->IsVisible());
+            TestFalse(TEXT("Skin collision disabled"),Subject->Skin->IsCollisionEnabled());
+            Subject->Pose(30.,Variant);
+            TestFalse(TEXT("Legacy pose hides walker skin"),Subject->Skin->IsVisible());
+            TestTrue(TEXT("Proxy restored"),Subject->Parts[0]->IsVisible());
+        }
         Subject->SetActorLocation(Anchor);
         Walker->PersonTarget=Subject;
         TestTrue(TEXT("Follow pedestrian"),Walker->SwitchView(8));
