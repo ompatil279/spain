@@ -1,12 +1,17 @@
 #pragma once
 #include "PlazaDetour.hpp"
 #include <deque>
+#include <functional>
 
 namespace UrbanX {
 
 // One independent clock per route. Quarter ticks are exact at every frame
 // rate. Only the fixed simulation step commits new progress.
 class PlazaCrowd {
+public:
+    // Source and target positions in east/north cm. Never retained in history.
+    using Sight=std::function<bool(double,double,double,double)>;
+private:
     struct Walker {
         int quarter=0,rate=4,blocked=0;
         double extra=0,heading=0,gaitWeight=0;
@@ -15,7 +20,7 @@ class PlazaCrowd {
         std::shared_ptr<const PlazaDetour> route;
         size_t waypoint=0;
         Pose walking;
-        WalkerAttention attention;
+        WalkerAttention attention,goal;
     };
     using State=std::array<Walker,PlazaRoutes::count>;
     std::deque<State> history;
@@ -132,7 +137,7 @@ class PlazaCrowd {
             next[i].facing=true;
         }
     }
-    static void observe(const PlazaRoutes& routes,State& next,PlazaVisitor visitor) {
+    static void observe(const PlazaRoutes& routes,State& next,PlazaVisitor visitor,const Sight& sight) {
         // Sample the resolved positions once. Looking never changes the route.
         std::array<Pose,PlazaRoutes::count> poses{};
         std::array<bool,PlazaRoutes::count> visible{};
@@ -142,26 +147,33 @@ class PlazaCrowd {
         }
         for (int i=0;i<PlazaRoutes::count;++i) {
             if (!visible[i]) {
-                next[i].attention={};
+                next[i].attention=next[i].goal={};
                 continue;
             }
             auto& w=next[i];
             const auto& p=poses[i];
             WalkerFocus focus;
-            if (visitor.present)
-                focus.consider(visitor.east-p.east,visitor.north-p.north,w.heading,true);
+            auto consider=[&](double east,double north,bool player) {
+                WalkerFocus candidate=focus;
+                if (candidate.consider(east-p.east,north-p.north,w.heading,player) &&
+                    (!sight || sight(p.east,p.north,east,north))) focus=candidate;
+            };
+            if (visitor.present) consider(visitor.east,visitor.north,true);
             if (!focus.player) for (int j=0;j<PlazaRoutes::count;++j) {
                 if (i==j || !visible[j]) continue;
-                focus.consider(poses[j].east-p.east,poses[j].north-p.north,w.heading,false);
+                consider(poses[j].east,poses[j].north,false);
             }
-            w.attention=w.attention.advance(focus);
+            // Start easing at the first committed observation. Interpolating
+            // this fixed pair avoids extra scene queries on paused frames.
+            w.attention=w.goal;
+            w.goal=w.attention.advance(focus);
         }
     }
     static bool hiddenAtStart(const Pose& p,PlazaVisitor visitor) {
         return visitor.present && p.distance==0 &&
                std::hypot(p.east-visitor.east,p.north-visitor.north)<75;
     }
-    static State step(const PlazaRoutes& routes,const State& state,PlazaVisitor visitor,bool commit) {
+    static State step(const PlazaRoutes& routes,const State& state,PlazaVisitor visitor,bool commit,const Sight& sight) {
         State next=state;
         // Resolve simultaneous requests by stable ID. The input state
         // retains each existing reservation until the end of this tick.
@@ -200,12 +212,13 @@ class PlazaCrowd {
         }
         companions(routes,state,next);
         turn(routes,state,next);
-        observe(routes,next,visitor);
+        if (commit) observe(routes,next,visitor,sight);
         return next;
     }
 public:
     void reset() { history.clear(); last=-1; }
-    Snapshot sample(const PlazaRoutes& routes,std::int64_t tick,double blend,PlazaVisitor visitor={}) {
+    Snapshot sample(const PlazaRoutes& routes,std::int64_t tick,double blend,PlazaVisitor visitor={},
+                    const Sight& sight={}) {
         Snapshot result;
         if (tick<0 || !(blend>=0 && blend<1)) return result;
         if (tick<last && last-tick<static_cast<std::int64_t>(history.size())) {
@@ -220,14 +233,14 @@ public:
             history.push_back(initial);
         }
         while (last<tick) {
-            history.push_back(step(routes,history.back(),visitor,true));
+            history.push_back(step(routes,history.back(),visitor,true,sight));
             if (history.size()>1201) history.pop_front();
             ++last;
         }
         const auto& now=history.back();
-        const auto next=blend>0 ? step(routes,now,visitor,false) : now;
+        const auto next=blend>0 ? step(routes,now,visitor,false,sight) : now;
         for (int i=0;i<PlazaRoutes::count;++i) {
-            const auto attention=now[i].attention.interpolate(next[i].attention,blend);
+            const auto attention=now[i].attention.interpolate(now[i].goal,blend);
             const double gait=now[i].gaitWeight+blend*(next[i].gaitWeight-now[i].gaitWeight);
             const auto facing=[&](double original) {
                 Pose initial;

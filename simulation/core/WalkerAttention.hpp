@@ -9,18 +9,19 @@ struct WalkerFocus {
     double distance=0,angle=0;
     bool player=false;
 
-    void consider(double east,double north,double heading,bool visitor) {
+    bool consider(double east,double north,double heading,bool visitor) {
         const double d2=east*east+north*north;
         const double radius=visitor ? 300. : 175.;
-        if (!(d2>=1 && d2<=radius*radius) || !std::isfinite(heading)) return;
+        if (!(d2>=1 && d2<=radius*radius) || !std::isfinite(heading)) return false;
         constexpr double pi=3.141592653589793;
         const double bearing=std::remainder(std::atan2(east,north)-heading*(pi/180),2*pi);
-        if (std::abs(bearing)>pi*.4) return;
+        if (std::abs(bearing)>pi*.4) return false;
         const double d=std::sqrt(d2);
-        if (distance>0 && (player!=visitor ? player : distance<=d)) return;
+        if (distance>0 && (player!=visitor ? player : distance<=d)) return false;
         distance=d;
         angle=std::clamp(bearing,-.62,.62);
         player=visitor;
+        return true;
     }
 };
 

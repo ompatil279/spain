@@ -262,7 +262,20 @@ void AUrbanTraffic::Tick(float DeltaSeconds)
                     Visitor={Feet.Y,Feet.X,true};
             }
         }
-        return Load->Ready->Crowd.sample(Load->Ready->Routes,TickIndex,City->SimulationBlend(),Visitor);
+        const auto Sight=[this](double East,double North,double TargetEast,double TargetNorth)
+        {
+            TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_PlazaSight);
+            FVector From,To;
+            if (!Support(FVector(North,East,0.),From,true) ||
+                !Support(FVector(TargetNorth,TargetEast,0.),To,true)) return false;
+            // Test the line between standing eye heights above each floor.
+            // Ignore the player capsule so it cannot block its own endpoint.
+            const FVector Height(0.,0.,158.);
+            FCollisionQueryParams Query;
+            if (const auto* Pawn=UGameplayStatics::GetPlayerPawn(this,0)) Query.AddIgnoredActor(Pawn);
+            return !GetWorld()->LineTraceTestByChannel(From+Height,To+Height,ECC_Visibility,Query);
+        };
+        return Load->Ready->Crowd.sample(Load->Ready->Routes,TickIndex,City->SimulationBlend(),Visitor,Sight);
     }();
     for (const auto& P : PlazaFrame.actors)
     {

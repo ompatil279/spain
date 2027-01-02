@@ -114,10 +114,23 @@ static void checkAttention() {
     PlazaCrowd crowd;
     const PlazaVisitor player{-1900,-500,true};
     crowd.sample(routes,0,0,player);
-    auto half=crowd.sample(routes,0,.5,player);
+    int queries=0;
+    auto blocked=[&](double e,double n,double toE,double toN) {
+        ++queries;
+        assert(e<toE && (n==-550 || n==-450));
+        assert(toE==player.east && toN==player.north);
+        return false;
+    };
+    auto hidden=crowd.sample(routes,8,.5,player,blocked);
+    assert(queries==16 && hidden.get(3)->attention.interest==0);
+    assert(crowd.sample(routes,8,.5,player).get(3)->attention.interest==0);
+    crowd.sample(routes,0,0,player);
+    auto half=crowd.sample(routes,1,.5,player);
     assert(half.get(3)->attention.interest==.0625);
-    assert(crowd.sample(routes,0,0,player).get(3)->attention.interest==0);
-    auto early=crowd.sample(routes,10,0,player);
+    assert(crowd.sample(routes,1,.5,{},blocked).get(3)->attention.interest==.0625);
+    assert(queries==16);
+    assert(crowd.sample(routes,1,0,player).get(3)->attention.interest==0);
+    auto early=crowd.sample(routes,11,0,player);
     assert(early.get(3)->attention.gaze<0 && early.get(4)->attention.gaze>0);
     assert(early.get(3)->attention.smile>.99);
     auto close=crowd.sample(routes,40,0,player);
@@ -125,9 +138,9 @@ static void checkAttention() {
     auto paused=crowd.sample(routes,40,0);
     assert(paused.get(3)->attention.alert==close.get(3)->attention.alert);
     assert(crowd.sample(routes,52,0).get(3)->attention.interest==0);
-    auto rewind=crowd.sample(routes,10,0);
+    auto rewind=crowd.sample(routes,11,0);
     assert(early.get(3)->attention.gaze==rewind.get(3)->attention.gaze);
-    for (int i=11;i<40;++i) crowd.sample(routes,i,.75,player);
+    for (int i=12;i<40;++i) crowd.sample(routes,i,.75,player);
     auto replay=crowd.sample(routes,40,0,player);
     for (int id:{3,4}) {
         const auto& b=close.get(id)->attention;
@@ -158,6 +171,16 @@ int main() {
         }
     }
     assert(social>0);
+    PlazaCrowd indoors;
+    int occluded=0;
+    for (int t=0;t<1200;++t) {
+        auto f=indoors.sample(routes,t,.5,{},[&](double,double,double,double) {
+            ++occluded;
+            return false;
+        });
+        for (const auto& p:f.actors) assert(p.attention.interest==0);
+    }
+    assert(occluded>0);
     std::cout<<social<<" actor samples reacting to peers on the pilot routes\n";
     const PlazaVisitor player{-500,-600,true};
     crowd.reset();
