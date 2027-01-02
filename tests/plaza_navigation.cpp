@@ -143,7 +143,39 @@ static void checkExpressions() {
     std::cout<<"57600 blink samples, expression isolation and reflected head turns passed\n";
 }
 
+static void checkGestures() {
+    for (int id=20;id<32;++id) {
+        for (int t=0;t<120;++t) {
+            auto gait=PlazaGait::sample(t,id,1.);
+            auto rest=WalkerMotion::sample(id,t,0,1.);
+            WalkerAttention speaker,listener;
+            speaker.beat=listener.nod=1.;
+            auto say=WalkerMotion::sample(id,t,0,1.,speaker);
+            auto hear=WalkerMotion::sample(id,t,0,1.,listener);
+            assert(std::abs(hear.pitch-rest.pitch-.16)<1e-7 && hear.gesture==0);
+            auto before=WalkerRig::solve(id,gait,4,-5,false,rest);
+            auto after=WalkerRig::solve(id,gait,4,-5,false,say);
+            const int arm=8+(id%2)*6;
+            for (int i=0;i<WalkerRig::count;++i) {
+                const auto& b=before.bones[i];
+                const auto& a=after.bones[i];
+                auto length=[](const RigLink& x){
+                    return std::hypot(x.head.x-x.tail.x,x.head.y-x.tail.y,x.head.z-x.tail.z);
+                };
+                assert(std::abs(length(a)-length(b))<1e-6);
+                if (i>=arm && i<=arm+2) continue;
+                assert(a.head.x==b.head.x && a.head.y==b.head.y && a.head.z==b.head.z);
+                assert(a.tail.x==b.tail.x && a.tail.y==b.tail.y && a.tail.z==b.tail.z);
+            }
+            const auto hand=after.bones[arm+2].tail;
+            assert(hand.z>before.bones[arm+2].tail.z+40 && hand.x>38 && hand.x<49);
+        }
+    }
+    std::cout<<"1440 walking gestures, nods, grip side and foot isolation passed\n";
+}
+
 int main() {
+    checkGestures();
     checkExpressions();
     checkGait();
     checkRig();

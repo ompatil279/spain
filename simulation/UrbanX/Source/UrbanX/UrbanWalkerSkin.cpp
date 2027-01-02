@@ -68,7 +68,11 @@ struct FUrbanSkinBinding
             Swap(Left,RightHeight);
         }
         auto LocalMotion=Motion;
-        if (bMirrored) LocalMotion.yaw=-LocalMotion.yaw;
+        if (bMirrored)
+        {
+            LocalMotion.yaw=-LocalMotion.yaw;
+            LocalMotion.gesture=-LocalMotion.gesture;
+        }
         const auto Pose=Rig::solve(Id,Gait,Left,RightHeight,false,LocalMotion);
         FQuat HeadRotation=FQuat::Identity;
         for (int32 I=0;I<BoneCount;++I)

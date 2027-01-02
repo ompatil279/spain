@@ -10,6 +10,7 @@ struct WalkerMotion {
     double yaw=0,pitch=0,lean=0,relax=0;
 
     double blink=0,brow=0,smile=0;
+    double gesture=0; // Signed by side, positive for the right hand.
 
     static double closure(int id,std::int64_t tick,double blend) {
         // 100 ms closing, 50 ms closed, 150 ms reopening at 20 Hz.
@@ -36,9 +37,10 @@ struct WalkerMotion {
         const double hand=std::sin(phase(107+4*(id%3),163));
         const double yaw=attention.gaze+(1.-attention.interest)*(.085+.255*idle)*glance;
         return {std::clamp(yaw,-.62,.62),
-                (.018+.04*idle)*std::sin(phase(113+id%9,97)),
+                (.018+.04*idle)*std::sin(phase(113+id%9,97))+.16*attention.nod,
                 idle*(.015+.014*breath),idle*(.045*hand+.02*breath),
-                closure(id,tick,blend),attention.alert,attention.smile};
+                closure(id,tick,blend),attention.alert,attention.smile,
+                (id%2 ? 1. : -1.)*attention.beat};
     }
 };
 }

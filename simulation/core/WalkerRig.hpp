@@ -49,8 +49,13 @@ struct WalkerRig {
             b[k]={i?"thigh_r":"thigh_l",1,{0,y,hip},knee};
             b[k+1]={i?"calf_r":"calf_l",k,knee,{x,y,z}};
             b[k+2]={i?"foot_r":"foot_l",k+1,b[k+1].tail,{x+17*s,y,z}};
-            const double arm=bind ? 0. : -x*.012+sign*motion.relax;
-            const double fore=bind ? 0. : arm+.24;
+            // Ease from the normal arm swing into a bent-elbow speaking beat.
+            // Angles drive fixed length segments, leaving both feet untouched.
+            const double beat=bind ? 0. : std::clamp(sign*motion.gesture,0.,1.);
+            const double swing=-x*.012+sign*motion.relax;
+            const double arm=bind ? 0. : swing+beat*(.28-swing);
+            const double fore=bind ? 0. : arm+.24+1.57*beat;
+            const double hand=fore-.32*beat;
             const double sy=sign*20*w;
             const double shoulder=hip+46*s;
             RigPoint elbow{30*s*std::sin(arm),sy,shoulder-30*s*std::cos(arm)};
@@ -59,7 +64,7 @@ struct WalkerRig {
                     {elbow.x+25*s*std::sin(fore),sy,elbow.z-25*s*std::cos(fore)}};
             const auto wrist=b[k+4].tail;
             b[k+5]={i?"hand_r":"hand_l",k+4,wrist,
-                    {wrist.x+15*s*std::sin(fore),sy,wrist.z-15*s*std::cos(fore)}};
+                    {wrist.x+15*s*std::sin(hand),sy,wrist.z-15*s*std::cos(hand)}};
         }
         if (!bind) {
             // Rotate the upper chain about the spine base. World foot

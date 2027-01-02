@@ -1,6 +1,7 @@
 #include "UrbanPedestrian.h"
 #include "ShopStaff.hpp"
 #include "PlazaGait.hpp"
+#include "WalkerAttention.hpp"
 #include "UrbanGreyTile.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
@@ -93,9 +94,11 @@ void AUrbanPedestrian::Pose(double TravelCm,int32 Id,double GaitWeight,const Urb
         Segment(I+1,Knee,Foot,6);
         Segment(I+2,Foot+FVector(-6,0,-2),Foot+FVector(12,0,-2),5);
         const FVector Shoulder(3,(bPlaza ? 16. : 18.)*S,HipZ+48);
-        const FVector Elbow = Shoulder+FVector(-12*Stride,4*S,-27);
+        const double Beat=Attention && Side==(Id&1) ? Attention->beat : 0.;
+        const FVector Elbow = Shoulder+FVector(-12*Stride*(1.-Beat)+7*Beat,4*S,-27+Beat);
+        const FVector Wrist=FMath::Lerp(FVector(9-10*Stride,0,-23),FVector(21,0,13),Beat);
         Segment(I+3,Shoulder,Elbow,6);
-        Segment(I+4,Elbow,Elbow+FVector(9-10*Stride,0,-23),5);
+        Segment(I+4,Elbow,Elbow+Wrist,5);
     }
 }
 
