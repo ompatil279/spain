@@ -1,5 +1,6 @@
 #include "../simulation/core/PlazaCrowd.hpp"
 #include "../simulation/core/PlazaGait.hpp"
+#include "../simulation/core/WalkerRig.hpp"
 #include <cassert>
 #include <fstream>
 #include <iostream>
@@ -35,8 +36,34 @@ static void checkGait() {
     assert(PlazaGait::ground(NAN)==0 && PlazaGait::ground(13)==0 && PlazaGait::ground(-8)==-8);
 }
 
+static void checkRig() {
+    auto length=[](const RigLink& b) {
+        return std::hypot(b.head.x-b.tail.x,b.head.y-b.tail.y,b.head.z-b.tail.z);
+    };
+    for (int id=0;id<3;++id) {
+        const auto bind=WalkerRig::solve(id,{},0,0,true);
+        for (int frame=0;frame<480;++frame) for (int z:{-12,0,12}) {
+            auto gait=PlazaGait::sample(frame*.25,id,1.);
+            const auto rig=WalkerRig::solve(id,gait,z,-z);
+            for (int j=0;j<WalkerRig::count;++j) {
+                assert(rig.bones[j].parent<j);
+                assert(std::abs(length(bind.bones[j])-length(rig.bones[j]))<1e-6);
+                for (int k=0;k<j;++k)
+                    assert(std::string(rig.bones[j].name)!=rig.bones[k].name);
+            }
+            for (int i=0;i<2;++i) {
+                const auto& foot=rig.bones[7+i*6];
+                assert(foot.head.x==gait.feet[i].forward);
+                assert(std::abs(foot.head.z-7*rig.scale(id)-gait.feet[i].lift-(i ? -z : z))<1e-7);
+            }
+        }
+    }
+    std::cout<<"4320 retargeted poses with invariant limb lengths passed\n";
+}
+
 int main() {
     checkGait();
+    checkRig();
     Plaza plaza;
     PlazaRoutes routes;
     PlazaCrowd crowd,batched;
