@@ -265,3 +265,9 @@ BLOCKED • Windows UE 5.6 build, real editor import, live skinning, gameplay ca
 PASS • [Reproduction and limitations](decisions/042-idle.md). All three rigs passed Blender reimport, pose and skin checks. [Close-up](evidence/URBANX-Idle-42.jpg). All 18 portable C++ suites passed including 14,400 idle samples, 135 Python tests passed and 53 review payloads verified. The six-second Blender preview decoded at 20 fps.
 
 BLOCKED • UE 5.6 import, live animation, gameplay capture and GPU cost require Windows. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Walkers -Package` in a clean checkout. Blender fabric bump and sheen remain preview-only. Retain Step 18 and 29 holds.
+
+## 43 • 2 January 2027 • Plaza attention, blinks and expressions
+
+PASS • [Implementation, checks and reproduction](decisions/043-reactions.md). All 18 portable C++ suites and 137 Python tests passed. Preflight verified 53 payloads. Three 25-bone walkers passed Blender FBX reimport and skin deformation checks. [Expression comparison](evidence/URBANX-Expressions-43.jpg) and [group preview](evidence/URBANX-Reactions-43.jpg). The six-second motion study decoded at 20 fps.
+
+BLOCKED • UE 5.6 compilation, in-game collision traces, native import, free exploration capture and GPU cost require Windows. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Walkers -Package` in a clean checkout. The character studies remain stylized. Keep the Step 18 and 29 holds.
