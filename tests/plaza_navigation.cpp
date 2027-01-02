@@ -93,7 +93,58 @@ static void checkMotion() {
     std::cout<<"14400 idle poses, head rate, replay and planted feet passed\n";
 }
 
+static void checkExpressions() {
+    for (int id=0;id<12;++id) {
+        int blinks=0;
+        double previous=0;
+        for (int f=0;f<4800;++f) {
+            const auto a=WalkerMotion::sample(id,f/4,(f%4)*.25,0.);
+            const auto b=WalkerMotion::sample(id,f/4,(f%4)*.25,1.);
+            assert(a.blink>=0 && a.blink<=1 && a.blink==b.blink);
+            assert(std::abs(a.blink-previous)<.19);
+            if (a.blink==1 && previous<1) ++blinks;
+            previous=a.blink;
+        }
+        assert(blinks>=10 && blinks<=16);
+        const auto gait=PlazaGait::sample(0,id,0);
+        auto motion=WalkerMotion::sample(id,18,0,0,{.52,1,1,0});
+        assert(motion.yaw==.52 && motion.smile==1 && motion.brow==0);
+        motion.blink=0;
+        const auto open=WalkerRig::solve(id,gait,0,0,false,motion);
+        motion.blink=1;
+        motion.brow=1;
+        motion.smile=0;
+        const auto closed=WalkerRig::solve(id,gait,0,0,false,motion);
+        for (int i=0;i<WalkerRig::bodyCount;++i) {
+            assert(open.bones[i].head.x==closed.bones[i].head.x);
+            assert(open.bones[i].head.y==closed.bones[i].head.y);
+            assert(open.bones[i].head.z==closed.bones[i].head.z);
+        }
+        for (int i:{17,21}) {
+            auto gap=[&](const WalkerRig& rig) {
+                const auto& a=rig.bones[i].head;
+                const auto& b=rig.bones[i+1].head;
+                return std::hypot(a.x-b.x,a.y-b.y,a.z-b.z)/rig.scale(id);
+            };
+            assert(std::abs(gap(open)-1.5)<1e-6 && std::abs(gap(closed)-.06)<1e-6);
+            assert(closed.bones[i+2].head.z>open.bones[i+2].head.z+.75);
+            assert(closed.bones[i+3].head.z<open.bones[i+3].head.z-.9);
+        }
+        // A mirrored FBX basis reverses yaw and exchanges anatomical sides.
+        motion.yaw=-motion.yaw;
+        const auto reflected=WalkerRig::solve(id,gait,0,0,false,motion);
+        for (int i=17;i<21;++i) {
+            const auto a=closed.bones[i].head,b=reflected.bones[i+4].head;
+            assert(std::abs(a.x-b.x)+std::abs(a.y+b.y)+std::abs(a.z-b.z)<1e-8);
+        }
+    }
+    assert(WalkerMotion::sample(0,18,0,0).blink==1);
+    assert(WalkerMotion::sample(1,18,0,0).blink==0);
+    std::cout<<"57600 blink samples, expression isolation and reflected head turns passed\n";
+}
+
 int main() {
+    checkExpressions();
     checkGait();
     checkRig();
     checkMotion();

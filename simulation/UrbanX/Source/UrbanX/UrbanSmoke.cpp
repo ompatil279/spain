@@ -7,6 +7,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "UrbanPedestrian.h"
+#include "WalkerAttention.hpp"
 #include "Components/PoseableMeshComponent.h"
 #include "Misc/PackageName.h"
 #include "Engine/Engine.h"
@@ -86,6 +87,23 @@ bool FUrbanPilotTest::RunTest(const FString& Parameters)
             TestTrue(TEXT("Walker skin visible"),Subject->Skin->IsVisible());
             TestFalse(TEXT("Proxy hidden"),Subject->Parts[0]->IsVisible());
             TestFalse(TEXT("Skin collision disabled"),Subject->Skin->IsCollisionEnabled());
+            if (Subject->Skin->GetBoneIndex(FName(TEXT("brow_l")))!=INDEX_NONE)
+            {
+                auto HeadLocal=[&](const FName Bone)
+                {
+                    const auto Head=Subject->Skin->GetBoneTransformByName(FName(TEXT("head")),EBoneSpaces::ComponentSpace);
+                    const auto Part=Subject->Skin->GetBoneTransformByName(Bone,EBoneSpaces::ComponentSpace);
+                    return Head.GetRotation().UnrotateVector(Part.GetTranslation()-Head.GetTranslation());
+                };
+                const FName Lip(TEXT("lip_r")),Brow(TEXT("brow_l"));
+                const auto RestLip=HeadLocal(Lip),RestBrow=HeadLocal(Brow);
+                const UrbanX::WalkerAttention Friendly{.45,1,1,0},Alert{-.45,1,0,1};
+                Subject->Pose(30.,Variant,1.,&Friendly);
+                TestTrue(TEXT("Smile moves corner"),(HeadLocal(Lip)-RestLip).Size()>.7);
+                TestTrue(TEXT("Head turn preserves brow"),HeadLocal(Brow).Equals(RestBrow,.02));
+                Subject->Pose(30.,Variant,1.,&Alert);
+                TestTrue(TEXT("Proximity raises brow"),(HeadLocal(Brow)-RestBrow).Size()>.75);
+            }
             Subject->Pose(30.,Variant);
             TestFalse(TEXT("Legacy pose hides walker skin"),Subject->Skin->IsVisible());
             TestTrue(TEXT("Proxy restored"),Subject->Parts[0]->IsVisible());

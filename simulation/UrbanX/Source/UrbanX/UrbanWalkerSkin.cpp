@@ -16,6 +16,7 @@ struct FUrbanSkinBinding
     Rig Bind;
     FVector Forward,Right;
     bool bMirrored=false;
+    int32 BoneCount=Rig::count;
 
     FVector Position(UrbanX::RigPoint P) const
     {
@@ -27,8 +28,14 @@ struct FUrbanSkinBinding
         Bind=Rig::solve(Variant,{},0,0,true);
         const auto& Skeleton=Mesh->GetRefSkeleton();
         const auto& Local=Skeleton.GetRefBonePose();
+        // Permit legacy body-only packs. Reject partially upgraded rigs.
+        int32 FaceBones=0;
+        for (int32 I=Rig::bodyCount;I<Rig::count;++I)
+            if (Skeleton.FindBoneIndex(FName(UTF8_TO_TCHAR(Bind.bones[I].name)))!=INDEX_NONE) ++FaceBones;
+        if (!FaceBones) BoneCount=Rig::bodyCount;
+        else if (FaceBones!=Rig::count-Rig::bodyCount) return false;
         int32 Indices[Rig::count];
-        for (int32 I=0;I<Rig::count;++I)
+        for (int32 I=0;I<BoneCount;++I)
         {
             const auto& Link=Bind.bones[I];
             Names[I]=FName(UTF8_TO_TCHAR(Link.name));
@@ -47,7 +54,7 @@ struct FUrbanSkinBinding
         if (Forward.IsNearlyZero() || Right.IsNearlyZero() ||
             FMath::Abs(FVector::DotProduct(Forward,Right))>.001) return false;
         bMirrored=FVector::CrossProduct(Forward,Right).Z<0;
-        for (int32 I=0;I<Rig::count;++I)
+        for (int32 I=0;I<BoneCount;++I)
             if (!Rest[I].GetTranslation().Equals(Position(Bind.bones[I].head),.1)) return false;
         return true;
     }
@@ -60,15 +67,26 @@ struct FUrbanSkinBinding
             Swap(Gait.feet[0],Gait.feet[1]);
             Swap(Left,RightHeight);
         }
-        const auto Pose=Rig::solve(Id,Gait,Left,RightHeight,false,Motion);
-        for (int32 I=0;I<Rig::count;++I)
+        auto LocalMotion=Motion;
+        if (bMirrored) LocalMotion.yaw=-LocalMotion.yaw;
+        const auto Pose=Rig::solve(Id,Gait,Left,RightHeight,false,LocalMotion);
+        FQuat HeadRotation=FQuat::Identity;
+        for (int32 I=0;I<BoneCount;++I)
         {
-            const auto& B=Bind.bones[I];
             const auto& P=Pose.bones[I];
-            FQuat Delta=FQuat::FindBetweenNormals(
-                (Position(B.tail)-Position(B.head)).GetSafeNormal(),
-                (Position(P.tail)-Position(P.head)).GetSafeNormal());
-            if (I==4) Delta=FQuat(FVector::UpVector,Motion.yaw)*Delta;
+            FQuat Delta=HeadRotation;
+            if (I<Rig::bodyCount)
+            {
+                const auto& B=Bind.bones[I];
+                Delta=FQuat::FindBetweenNormals(
+                    (Position(B.tail)-Position(B.head)).GetSafeNormal(),
+                    (Position(P.tail)-Position(P.head)).GetSafeNormal());
+                if (I==4)
+                {
+                    Delta=FQuat(FVector::UpVector,Motion.yaw)*Delta;
+                    HeadRotation=Delta;
+                }
+            }
             Component.SetBoneTransformByName(Names[I],
                 FTransform(Delta*Rest[I].GetRotation(),Position(P.head)),EBoneSpaces::ComponentSpace);
         }
@@ -82,7 +100,8 @@ void AUrbanPedestrian::ShowSkin(bool Enabled)
     for (auto& Part:Parts) Part->SetVisibility(!Enabled);
 }
 
-bool AUrbanPedestrian::TrySkin(int32 Id,const UrbanX::PlazaGait& Gait,double Left,double Right,double GaitWeight)
+bool AUrbanPedestrian::TrySkin(int32 Id,const UrbanX::PlazaGait& Gait,double Left,double Right,double GaitWeight,
+                               const UrbanX::WalkerAttention* Attention)
 {
     TRACE_CPUPROFILER_EVENT_SCOPE(UrbanX_WalkerSkin);
     const int32 Variant=Id%3;
@@ -114,7 +133,8 @@ bool AUrbanPedestrian::TrySkin(int32 Id,const UrbanX::PlazaGait& Gait,double Lef
     }
     if (!Binding || !Skin) return false;
     const auto* City=GetWorld()->GetSubsystem<UUrbanWorld>();
-    const auto Motion=City ? UrbanX::WalkerMotion::sample(Id,City->SimulationTick(),City->SimulationBlend(),GaitWeight)
+    const auto Motion=City ? UrbanX::WalkerMotion::sample(Id,City->SimulationTick(),City->SimulationBlend(),GaitWeight,
+                                                       Attention ? *Attention : UrbanX::WalkerAttention{})
                            : UrbanX::WalkerMotion{};
     Binding->Apply(*Skin,Id,Gait,Left,Right,Motion);
     ShowSkin(true);

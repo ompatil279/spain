@@ -7,7 +7,7 @@ namespace UrbanX {
 struct RigPoint { double x,y,z; };
 struct RigLink { const char* name; int parent; RigPoint head,tail; };
 struct WalkerRig {
-    static constexpr int count=17;
+    static constexpr int bodyCount=17, count=bodyCount+8;
     std::array<RigLink,count> bones{};
     static constexpr double scale(int id) {
         return id%3==1 ? .94 : id%3==2 ? 1.04 : 1.;
@@ -75,6 +75,28 @@ struct WalkerRig {
             }
             const auto h=b[4].head;
             b[4].tail={h.x+23*s*std::sin(motion.pitch),h.y,h.z+23*s*std::cos(motion.pitch)};
+        }
+        // Child translations are head-local. Pitch before yaw, matching
+        // the component rotations applied in the runtime and FBX preview.
+        if (bind) motion={};
+        const auto origin=b[4].head;
+        const double cp=std::cos(motion.pitch),sp=std::sin(motion.pitch);
+        const double cy=std::cos(motion.yaw),sy=std::sin(motion.yaw);
+        auto face=[&](double x,double y,double z) {
+            const double forward=s*(cp*x+sp*z);
+            return RigPoint{origin.x+cy*forward-sy*y,origin.y+sy*forward+cy*y,
+                            origin.z+s*(cp*z-sp*x)};
+        };
+        for (int side=0;side<2;++side) {
+            const double sign=side ? 1. : -1.;
+            const int j=bodyCount+4*side;
+            auto link=[&](int offset,const char* name,double x,double y,double z) {
+                b[j+offset]={name,4,face(x,sign*y,z),face(x,sign*y,z+1.)};
+            };
+            link(0,side?"lid_upper_r":"lid_upper_l",7.,3.07,9.59-.72*motion.blink);
+            link(1,side?"lid_lower_r":"lid_lower_l",7.,3.07,8.09+.72*motion.blink);
+            link(2,side?"brow_r":"brow_l",7.1,3.1,10.9+.82*motion.brow);
+            link(3,side?"lip_r":"lip_l",7.7,2.25,3.2+.78*motion.smile-.22*motion.brow);
         }
         return result;
     }
