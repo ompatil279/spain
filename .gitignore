@@ -20,3 +20,4 @@ __pycache__/
 /simulation/UrbanX/Content/UrbanXData/Corner/
 /dashboard/*.tsbuildinfo
 /dashboard/next-env.d.ts
+/simulation/UrbanX/Content/UrbanX/Walkers/

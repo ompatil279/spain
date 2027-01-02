@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$CreateMap, [switch]$Test, [switch]$Package)
+param([switch]$CreateMap, [switch]$Test, [switch]$Package, [switch]$Walkers)
 $ErrorActionPreference = 'Stop'
 if (-not $env:UE_ROOT) { throw 'Set UE_ROOT to the UE 5.6 installation directory.' }
 $root = Split-Path -Parent $PSScriptRoot
@@ -13,6 +13,22 @@ $map = Join-Path $root 'Content/UrbanX/Maps/Pilot.umap'
 foreach ($target in 'UrbanXEditor','UrbanX') {
     & $build $target Win64 Development "-Project=$project" -WaitMutex
     if ($LASTEXITCODE) { throw "$target failed" }
+}
+if ($Walkers) {
+    $walkerSource = Join-Path $root 'Saved/WalkerSource'
+    $walkerReceipt = Join-Path $walkerSource 'Walkers.ready'
+    $generator = Join-Path $root '../../art/walker_assets.py'
+    $blender = if ($env:BLENDER_EXE) { $env:BLENDER_EXE } else { (Get-Command blender -CommandType Application).Source }
+    if ((Test-Path $walkerReceipt) -or (Test-Path (Join-Path $root 'Content/UrbanX/Walkers'))) {
+        throw 'Walker content already present. Omit -Walkers or use a clean checkout.'
+    }
+    & $blender -b --python-exit-code 1 -P $generator -- $walkerSource (Join-Path $walkerSource 'Review.jpg')
+    if ($LASTEXITCODE) { throw 'Walker generation or FBX round-trip failed' }
+    $walkerScript = Join-Path $PSScriptRoot 'import_walkers.py'
+    & $editor $project "-ExecutePythonScript=$walkerScript" -unattended -nosplash -NullRHI -log
+    if ($LASTEXITCODE -or !(Test-Path $walkerReceipt) -or (Get-Content $walkerReceipt -Raw) -ne '3') {
+        throw 'Walker import failed. Inspect Saved/Logs.'
+    }
 }
 if ($CreateMap) {
     $marker = Join-Path $root 'Saved/Pilot.ready'

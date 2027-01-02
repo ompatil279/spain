@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$CreateMap,[switch]$Package)
+param([switch]$CreateMap,[switch]$Package,[switch]$Walkers)
 $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path "$PSScriptRoot/../../.."
 $previous = $env:URBANX_GREY
@@ -14,7 +14,7 @@ try {
             throw 'Missing or outdated map. Create the grey pilot in a fresh worktree with -CreateMap.'
         }
     }
-    & "$PSScriptRoot/Build.ps1" -CreateMap:$CreateMap -Test -Package:$Package
+    & "$PSScriptRoot/Build.ps1" -CreateMap:$CreateMap -Walkers:$Walkers -Test -Package:$Package
     if ($Package) {
         $folder = Join-Path $repo 'simulation/UrbanX/Saved/Offline'
         $exe = @(Get-ChildItem $folder -Filter UrbanX.exe -File -Recurse)
