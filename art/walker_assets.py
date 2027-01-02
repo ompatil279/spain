@@ -9,8 +9,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 out, image, *preview = map(lambda p: Path(p).resolve(), sys.argv[sys.argv.index('--')+1:])
-if len(preview) not in (0,2):
-    raise ValueError('Expected output, image and optionally motion CSV and frame directory')
+if len(preview) not in (0,1,2):
+    raise ValueError('Expected output, image and optional portrait path or motion CSV with frame directory')
 out.mkdir(parents=True, exist_ok=True)
 with Path(__file__).with_name('rig_poses.csv').open(newline='') as stream:
     rows = list(csv.DictReader(stream))
@@ -146,7 +146,7 @@ def character(index):
     oval(2,4,0,9.89,156.48,1.85,.34,.31)
     for k in range(mouth,len(verts)):
         x = verts[k][0]
-        corner = min(1.,(abs(x)/2.25)**1.6)
+        corner = min(1.,(abs(x)/2.25)**2.2)
         weights[k] = {4:1.-corner, 20 if x<0 else 24:corner}
     for side in [-1,1]:
         oval(2,4,side*7.5,0,161,1.38,1.55,2.4)
@@ -159,12 +159,20 @@ def character(index):
         oval(4,4,side*3.07,8.26,162.84,1.53,1.01,.75)
         oval(5,4,side*3.04,9.16,162.84,.55,.23,.56)
         oval(4,4,side*3.04-.14,9.38,163.03,.13,.055,.13)
-        trim(3,4,[(side*1.73,9.17,162.85,.3),(side*2.55,9.07,163.36,.9),
-                  (side*3.35,8.94,163.47,1),(side*4.45,8.43,162.96,.2)],.135)
         # Collapse the eye layers toward the lash line. Leave a narrow
         # gap to avoid degenerate faces when the lids meet.
         for k in range(eye,len(verts)):
             upper = min(1.,max(0.,.5+(verts[k][2]/s-162.84)/1.5))
+            weights[k] = {lid:upper, lid+1:1.-upper}
+        # Give every vertex in a lash ring the same influence. Its centre
+        # descends with the lid while the dark contour retains its thickness.
+        lashes = [(side*1.65,9.23,162.85,.32),(side*2.46,9.48,163.36,.91),
+                  (side*3.06,9.51,163.49,1),(side*3.75,9.4,163.38,.81),
+                  (side*4.6,8.86,162.96,.22)]
+        start = len(verts)
+        trim(3,lid,lashes,.13)
+        for k in range(start,len(verts)):
+            upper = .5+(lashes[(k-start)//8][2]-162.84)/1.5
             weights[k] = {lid:upper, lid+1:1.-upper}
         trim(3,lid+2,[(side*1.63,9.52,164.66,.4),(side*2.8,9.21,164.97,1),
                   (side*3.8,8.49,165,.94),(side*5.25,7.1,164.65,.12)],.28)
@@ -286,12 +294,19 @@ def verify(index, mesh, rig):
             indices={mesh.vertex_groups[name+'_'+side].index for name in names}
             return [v.index for v in mesh.data.vertices
                     if any(g.group in indices and g.weight>minimum for g in v.groups)]
-        eyes=weighted(('lid_upper','lid_lower'))
+        # Separate the dark lashes from the eye layers for the aperture check.
+        lash_slot=next(i for i,m in enumerate(mesh.data.materials) if m.name.endswith('_Hair'))
+        hairs={v for p in mesh.data.polygons if p.material_index==lash_slot for v in p.vertices}
+        layers=set(weighted(('lid_upper','lid_lower')))
+        eyes=layers-hairs
+        lashes=layers & hairs
         assert eyes
         def aperture(points):
             heights=[points[i].z for i in eyes]
             return max(heights)-min(heights)
         assert aperture(smiling)>1.3 and aperture(alert)<.13, (index,side,aperture(alert))
+        assert lashes and max(alert[i].z for i in lashes)-min(alert[i].z for i in lashes)>.21
+        assert min(alert[i].y for i in lashes)<min(alert[i].y for i in eyes)-.1
         brow,lip=weighted(('brow',)),weighted(('lip',),.85)
         assert brow and min(alert[i].z-smiling[i].z for i in brow)>.75
         assert lip and min(smiling[i].z-alert[i].z for i in lip)>.78
@@ -361,7 +376,33 @@ sun.data.angle=.13
 scene.render.filepath=str(image)
 bpy.ops.render.render(write_still=True)
 
-if preview:
+
+def expression_review(path):
+    # Three poses of the same face at the same scale. Stagger the rigs in
+    # depth to separate shoulders without changing the orthographic view.
+    for obj in list(scene.objects):
+        if obj.type in {'MESH','ARMATURE'}:
+            obj.hide_render=True
+    for column,sample in enumerate((3,2,4)):
+        rig,_=character(0)
+        pose(0,rig,sample)
+        rig.location=((column-1)*36.,(column-1)*40.,0.)
+        # Match the viewing angle so the expression is easy to compare.
+        row=next(r for r in rows if int(r['variant'])==0 and int(r['pose'])==sample)
+        rig.rotation_euler.z=-float(row['yaw'])
+    cam.location=(0,-600,160)
+    cam.rotation_euler=Vector((0,1,0)).to_track_quat('-Z','Y').to_euler()
+    cam.data.ortho_scale=108.
+    sun.data.angle=.32
+    scene.render.resolution_x,scene.render.resolution_y=1440,600
+    scene.cycles.samples=72
+    scene.render.filepath=str(path)
+    bpy.ops.render.render(write_still=True)
+
+
+if len(preview)==1:
+    expression_review(preview[0])
+elif preview:
     csv_path, directory = preview
     directory.mkdir(parents=True, exist_ok=True)
     with csv_path.open(newline='') as stream:
