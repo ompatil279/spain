@@ -18,10 +18,10 @@ struct DialoguePlan {
 };
 
 inline constexpr PlazaLine bookshop[]={
-    {4,50,"Vols entrar a la llibreria?"},
-    {3,50,"Sí, quiero buscar un cómic."},
-    {4,48,"Mira, és aquí al costat."},
-    {3,44,"Perfecto, vamos."}
+    {4,32,"Vols entrar a la llibreria?"},
+    {3,43,"Sí, quiero buscar un cómic."},
+    {4,35,"Mira, és aquí al costat."},
+    {3,33,"Perfecto, vamos."}
 };
 inline constexpr PlazaLine passing[]={
     {7,35,"Perdona, ¿me dejas pasar?"},

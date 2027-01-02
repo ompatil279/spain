@@ -222,7 +222,7 @@ static void plazaConversations(const PlazaRoutes& routes) {
         }
     }
     std::cout<<"Pilot turns "<<lines[0]<<" + "<<lines[1]<<", active ticks "<<ticks[0]<<" + "<<ticks[1]<<std::endl;
-    assert(lines[0]==4 && lines[1]==3 && ticks[0]==192 && ticks[1]==91);
+    assert(lines[0]==4 && lines[1]==3 && ticks[0]==143 && ticks[1]==91);
     assert(gestures>50 && nods>20);
     assert(reference.get(3)->line);
     // Rewind into the second turn, batch forward, then obstruct sight.

@@ -1,9 +1,45 @@
 #include "../simulation/core/Soundscape.hpp"
+#include "../simulation/core/PlazaSpeech.hpp"
 #include <cassert>
 #include <fstream>
 #include <iostream>
 
+static void checkSpeech() {
+    using namespace UrbanX;
+    PlazaSpeech speech;
+    std::ifstream stream("simulation/UrbanX/Content/UrbanXData/Bookshop.uxpcm",std::ios::binary);
+    std::vector<std::int16_t> bytes(PlazaSpeech::length());
+    stream.read(reinterpret_cast<char*>(bytes.data()),bytes.size()*2);
+    assert(size_t(stream.gcount())==bytes.size()*2 && stream.peek()==EOF);
+    assert(speech.load(bytes));
+    int i=0;
+    for (auto& line:bookshop) {
+        assert(PlazaSpeech::start(&line)==i);
+        assert(!speech.sample(&line,-1) && !speech.sample(&line,NAN));
+        assert(!speech.sample(&line,line.duration*800));
+        int voiced=0;
+        for (int t=0;t<line.duration;++t) {
+            auto motion=speech.articulation(&line,t);
+            assert(motion>=0 && motion<=1);
+            voiced+=motion>.15;
+            for (int j=0;j<800;++j) {
+                const double v=speech.sample(&line,t*800+j);
+                assert(std::abs(v)<.75 && v==bytes[i++]/32768.);
+            }
+        }
+        assert(voiced>line.duration/4);
+    }
+    assert(i==PlazaSpeech::length());
+    assert(!speech.sample(nullptr,0) && !speech.sample(passing,34));
+    assert(speech.gain(90,false)==1 && speech.gain(90,true)<.2);
+    assert(speech.gain(850,false)==0 && speech.gain(NAN,false)==0);
+    bytes.pop_back();
+    assert(!speech.load(bytes) && speech.sample(bookshop,6700)==0);
+    std::cout<<i<<" dialogue samples, activation, distance and truncated bank checks passed\n";
+}
+
 int main(int argc,char** argv) {
+    checkSpeech();
     using namespace UrbanX;
     Soundscape engine;
     assert(!engine.load({}));
