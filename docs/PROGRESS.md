@@ -259,3 +259,9 @@ BLOCKED • UE 5.6 compilation, native shoe-height smoke checks, live foot conta
 PASS • [Character pipeline, results and commands](decisions/041-walkers.md). Three original 17-bone profiles passed Blender FBX round trips and deformation checks. [Blender preview](evidence/URBANX-Rigs-41.jpg). All 18 portable C++ suites passed including 4,320 retargeted poses, 133 Python tests passed and preflight verified 53 payloads.
 
 BLOCKED • Windows UE 5.6 build, real editor import, live skinning, gameplay capture and GPU timing remain pending. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Walkers -Package` with Blender available. The optional characters are stylized and only used for regular plaza walkers. Keep Step 18 and 29 holds.
+
+## 42 • 2 January 2027 • Head movement, idle motion and character detail
+
+PASS • [Reproduction and limitations](decisions/042-idle.md). All three rigs passed Blender reimport, pose and skin checks. [Close-up](evidence/URBANX-Idle-42.jpg). All 18 portable C++ suites passed including 14,400 idle samples, 135 Python tests passed and 53 review payloads verified. The six-second Blender preview decoded at 20 fps.
+
+BLOCKED • UE 5.6 import, live animation, gameplay capture and GPU cost require Windows. Run `./simulation/UrbanX/Tools/Pilot.ps1 -CreateMap -Walkers -Package` in a clean checkout. Blender fabric bump and sheen remain preview-only. Retain Step 18 and 29 holds.
