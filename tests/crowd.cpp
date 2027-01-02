@@ -1,4 +1,5 @@
 #include "plaza_pair.hpp"
+#include "../simulation/core/PlazaDialogue.hpp"
 #include <cassert>
 #include <fstream>
 #include <iostream>
@@ -150,7 +151,51 @@ static void checkAttention() {
     std::cout<<"Attention cone, priorities, proximity, release and rewind passed\n";
 }
 
+static void dialogueTiming() {
+    for (const auto& plan:plazaDialogues) {
+        PlazaDialogue d;
+        int visible=0;
+        auto clear=[&](){ ++visible; return true; };
+        for (int i=0;i<100;++i) assert(!d.advance(plan,166,false,clear));
+        for (int i=1;i<d.approach;++i) assert(!d.advance(plan,164,false,clear));
+        assert(!visible);
+        assert(d.advance(plan,164,false,clear)==plan.lines);
+        assert(d.advance(plan,209,false,clear)==plan.lines);
+        const int saved=d.elapsed;
+        for (int i=0;i<d.grace-1;++i) {
+            assert(!d.advance(plan,100,false,[](){return false;}));
+            assert(d.cue(plan,plan.first,nullptr).partner<0);
+        }
+        assert(d.elapsed==saved && !d.ended);
+        assert(d.advance(plan,110,false,clear)==plan.lines && d.elapsed==saved+1);
+        for (int i=0;i<d.grace;++i) assert(!d.advance(plan,211,false,clear));
+        assert(d.ended && !d.advance(plan,140,false,clear));
+        d={};
+        int spoken=0,beats=0,nods=0;
+        for (int i=0;i<400;++i) {
+            const auto* line=d.advance(plan,120,false,clear);
+            const auto a=d.cue(plan,plan.first,line),b=d.cue(plan,plan.second,line);
+            assert(!a.line || !b.line);
+            assert(a.beat>=0 && a.beat<=1 && b.beat>=0 && b.beat<=1);
+            if (line) {
+                ++spoken;
+                assert(line->text[0] && (a.line==line || b.line==line));
+                auto speaker=a.line ? a : b,listener=a.line ? b : a;
+                assert(speaker.partner!=line->actor && listener.partner==line->actor);
+                assert(listener.beat==0 && speaker.nod==0);
+                beats+=speaker.beat>.9;
+                nods+=listener.nod>.9;
+            }
+        }
+        int expected=0;
+        for (int i=0;i<plan.count;++i) expected+=plan.lines[i].duration;
+        assert(spoken==expected && d.ended && beats>=plan.count && nods>=plan.count);
+    }
+    std::cout<<"Seven authored turns, speaker exclusivity, gesture beats and interrupted dialogue passed\n";
+}
+
 int main() {
+    dialogueTiming();
     checkAttention();
     concurrentDetours();
     companionTurns();
