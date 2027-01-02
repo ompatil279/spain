@@ -8,18 +8,20 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
-out, image = map(lambda p: Path(p).resolve(), sys.argv[sys.argv.index('--')+1:])
+out, image, *preview = map(lambda p: Path(p).resolve(), sys.argv[sys.argv.index('--')+1:])
+if len(preview) not in (0,2):
+    raise ValueError('Expected output, image and optionally idle CSV and frame directory')
 out.mkdir(parents=True, exist_ok=True)
 with Path(__file__).with_name('rig_poses.csv').open(newline='') as stream:
     rows = list(csv.DictReader(stream))
 
 
-def bones(index, pose):
+def bones(index, pose, source=None):
     def xyz(row, keys):
         x, y, z = (float(row[k]) for k in keys)
         return Vector((y, -x, z))
     return [(r['bone'], int(r['parent']), xyz(r, 'xyz'), xyz(r, 'uvw'))
-            for r in rows if int(r['variant']) == index and int(r['pose']) == pose]
+            for r in (rows if source is None else source) if int(r['variant']) == index and int(r['pose']) == pose]
 
 
 FINISH = json.loads(Path(__file__).with_name('walker_finish.json').read_text(encoding='utf8'))
@@ -260,9 +262,9 @@ def verify(index, mesh, rig):
     print('Verified FBX',index,len(mesh.data.vertices),'vertices')
 
 
-def pose(index, obj, sample=1):
-    yaw = next(float(r['yaw']) for r in rows if int(r['variant'])==index and int(r['pose'])==sample)
-    for (_, _, start, end), (name, _, a, b) in zip(bones(index,0), bones(index,sample)):
+def pose(index, obj, sample=1, source=rows):
+    yaw = next(float(r['yaw']) for r in source if int(r['variant'])==index and int(r['pose'])==sample)
+    for (_, _, start, end), (name, _, a, b) in zip(bones(index,0), bones(index,sample,source)):
         bone = obj.pose.bones[name]
         rest = bone.bone
         delta = (end-start).rotation_difference(b-a)
@@ -285,8 +287,10 @@ for variant in range(3):
     verify(variant,next(o for o in objects if o.type=='MESH'),next(o for o in objects if o.type=='ARMATURE'))
 
 reset()
+walkers=[]
 for variant in range(3):
     armature, body = character(variant)
+    walkers.append(armature)
     pose(variant,armature,2)
     armature.location.x = (variant-1)*61
     armature.rotation_euler.z = [-.03,-.11,.07][variant]
@@ -316,3 +320,21 @@ sun.data.energy=3
 sun.data.angle=.13
 scene.render.filepath=str(image)
 bpy.ops.render.render(write_still=True)
+
+if preview:
+    csv_path, directory = preview
+    directory.mkdir(parents=True, exist_ok=True)
+    with csv_path.open(newline='') as stream:
+        poses = {}
+        for row in csv.DictReader(stream):
+            poses.setdefault((int(row['variant']), int(row['pose'])), []).append(row)
+    if len(poses)!=360 or any(len(group)!=17 for group in poses.values()):
+        raise ValueError('Expected 120 samples for each of the three 17-bone walkers')
+    scene.cycles.samples=6
+    scene.cycles.max_bounces=2
+    scene.render.resolution_x,scene.render.resolution_y=800,464
+    for frame in range(120):
+        for i, walker in enumerate(walkers):
+            pose(i,walker,frame,poses[i,frame])
+        scene.render.filepath=str(directory/f'{frame:04d}.jpg')
+        bpy.ops.render.render(write_still=True)
